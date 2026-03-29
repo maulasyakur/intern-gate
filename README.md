@@ -22,7 +22,7 @@ Hacettepe University Computer Engineering Dept. | BBM384 Spring 2026 | by Indefa
 | Ufuk Tanrıverdi | Project Manager | feature/ufuk/... |
 | Maula Ahmad Syakur | Architect | feature/maula/... |
 | Taha Hasanniazi | Analyst | feature/taha/... |
-| Kayode Joshua Seriki | Tester | feature/kayode/... |
+| Kayode Joshua Seriki | Tester | feature/joshua/... |
 | Tameem Elnaas | Config Manager | feature/tameem/... |
 
 ---
@@ -39,7 +39,7 @@ feature/ufuk/internship-application
 feature/maula/architecture-diagrams
 feature/taha/risk-report
 feature/tameem/config-report
-feature/kayode/test-cases
+feature/joshua/test-cases
 ```
 
 When your work is ready, open a Merge Request into `main` on GitLab. Do not merge your own MR.
@@ -118,7 +118,7 @@ com.indefatigables.interngate/
 2. Create your branch: `git checkout -b feature/yourname/task-name`
 3. Commit often with clear messages
 4. When done, push and open a Merge Request into `main`
-5. Assign Ufuk as reviewer
+5. Assign the appropriate reviewer
 6. Do not merge until reviewed
 7. Delete your branch after it is merged
 
