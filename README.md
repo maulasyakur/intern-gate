@@ -1,93 +1,180 @@
-# INDEFATIGABLES
+# InternGate — Internship Workflow Management System
+Hacettepe University Computer Engineering Dept. | BBM384 Spring 2026 | by Indefatigables Inc ©️
 
+## Stack
+- Frontend: React + TypeScript (Vite)
+- Backend: Spring Boot (Java 21)
+- Database: PostgreSQL 15
+- Dev Email: Mailpit
+- Deployment: Docker Compose (4 containers)
 
+## Running Locally
 
-## Getting started
+1. Copy `.env.example` to `.env` and fill in values
+2. `docker compose up --build`
+3. Frontend:  http://localhost:3000
+4. Backend:   http://localhost:8080
+5. Mailpit UI: http://localhost:8025
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Team
+| Name | Role | Base Branch |
+|---|---|---|
+| Ufuk Tanrıverdi | Project Manager | feature/ufuk/... |
+| Maula Ahmad Syakur | Architect | feature/maula/... |
+| Taha Hasanniazi | Analyst | feature/taha/... |
+| Kayode Joshua Seriki | Tester | feature/kayode/... |
+| Tameem Elnaas | Config Manager | feature/tameem/... |
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+---
 
-## Add your files
+## Branch Naming
+All work happens in feature branches. Nobody pushes directly to `main`.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+Pattern: `feature/{your-name}/{what-you-are-working-on}`
 
+Examples:
+```text
+feature/ufuk/auth
+feature/ufuk/internship-application
+feature/maula/architecture-diagrams
+feature/taha/risk-report
+feature/tameem/config-report
+feature/kayode/test-cases
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/bbm384-26/indefatigables.git
-git branch -M main
-git push -uf origin main
+
+When your work is ready, open a Merge Request into `main` on GitLab. Do not merge your own MR.
+
+---
+
+## Commit Message Format
+Pattern: `type: short description in lowercase`
+
+| Type | When to use |
+|---|---|
+| `feat` | Adding a new feature or endpoint |
+| `fix` | Fixing a bug |
+| `chore` | Setup, config, dependencies, Docker |
+| `docs` | Documentation only |
+| `test` | Adding or updating tests |
+| `refactor` | Restructuring code without changing behavior |
+
+Examples:
+```
+chore: initial project structure with Docker Compose
+feat: add User entity and UserRepository
+feat: UC01 student magic link login endpoint
+feat: UC02 internship application submission endpoint
+fix: correct JWT expiry time in security config
+docs: add README setup instructions
+test: add TC01 login test cases
+refactor: extract rule validation into separate service
 ```
 
-## Integrate with your tools
+Rules:
+- Keep the description short (under 72 characters)
+- Use present tense — "add" not "added"
+- Reference the UC or TC if the commit is for a specific use case
+- One logical change per commit — don't bundle unrelated things together
 
-* [Set up project integrations](https://gitlab.com/bbm384-26/indefatigables/-/settings/integrations)
+---
 
-## Collaborate with your team
+## Project Structure
+```
+interngate/
+├── frontend/          # React + TypeScript (Vite)
+├── backend/           # Spring Boot (Java 21)
+├── docs/              # All delivery documents
+├── docker-compose.yml
+├── .env.example       # Copy this to .env locally, never commit .env
+├── .gitignore
+└── README.md
+```
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+## Backend Package Structure
+```
+com.indefatigables.interngate/
+├── auth/              # UC01, UC13 — login, magic link, password reset
+├── user/              # User, Student, Coordinator, Advisor, Admin
+├── company/           # Company, CompanySupervisor
+├── internship/
+│   ├── application/   # UC02, UC03 — application submission and review
+│   ├── report/        # UC05, UC07 — report submission and finalization
+│   └── evaluation/    # UC06 — supervisor evaluation documents
+├── token/             # UC04, UC06 — supervisor OTP and access tokens
+├── semester/          # UC10 — semester config, eligible student lists
+├── notification/      # UC15 — in-system and email notifications
+├── document/          # UC08 — multidisciplinary commitment docs
+├── survey/            # UC16 — feedback survey
+├── audit/             # UC11 — audit logging
+├── faq/               # UC12 — FAQ entries and announcements
+└── config/            # Security, CORS, mail configuration
+```
 
-## Test and Deploy
+---
 
-Use the built-in continuous integration in GitLab.
+## Git Flow Summary
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+1. Pull latest `main` before starting anything new
+2. Create your branch: `git checkout -b feature/yourname/task-name`
+3. Commit often with clear messages
+4. When done, push and open a Merge Request into `main`
+5. Assign Ufuk as reviewer
+6. Do not merge until reviewed
+7. Delete your branch after it is merged
 
-***
+## Docker Usage
 
-# Editing this README
+### First time setup
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+1. Copy `.env.example` to `.env` and fill in your values
+2. Run `docker compose up --build`
+3. Frontend: http://localhost:3000
+4. Backend: http://localhost:8080
+5. Mailpit UI: http://localhost:8025
 
-## Suggestions for a good README
+### Daily development
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+```bash
+# Start all containers
+docker compose up
 
-## Name
-Choose a self-explaining name for your project.
+# Stop all containers
+docker compose down
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### When to use --build
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+| What changed | Command |
+|---|---|
+| `Dockerfile` | `docker compose up --build` |
+| `pom.xml` (new dependency) | `docker compose up --build` |
+| `package.json` (new package) | `docker compose up --build` |
+| `application.properties` | `docker compose down && docker compose up` |
+| Java source files | `docker compose restart backend` |
+| React/TypeScript files | Nothing — Vite hot reloads automatically |
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+### Useful commands
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+```bash
+# View logs for a specific container
+docker compose logs backend
+docker compose logs frontend
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+# Restart a single container
+docker compose restart backend
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+# Rebuild a single container
+docker compose up --build backend
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+# Check running containers
+docker ps
+```
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+### Ports
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+| Service | URL |
+|---|---|
+| Frontend | http://localhost:3000 |
+| Backend API | http://localhost:8080 |
+| Mailpit (email UI) | http://localhost:8025 |
+| PostgreSQL | localhost:5432 |
