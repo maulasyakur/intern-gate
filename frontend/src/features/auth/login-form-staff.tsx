@@ -1,41 +1,99 @@
 import { Button } from "@/components/ui/button"
-import { CardDescription } from "@/components/ui/card"
-import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import {
+  Field,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+} from "@/components/ui/field"
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
-import { Item, ItemContent, ItemMedia } from "@/components/ui/item"
 import { PasswordInput } from "@/components/ui/password-input"
-import { AlertCircleIcon, LockIcon, MailIcon } from "lucide-react"
+import { useForm } from "@tanstack/react-form"
+import { MailIcon } from "lucide-react"
+import { z } from "zod"
+
+const schema = z.object({
+  email: z.email("Please enter a valid email address"),
+  password: z.string("Password is required").min(1, "Password cannot be empty"),
+})
 
 export default function LoginFormStaff() {
+  const form = useForm({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+    validators: {
+      onSubmit: schema,
+    },
+    onSubmit: ({ value }) => {
+      console.log(value)
+    },
+  })
+
   return (
     <div className="mt-6 space-y-6">
-      <form>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          form.handleSubmit()
+        }}
+      >
         <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="email">Email Address</FieldLabel>
-            <InputGroup>
-              <InputGroupInput
-                id="email"
-                name="email"
-                placeholder="b21000001@cs.hacettepe.edu.tr"
-              />
-              <InputGroupAddon align="inline-start">
-                <MailIcon />
-              </InputGroupAddon>
-            </InputGroup>
-          </Field>
-          <Field>
-            <FieldLabel htmlFor="password">Password</FieldLabel>
-            <PasswordInput
-              id="password"
-              name="password"
-              placeholder="Enter your password"
-            />
-          </Field>
+          <form.Field
+            name="email"
+            children={(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid
+              return (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>Email Address</FieldLabel>
+                  <InputGroup>
+                    <InputGroupInput
+                      id={field.name}
+                      name={field.name}
+                      placeholder="b21000001@cs.hacettepe.edu.tr"
+                      required
+                      value={field.state.value}
+                      onChange={(e) => field.setValue(e.target.value)}
+                      onBlur={field.handleBlur}
+                      aria-invalid={isInvalid}
+                    />
+                    <InputGroupAddon align="inline-start">
+                      <MailIcon />
+                    </InputGroupAddon>
+                  </InputGroup>
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              )
+            }}
+          />
+          <form.Field
+            name="password"
+            children={(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid
+              return (
+                <Field>
+                  <FieldLabel htmlFor={field.name}>Password</FieldLabel>
+                  <PasswordInput
+                    id={field.name}
+                    name={field.name}
+                    placeholder="Enter your password"
+                    required
+                    value={field.state.value}
+                    onChange={(e) => field.setValue(e.target.value)}
+                    onBlur={field.handleBlur}
+                    aria-invalid={isInvalid}
+                  />
+                  {isInvalid && <FieldError errors={field.state.meta.errors} />}
+                </Field>
+              )
+            }}
+          />
           <Field>
             <Button type="submit">Login</Button>
           </Field>
