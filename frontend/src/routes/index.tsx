@@ -1,5 +1,4 @@
-import { LoginCard } from "@/features/auth/login-card"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, Link } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -8,9 +7,11 @@ export const Route = createFileRoute("/")({
 function Index() {
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <LoginCard />
-      </div>
+      Welcome! Please go to{" "}
+      <Link to="/auth/login" className="text-blue-500 hover:underline">
+        /auth/login
+      </Link>{" "}
+      to see the login card.
     </div>
   )
 }

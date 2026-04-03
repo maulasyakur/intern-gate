@@ -2,14 +2,16 @@ import { cn } from "@/lib/utils"
 
 interface LogoProps extends React.HTMLAttributes<HTMLDivElement> {
   className?: string
+  variant?: "navbar" | "default"
 }
 
-export default function Logo({ className }: LogoProps) {
+export default function Logo({ className, variant = "default" }: LogoProps) {
   return (
     <div
       className={cn(
-        "flex min-h-9 min-w-9 shrink-0 items-center justify-center rounded-lg bg-accent p-2",
-        className
+        "flex min-h-9 max-w-20 min-w-9 shrink-0 items-center justify-center rounded-lg bg-accent p-2",
+        className,
+        variant === "navbar" && "bg-primary"
       )}
     >
       <svg
