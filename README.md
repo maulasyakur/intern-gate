@@ -3,7 +3,7 @@ Hacettepe University Computer Engineering Dept. | BBM384 Spring 2026 | by Indefa
 
 ## Stack
 - Frontend: React + TypeScript (Vite)
-- Backend: Spring Boot (Java 21)
+- Backend: Spring Boot 4.0.5 (Java 21)
 - Database: PostgreSQL 15
 - Dev Email: Mailpit
 - Deployment: Docker Compose (4 containers)
@@ -93,11 +93,11 @@ interngate/
 ## Backend Package Structure
 ```
 com.indefatigables.interngate/
-├── auth/              # UC01, UC13 — login, magic link, password reset
+├── auth/              # UC01 — login, register, change-password
 ├── user/              # User, Student, Coordinator, Advisor, Admin
 ├── company/           # Company, CompanySupervisor
 ├── internship/
-│   ├── application/   # UC02, UC03 — application submission and review
+│   ├── registration/  # UC02, UC03 — registration submission and review
 │   ├── report/        # UC05, UC07 — report submission and finalization
 │   └── evaluation/    # UC06 — supervisor evaluation documents
 ├── token/             # UC04, UC06 — supervisor OTP and access tokens
