@@ -20,7 +20,7 @@ const schema = z.object({
   password: z.string("Password is required").min(1, "Password cannot be empty"),
 })
 
-export default function LoginFormStaff() {
+export default function LoginForm() {
   const form = useForm({
     defaultValues: {
       email: "",
@@ -35,7 +35,7 @@ export default function LoginFormStaff() {
   })
 
   return (
-    <div className="mt-6 space-y-6">
+    <div className="space-y-6">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -55,7 +55,7 @@ export default function LoginFormStaff() {
                     <InputGroupInput
                       id={field.name}
                       name={field.name}
-                      placeholder="b21000001@cs.hacettepe.edu.tr"
+                      placeholder="your.email@cs.hacettepe.edu.tr"
                       required
                       value={field.state.value}
                       onChange={(e) => field.setValue(e.target.value)}

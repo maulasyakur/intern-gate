@@ -8,7 +8,7 @@ export const Route = createFileRoute("/auth")({
 
 function RouteComponent() {
   return (
-    <div className="flex flex-col sm:h-dvh">
+    <div className="flex min-h-dvh flex-col">
       <header className="flex items-center gap-2 border-b bg-secondary px-4 py-2">
         <Logo variant="navbar" />
         <span className="font-bold text-secondary-foreground">InternGate</span>
@@ -17,7 +17,9 @@ function RouteComponent() {
         </span>
         <ModeToggle />
       </header>
-      <Outlet />
+      <main className="flex-1">
+        <Outlet />
+      </main>
       <footer className="border-t bg-secondary px-4 py-2 text-center text-xs text-secondary-foreground/50">
         © {new Date().getFullYear()} InternGate. All rights reserved.
       </footer>
