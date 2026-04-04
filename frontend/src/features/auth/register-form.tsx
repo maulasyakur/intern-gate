@@ -11,6 +11,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group"
 import { PasswordInput } from "@/components/ui/password-input"
+import { Spinner } from "@/components/ui/spinner"
 import { useForm } from "@tanstack/react-form"
 import { MailIcon, UserIcon } from "lucide-react"
 import { z } from "zod"
@@ -160,9 +161,16 @@ export default function RegisterForm() {
               )
             }}
           />
-          <Field>
-            <Button type="submit">Register</Button>
-          </Field>
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+            children={([canSubmit, isSubmitting]) => {
+              return (
+                <Button type="submit" disabled={!canSubmit || isSubmitting}>
+                  {!canSubmit || isSubmitting ? <Spinner /> : "Register"}
+                </Button>
+              )
+            }}
+          />
         </FieldGroup>
       </form>
     </div>
