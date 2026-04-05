@@ -1,9 +1,18 @@
 import AnnouncementsLoginPage from "@/features/auth/announcements-card"
 import { LoginCard } from "@/features/auth/login-card"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/auth/login")({
   component: RouteComponent,
+  validateSearch: (search) => ({
+    redirect: (search.redirect as string) || "/",
+  }),
+  beforeLoad: ({ context, search }) => {
+    // Redirect if already authenticated
+    if (context.auth.isAuthenticated) {
+      throw redirect({ to: search.redirect })
+    }
+  },
 })
 
 function RouteComponent() {

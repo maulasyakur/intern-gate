@@ -12,7 +12,9 @@ import {
 } from "@/components/ui/input-group"
 import { PasswordInput } from "@/components/ui/password-input"
 import { Spinner } from "@/components/ui/spinner"
+import { useAuth } from "@/features/auth/auth-context"
 import { useForm } from "@tanstack/react-form"
+import { useNavigate, useSearch } from "@tanstack/react-router"
 import { MailIcon } from "lucide-react"
 import { z } from "zod"
 
@@ -22,6 +24,13 @@ const schema = z.object({
 })
 
 export default function LoginForm() {
+  const auth = useAuth()
+  const navigate = useNavigate()
+  const redirect = useSearch({
+    from: "/auth/login",
+    select: (search) => search.redirect,
+  })
+
   const form = useForm({
     defaultValues: {
       email: "",
@@ -30,8 +39,14 @@ export default function LoginForm() {
     validators: {
       onSubmit: schema,
     },
-    onSubmit: ({ value }) => {
-      console.log(value)
+    onSubmit: async ({ value }) => {
+      try {
+        await auth.login(value.email, value.password)
+        navigate({ to: redirect })
+      } catch (error: any) {
+        console.error("Login failed:", error)
+        // TODO: Handle error, e.g., show message to user
+      }
     },
   })
 

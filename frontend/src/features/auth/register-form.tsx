@@ -15,6 +15,7 @@ import { Spinner } from "@/components/ui/spinner"
 import { useForm } from "@tanstack/react-form"
 import { MailIcon, UserIcon } from "lucide-react"
 import { z } from "zod"
+import { authApi } from "./auth-api"
 
 const schema = z.object({
   email: z.email("Please enter a valid email address"),
@@ -40,8 +41,19 @@ export default function RegisterForm() {
     validators: {
       onSubmit: schema,
     },
-    onSubmit: ({ value }) => {
-      console.log(value)
+    onSubmit: async ({ value }) => {
+      try {
+        const response = await authApi.register(value)
+        console.log("Registration successful:", response)
+        // TODO: Handle success (e.g., redirect to login or dashboard)
+        alert("Registration successful! Please login with your credentials.")
+      } catch (error: any) {
+        console.error("Registration failed:", error)
+        const message =
+          error.response?.data?.message ||
+          "Registration failed. Please try again."
+        alert(message)
+      }
     },
   })
 
@@ -163,7 +175,7 @@ export default function RegisterForm() {
             {([canSubmit, isSubmitting]) => {
               return (
                 <Button type="submit" disabled={!canSubmit || isSubmitting}>
-                  {!canSubmit || isSubmitting ? <Spinner /> : "Register"}
+                  {isSubmitting ? <Spinner /> : "Register"}
                 </Button>
               )
             }}
