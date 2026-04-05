@@ -44,9 +44,8 @@ export default function LoginForm() {
         }}
       >
         <FieldGroup>
-          <form.Field
-            name="email"
-            children={(field) => {
+          <form.Field name="email">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -71,10 +70,9 @@ export default function LoginForm() {
                 </Field>
               )
             }}
-          />
-          <form.Field
-            name="password"
-            children={(field) => {
+          </form.Field>
+          <form.Field name="password">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -94,17 +92,18 @@ export default function LoginForm() {
                 </Field>
               )
             }}
-          />
+          </form.Field>
           <form.Subscribe
             selector={(state) => [state.canSubmit, state.isSubmitting]}
-            children={([canSubmit, isSubmitting]) => {
+          >
+            {([canSubmit, isSubmitting]) => {
               return (
                 <Button type="submit" disabled={!canSubmit || isSubmitting}>
                   {!canSubmit || isSubmitting ? <Spinner /> : "Login"}
                 </Button>
               )
             }}
-          />
+          </form.Subscribe>
         </FieldGroup>
       </form>
     </div>

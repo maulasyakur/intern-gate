@@ -22,7 +22,7 @@ const schema = z.object({
     .string("Password is required")
     .min(8, "Password must be at least 8 characters")
     .regex(
-      /^(?=.*[A-Z])(?=.*[0-9])/,
+      /^(?=.*[A-Z])(?=.*\d)/,
       "Password must contain at least one uppercase letter and one number"
     ),
   firstName: z.string().min(1, "First name is required"),
@@ -54,9 +54,8 @@ export default function RegisterForm() {
         }}
       >
         <FieldGroup>
-          <form.Field
-            name="firstName"
-            children={(field) => {
+          <form.Field name="firstName">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -81,10 +80,9 @@ export default function RegisterForm() {
                 </Field>
               )
             }}
-          />
-          <form.Field
-            name="lastName"
-            children={(field) => {
+          </form.Field>
+          <form.Field name="lastName">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -109,10 +107,9 @@ export default function RegisterForm() {
                 </Field>
               )
             }}
-          />
-          <form.Field
-            name="email"
-            children={(field) => {
+          </form.Field>
+          <form.Field name="email">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -137,10 +134,9 @@ export default function RegisterForm() {
                 </Field>
               )
             }}
-          />
-          <form.Field
-            name="password"
-            children={(field) => {
+          </form.Field>
+          <form.Field name="password">
+            {(field) => {
               const isInvalid =
                 field.state.meta.isTouched && !field.state.meta.isValid
               return (
@@ -160,17 +156,18 @@ export default function RegisterForm() {
                 </Field>
               )
             }}
-          />
+          </form.Field>
           <form.Subscribe
             selector={(state) => [state.canSubmit, state.isSubmitting]}
-            children={([canSubmit, isSubmitting]) => {
+          >
+            {([canSubmit, isSubmitting]) => {
               return (
                 <Button type="submit" disabled={!canSubmit || isSubmitting}>
                   {!canSubmit || isSubmitting ? <Spinner /> : "Register"}
                 </Button>
               )
             }}
-          />
+          </form.Subscribe>
         </FieldGroup>
       </form>
     </div>
