@@ -1,6 +1,5 @@
-import { Button } from "@/components/ui/button"
-import { useAuth } from "@/features/auth/auth-context"
-import { createFileRoute, Link, redirect } from "@tanstack/react-router"
+import { createFileRoute, redirect } from "@tanstack/react-router"
+import { StudentPortal } from "@/components/StudentPortal"
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -18,20 +17,5 @@ export const Route = createFileRoute("/")({
 })
 
 function Index() {
-  const { logout } = useAuth()
-
-  return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      Welcome! Please go to{" "}
-      <Link
-        to="/auth/login"
-        className="text-blue-500 hover:underline"
-        search={{ redirect: "/" }}
-      >
-        /auth/login
-      </Link>{" "}
-      to see the login card.
-      <Button onClick={logout}>Log Out</Button>
-    </div>
-  )
+  return <StudentPortal />
 }
