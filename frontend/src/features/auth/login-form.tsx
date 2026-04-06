@@ -16,6 +16,7 @@ import { useAuth } from "@/features/auth/auth-context"
 import { useForm } from "@tanstack/react-form"
 import { useNavigate, useSearch } from "@tanstack/react-router"
 import { MailIcon } from "lucide-react"
+import { toast } from "sonner"
 import { z } from "zod"
 
 const schema = z.object({
@@ -45,7 +46,9 @@ export default function LoginForm() {
         navigate({ to: redirect })
       } catch (error: any) {
         console.error("Login failed:", error)
-        // TODO: Handle error, e.g., show message to user
+        toast.error(
+          error.response?.data?.message || "Login failed. Please try again."
+        )
       }
     },
   })
@@ -114,7 +117,7 @@ export default function LoginForm() {
             {([canSubmit, isSubmitting]) => {
               return (
                 <Button type="submit" disabled={!canSubmit || isSubmitting}>
-                  {!canSubmit || isSubmitting ? <Spinner /> : "Login"}
+                  {isSubmitting ? <Spinner /> : "Login"}
                 </Button>
               )
             }}

@@ -1,3 +1,4 @@
+import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router"
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools"
@@ -18,6 +19,7 @@ const RootLayout = () => (
     <TooltipProvider>
       <Outlet />
     </TooltipProvider>
+    <Toaster />
     <TanStackRouterDevtools />
   </>
 )

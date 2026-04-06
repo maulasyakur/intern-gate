@@ -16,9 +16,16 @@ import { useForm } from "@tanstack/react-form"
 import { MailIcon, UserIcon } from "lucide-react"
 import { z } from "zod"
 import { authApi } from "./auth-api"
+import { toast } from "sonner"
+import { redirect } from "@tanstack/react-router"
 
 const schema = z.object({
-  email: z.email("Please enter a valid email address"),
+  email: z
+    .email("Please enter a valid email address")
+    .regex(
+      /^[a-zA-Z0-9._%+-]+@cs\.hacettepe\.edu\.tr$/,
+      "Email must be a valid @cs.hacettepe.edu.tr address"
+    ),
   password: z
     .string("Password is required")
     .min(8, "Password must be at least 8 characters")
@@ -43,16 +50,17 @@ export default function RegisterForm() {
     },
     onSubmit: async ({ value }) => {
       try {
-        const response = await authApi.register(value)
-        console.log("Registration successful:", response)
-        // TODO: Handle success (e.g., redirect to login or dashboard)
-        alert("Registration successful! Please login with your credentials.")
+        await authApi.register(value)
+        toast.success(
+          "Registration successful! Please login with your credentials."
+        )
+        redirect({ to: "/auth/login", search: { redirect: "/" } })
       } catch (error: any) {
         console.error("Registration failed:", error)
         const message =
           error.response?.data?.message ||
           "Registration failed. Please try again."
-        alert(message)
+        toast.error(message)
       }
     },
   })
