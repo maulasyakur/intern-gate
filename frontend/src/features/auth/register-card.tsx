@@ -21,7 +21,11 @@ export default function RegisterCard() {
         <RegisterForm />
         <p className="mt-4 text-center">
           Already have an account?{" "}
-          <Link to="/auth/login" className="text-primary hover:underline">
+          <Link
+            to="/auth/login"
+            search={{ redirect: "/" }}
+            className="text-primary hover:underline"
+          >
             Login
           </Link>
         </p>

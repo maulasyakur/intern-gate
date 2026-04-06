@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react"
 import { authApi, authUtils, type User } from "./auth-api"
+import { redirect } from "@tanstack/react-router"
 
 export interface AuthState {
   isAuthenticated: boolean
@@ -46,8 +47,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const login = async (email: string, password: string) => {
-    const data = await authApi.login({ email, password })
-    setUser(data.user)
+    await authApi.login({ email, password })
+    // Create user object from available data
+    // TODO: Update when backend provides user details in login response
+    const userData: User = {
+      id: "temp-id", // TODO: Get actual user ID from backend
+      username: email, // Use email as username for now
+      email: email,
+    }
+    setUser(userData)
     setIsAuthenticated(true)
   }
 
@@ -55,6 +63,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
     setIsAuthenticated(false)
     authUtils.logout()
+    redirect({
+      to: "/auth/login",
+      search: { redirect: window.location.pathname },
+    })
   }
 
   return (

@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button"
+import { useAuth } from "@/features/auth/auth-context"
 import { createFileRoute, Link, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/")({
@@ -16,6 +18,8 @@ export const Route = createFileRoute("/")({
 })
 
 function Index() {
+  const { logout } = useAuth()
+
   return (
     <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
       Welcome! Please go to{" "}
@@ -27,6 +31,7 @@ function Index() {
         /auth/login
       </Link>{" "}
       to see the login card.
+      <Button onClick={logout}>Log Out</Button>
     </div>
   )
 }
