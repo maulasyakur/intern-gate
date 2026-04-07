@@ -22,6 +22,7 @@ public class InternshipRegistrationService {
     private final InternshipRegistrationRepository internshipRegistrationRepository;
     private final StudentRepository studentRepository;
 
+    // TODO: replace with holidays fetched from semester config once the semester/ package is implemented (UC10) 
     private static final Set<LocalDate> PUBLIC_HOLIDAYS = Set.of();
 
     @Transactional
@@ -81,13 +82,13 @@ public class InternshipRegistrationService {
         if (student.getAcademicYear() == 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "First-year students cannot apply for internship");
         }
+        if (!student.isEligible()) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Student is not eligible to apply");
+        } 
+
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {
-        if (startDate == null || endDate == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Start date and end date are required");
-        }
-
         if (endDate.isBefore(startDate)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "End date cannot be before start date");
         }

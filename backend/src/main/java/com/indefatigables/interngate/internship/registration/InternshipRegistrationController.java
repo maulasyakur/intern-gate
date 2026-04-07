@@ -2,6 +2,7 @@ package com.indefatigables.interngate.internship.registration;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +23,7 @@ public class InternshipRegistrationController {
     private final InternshipRegistrationService internshipRegistrationService;
 
     @PostMapping
+    @PreAuthorize("hasRole('STUDENT')")
     public InternshipRegistrationResponseDTO submitRegistration(
             @AuthenticationPrincipal String email,
             @Valid @RequestBody InternshipRegistrationRequestDTO request
@@ -30,6 +32,7 @@ public class InternshipRegistrationController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('STUDENT')")
     public void withdrawRegistration(
             @AuthenticationPrincipal String email,
             @PathVariable Long id
@@ -38,6 +41,7 @@ public class InternshipRegistrationController {
     }
 
     @GetMapping("/my")
+    @PreAuthorize("hasRole('STUDENT')")
     public List<InternshipRegistrationResponseDTO> getMyRegistrations(
             @AuthenticationPrincipal String email
     ) {
