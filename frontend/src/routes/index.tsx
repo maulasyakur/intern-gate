@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
-import { StudentPortal } from "@/components/StudentPortal"
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -12,10 +11,13 @@ export const Route = createFileRoute("/")({
           redirect: location.href,
         },
       })
+    } else {
+      console.log("authenticated")
+      throw redirect({ to: "/student" })
     }
   },
 })
 
 function Index() {
-  return <StudentPortal />
+  return <div>Hello from home!</div>
 }

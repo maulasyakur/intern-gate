@@ -1,28 +1,29 @@
 import Logo from "@/components/logo"
-import { ModeToggle } from "@/components/mode-toggle"
-import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/auth")({
   component: RouteComponent,
+  beforeLoad: ({ context }) => {
+    // Redirect if already authenticated
+    if (context.auth.isAuthenticated) {
+      throw redirect({ to: "/" })
+    }
+  },
 })
 
 function RouteComponent() {
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-2 border-b bg-secondary px-4 py-2">
-        <Logo variant="navbar" />
-        <span className="font-bold text-secondary-foreground">InternGate</span>
-        <span className="mr-auto text-xs text-secondary-foreground/50">
-          Internship management system
-        </span>
-        <ModeToggle />
-      </header>
-      <main className="flex-1">
-        <Outlet />
-      </main>
-      <footer className="border-t bg-secondary px-4 py-2 text-center text-xs text-secondary-foreground/50">
-        © {new Date().getFullYear()} InternGate. All rights reserved.
-      </footer>
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:mt-24 md:grid md:grid-cols-2 md:items-start">
+      <div className="col-span-2 my-4 flex items-center justify-center gap-2">
+        <Logo />
+        <div>
+          <div className="text-lg font-bold text-accent">InternGate</div>
+          <div className="text-sm text-muted-foreground">
+            Hacettepe University · CS Department
+          </div>
+        </div>
+      </div>
+      <Outlet />
     </div>
   )
 }
