@@ -17,7 +17,7 @@ export const Route = createFileRoute("/auth/login")({
 
 function RouteComponent() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:mt-24 md:grid md:grid-cols-2">
+    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:mt-24 md:grid md:grid-cols-2 md:items-start">
       <LoginCard />
       <AnnouncementsLoginPage />
     </div>

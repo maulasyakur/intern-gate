@@ -20,7 +20,12 @@ import { toast } from "sonner"
 import { z } from "zod"
 
 const schema = z.object({
-  email: z.email("Please enter a valid email address"),
+  email: z
+    .email("Please enter a valid email address")
+    .regex(
+      /^[a-zA-Z0-9._%+-]+@cs\.hacettepe\.edu\.tr$/,
+      "Email must be a valid @cs.hacettepe.edu.tr address"
+    ),
   password: z.string("Password is required").min(1, "Password cannot be empty"),
 })
 
@@ -43,6 +48,7 @@ export default function LoginForm() {
     onSubmit: async ({ value }) => {
       try {
         await auth.login(value.email, value.password)
+        toast.success("Login successful!")
         navigate({ to: redirect })
       } catch (error: any) {
         console.error("Login failed:", error)
