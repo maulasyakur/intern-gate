@@ -12,6 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
+  useSidebar,
 } from "@/components/ui/sidebar"
 import { Link } from "@tanstack/react-router"
 import { Briefcase, Calendar, LayoutDashboard } from "lucide-react"
@@ -41,7 +42,7 @@ const data = {
       items: [
         {
           title: "Register Internship",
-          url: "/student",
+          url: "/student/register-internship",
           icon: <Calendar />,
         },
       ],
@@ -50,6 +51,15 @@ const data = {
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const { setOpenMobile, isMobile } = useSidebar()
+
+  const handleNavigation = () => {
+    // Only close on mobile devices
+    if (isMobile) {
+      setOpenMobile(false)
+    }
+  }
+
   return (
     <Sidebar {...props}>
       <SidebarHeader>
@@ -64,7 +74,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 {item.items.map((item) => (
                   <SidebarMenuItem key={item.title}>
                     <SidebarMenuButton asChild isActive={item.isActive}>
-                      <Link to={item.url}>
+                      <Link to={item.url} onClick={handleNavigation}>
                         {item.icon}
                         {item.title}
                       </Link>
