@@ -1,15 +1,16 @@
 package com.indefatigables.interngate.config;
 
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
 import com.indefatigables.interngate.user.Admin;
 import com.indefatigables.interngate.user.Advisor;
 import com.indefatigables.interngate.user.Coordinator;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
 import com.indefatigables.interngate.user.UserRepository;
-import org.springframework.boot.ApplicationArguments;
-import org.springframework.boot.ApplicationRunner;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
 
 @Component
 public class DataSeeder implements ApplicationRunner {
@@ -52,6 +53,22 @@ public class DataSeeder implements ApplicationRunner {
 
             userRepository.save(student);
             System.out.println("[DataSeeder] Seeded default student account.");
+        }
+
+        if (userRepository.findByEmail("firstyear@cs.hacettepe.edu.tr").isEmpty()) {
+            Student firstYearStudent = Student.builder()
+                .firstName("First")
+                .lastName("Year")
+                .email("firstyear@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("Test1234!"))
+                .role(Role.STUDENT)
+                .mustChangePassword(true)
+                .studentNumber("B2000000001")
+                .academicYear(1)
+                .build();
+
+            userRepository.save(firstYearStudent);
+            System.out.println("[DataSeeder] Seeded first-year student account.");
         }
 
         if (userRepository.findByEmail("iroh@cs.hacettepe.edu.tr").isEmpty()) {
