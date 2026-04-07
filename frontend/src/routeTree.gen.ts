@@ -13,6 +13,8 @@ import { Route as StudentRouteRouteImport } from './routes/student/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudentIndexRouteImport } from './routes/student/index'
+import { Route as StudentRegisterInternshipRouteImport } from './routes/student/register-internship'
+import { Route as StudentMyInternshipsRouteImport } from './routes/student/my-internships'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 
@@ -36,6 +38,17 @@ const StudentIndexRoute = StudentIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StudentRouteRoute,
 } as any)
+const StudentRegisterInternshipRoute =
+  StudentRegisterInternshipRouteImport.update({
+    id: '/register-internship',
+    path: '/register-internship',
+    getParentRoute: () => StudentRouteRoute,
+  } as any)
+const StudentMyInternshipsRoute = StudentMyInternshipsRouteImport.update({
+  id: '/my-internships',
+  path: '/my-internships',
+  getParentRoute: () => StudentRouteRoute,
+} as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
   path: '/register',
@@ -53,6 +66,8 @@ export interface FileRoutesByFullPath {
   '/student': typeof StudentRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student/': typeof StudentIndexRoute
 }
 export interface FileRoutesByTo {
@@ -60,6 +75,8 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student': typeof StudentIndexRoute
 }
 export interface FileRoutesById {
@@ -69,6 +86,8 @@ export interface FileRoutesById {
   '/student': typeof StudentRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
+  '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student/': typeof StudentIndexRoute
 }
 export interface FileRouteTypes {
@@ -79,9 +98,18 @@ export interface FileRouteTypes {
     | '/student'
     | '/auth/login'
     | '/auth/register'
+    | '/student/my-internships'
+    | '/student/register-internship'
     | '/student/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/auth/login' | '/auth/register' | '/student'
+  to:
+    | '/'
+    | '/auth'
+    | '/auth/login'
+    | '/auth/register'
+    | '/student/my-internships'
+    | '/student/register-internship'
+    | '/student'
   id:
     | '__root__'
     | '/'
@@ -89,6 +117,8 @@ export interface FileRouteTypes {
     | '/student'
     | '/auth/login'
     | '/auth/register'
+    | '/student/my-internships'
+    | '/student/register-internship'
     | '/student/'
   fileRoutesById: FileRoutesById
 }
@@ -128,6 +158,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentIndexRouteImport
       parentRoute: typeof StudentRouteRoute
     }
+    '/student/register-internship': {
+      id: '/student/register-internship'
+      path: '/register-internship'
+      fullPath: '/student/register-internship'
+      preLoaderRoute: typeof StudentRegisterInternshipRouteImport
+      parentRoute: typeof StudentRouteRoute
+    }
+    '/student/my-internships': {
+      id: '/student/my-internships'
+      path: '/my-internships'
+      fullPath: '/student/my-internships'
+      preLoaderRoute: typeof StudentMyInternshipsRouteImport
+      parentRoute: typeof StudentRouteRoute
+    }
     '/auth/register': {
       id: '/auth/register'
       path: '/register'
@@ -160,10 +204,14 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 )
 
 interface StudentRouteRouteChildren {
+  StudentMyInternshipsRoute: typeof StudentMyInternshipsRoute
+  StudentRegisterInternshipRoute: typeof StudentRegisterInternshipRoute
   StudentIndexRoute: typeof StudentIndexRoute
 }
 
 const StudentRouteRouteChildren: StudentRouteRouteChildren = {
+  StudentMyInternshipsRoute: StudentMyInternshipsRoute,
+  StudentRegisterInternshipRoute: StudentRegisterInternshipRoute,
   StudentIndexRoute: StudentIndexRoute,
 }
 
