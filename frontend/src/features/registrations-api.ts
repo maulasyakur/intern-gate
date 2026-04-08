@@ -23,8 +23,6 @@ export interface RegistrationResponse {
 
 export interface PendingRegistration {
   id: number
-  studentName: string
-  studentNumber: string
   companyName: string
   companyAddress: string
   supervisorEmail: string
@@ -33,6 +31,7 @@ export interface PendingRegistration {
   status: string
   coordinatorFeedback: string | null
   createdAt: string
+  updatedAt: string
 }
 
 export const registrationsApi = {
@@ -60,11 +59,11 @@ export const registrationsApi = {
   },
 
   reject: async (id: number, feedback: string): Promise<void> => {
-    await api.put(`/registrations/${id}/reject`, { feedback })
+    await api.put(`/registrations/${id}/reject`, { status: "REJECTED", feedback })
   },
 
   requestRevision: async (id: number, feedback: string): Promise<void> => {
-    await api.put(`/registrations/${id}/revision`, { feedback })
+    await api.put(`/registrations/${id}/revision`, { status: "REVISION_REQUIRED", feedback })
   },
 }
 

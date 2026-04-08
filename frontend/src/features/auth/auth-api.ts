@@ -12,6 +12,7 @@ export interface User {
   id: string
   username: string
   email: string
+  role: string
 }
 
 // Auth API functions
@@ -47,6 +48,7 @@ export const authApi = {
         id: "temp-id", // TODO: Get from backend
         username: "temp-user", // TODO: Get from backend
         email: "temp@email.com", // TODO: Get from backend
+        role: "STUDENT", // TODO: Get from backend
       },
     }
   },

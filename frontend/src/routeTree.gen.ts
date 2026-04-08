@@ -22,7 +22,7 @@ import { Route as StudentRegisterInternshipIndexRouteImport } from './routes/stu
 import { Route as CoordinatorPendingApplicationsIndexRouteImport } from './routes/coordinator/pending-applications/index'
 import { Route as StudentRegisterInternshipBbm425RouteImport } from './routes/student/register-internship/bbm425'
 import { Route as StudentRegisterInternshipBbm325RouteImport } from './routes/student/register-internship/bbm325'
-import { Route as CoordinatorPendingApplicationsStudentIdRouteImport } from './routes/coordinator/pending-applications/$studentId'
+import { Route as CoordinatorPendingApplicationsRegistrationIdRouteImport } from './routes/coordinator/pending-applications/$registrationId'
 
 const StudentRouteRoute = StudentRouteRouteImport.update({
   id: '/student',
@@ -93,10 +93,10 @@ const StudentRegisterInternshipBbm325Route =
     path: '/register-internship/bbm325',
     getParentRoute: () => StudentRouteRoute,
   } as any)
-const CoordinatorPendingApplicationsStudentIdRoute =
-  CoordinatorPendingApplicationsStudentIdRouteImport.update({
-    id: '/pending-applications/$studentId',
-    path: '/pending-applications/$studentId',
+const CoordinatorPendingApplicationsRegistrationIdRoute =
+  CoordinatorPendingApplicationsRegistrationIdRouteImport.update({
+    id: '/pending-applications/$registrationId',
+    path: '/pending-applications/$registrationId',
     getParentRoute: () => CoordinatorRouteRoute,
   } as any)
 
@@ -110,7 +110,7 @@ export interface FileRoutesByFullPath {
   '/student/my-internships': typeof StudentMyInternshipsRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/student/': typeof StudentIndexRoute
-  '/coordinator/pending-applications/$studentId': typeof CoordinatorPendingApplicationsStudentIdRoute
+  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
   '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
   '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
   '/coordinator/pending-applications/': typeof CoordinatorPendingApplicationsIndexRoute
@@ -124,7 +124,7 @@ export interface FileRoutesByTo {
   '/student/my-internships': typeof StudentMyInternshipsRoute
   '/coordinator': typeof CoordinatorIndexRoute
   '/student': typeof StudentIndexRoute
-  '/coordinator/pending-applications/$studentId': typeof CoordinatorPendingApplicationsStudentIdRoute
+  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
   '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
   '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
   '/coordinator/pending-applications': typeof CoordinatorPendingApplicationsIndexRoute
@@ -141,7 +141,7 @@ export interface FileRoutesById {
   '/student/my-internships': typeof StudentMyInternshipsRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/student/': typeof StudentIndexRoute
-  '/coordinator/pending-applications/$studentId': typeof CoordinatorPendingApplicationsStudentIdRoute
+  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
   '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
   '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
   '/coordinator/pending-applications/': typeof CoordinatorPendingApplicationsIndexRoute
@@ -159,7 +159,7 @@ export interface FileRouteTypes {
     | '/student/my-internships'
     | '/coordinator/'
     | '/student/'
-    | '/coordinator/pending-applications/$studentId'
+    | '/coordinator/pending-applications/$registrationId'
     | '/student/register-internship/bbm325'
     | '/student/register-internship/bbm425'
     | '/coordinator/pending-applications/'
@@ -173,7 +173,7 @@ export interface FileRouteTypes {
     | '/student/my-internships'
     | '/coordinator'
     | '/student'
-    | '/coordinator/pending-applications/$studentId'
+    | '/coordinator/pending-applications/$registrationId'
     | '/student/register-internship/bbm325'
     | '/student/register-internship/bbm425'
     | '/coordinator/pending-applications'
@@ -189,7 +189,7 @@ export interface FileRouteTypes {
     | '/student/my-internships'
     | '/coordinator/'
     | '/student/'
-    | '/coordinator/pending-applications/$studentId'
+    | '/coordinator/pending-applications/$registrationId'
     | '/student/register-internship/bbm325'
     | '/student/register-internship/bbm425'
     | '/coordinator/pending-applications/'
@@ -296,11 +296,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentRegisterInternshipBbm325RouteImport
       parentRoute: typeof StudentRouteRoute
     }
-    '/coordinator/pending-applications/$studentId': {
-      id: '/coordinator/pending-applications/$studentId'
-      path: '/pending-applications/$studentId'
-      fullPath: '/coordinator/pending-applications/$studentId'
-      preLoaderRoute: typeof CoordinatorPendingApplicationsStudentIdRouteImport
+    '/coordinator/pending-applications/$registrationId': {
+      id: '/coordinator/pending-applications/$registrationId'
+      path: '/pending-applications/$registrationId'
+      fullPath: '/coordinator/pending-applications/$registrationId'
+      preLoaderRoute: typeof CoordinatorPendingApplicationsRegistrationIdRouteImport
       parentRoute: typeof CoordinatorRouteRoute
     }
   }
@@ -322,14 +322,14 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface CoordinatorRouteRouteChildren {
   CoordinatorIndexRoute: typeof CoordinatorIndexRoute
-  CoordinatorPendingApplicationsStudentIdRoute: typeof CoordinatorPendingApplicationsStudentIdRoute
+  CoordinatorPendingApplicationsRegistrationIdRoute: typeof CoordinatorPendingApplicationsRegistrationIdRoute
   CoordinatorPendingApplicationsIndexRoute: typeof CoordinatorPendingApplicationsIndexRoute
 }
 
 const CoordinatorRouteRouteChildren: CoordinatorRouteRouteChildren = {
   CoordinatorIndexRoute: CoordinatorIndexRoute,
-  CoordinatorPendingApplicationsStudentIdRoute:
-    CoordinatorPendingApplicationsStudentIdRoute,
+  CoordinatorPendingApplicationsRegistrationIdRoute:
+    CoordinatorPendingApplicationsRegistrationIdRoute,
   CoordinatorPendingApplicationsIndexRoute:
     CoordinatorPendingApplicationsIndexRoute,
 }
