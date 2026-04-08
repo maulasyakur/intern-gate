@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
@@ -15,42 +16,58 @@ import {
 import { Input } from "@/components/ui/input"
 import {
   Item,
-  ItemActions,
   ItemContent,
   ItemDescription,
   ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { Spinner } from "@/components/ui/spinner"
 import { Textarea } from "@/components/ui/textarea"
 import { useForm } from "@tanstack/react-form"
-import {
-  AlertCircleIcon,
-  Briefcase,
-  Calendar,
-  File,
-  ShieldAlertIcon,
-} from "lucide-react"
+import { AlertCircleIcon, Briefcase, Calendar, FileIcon } from "lucide-react"
+import { DatePicker } from "@/components/date-picker"
+import { FileUpload } from "@/components/file-upload"
 import { z } from "zod"
 
 const companyInfoSchema = z.object({
-  companyName: z.string(
-    "Please enter the name of the company that you will do your internship in."
-  ),
-  companyAddress: z.string("Please enter the address of the company."),
-  role: z.string("Please enter your role as an intern."),
-  supervisorEmail: z.email("Please enter your supervisor's email"),
+  companyName: z
+    .string(
+      "Please enter the name of the company that you will do your internship in."
+    )
+    .min(
+      1,
+      "Please enter the name of the company that you will do your internship in."
+    ),
+  companyAddress: z
+    .string("Please enter the address of the company.")
+    .min(1, "Please enter the address of the company."),
+  role: z
+    .string("Please enter your role as an intern.")
+    .min(1, "Please enter your role as an intern."),
+  supervisorEmail: z
+    .email("Please enter your supervisor's email")
+    .min(1, "Please enter your supervisor's email"),
 })
 
-const internshipDatesSchema = z.object({
-  startDate: z.string("Please enter the start date of your internship."),
-  endDate: z.string("Please enter the end date of your internhsip."),
-})
+const internshipDatesSchema = z
+  .object({
+    startDate: z
+      .date("Please enter the start date of your internship.")
+      .min(1, "Please enter the start date of your internship."),
+    endDate: z
+      .date("Please enter the end date of your internhsip.")
+      .min(1, "Please enter the end date of your internhsip."),
+  })
+  .refine((field) => field.endDate > field.startDate, {
+    message: "End date must be after start date",
+  })
 
 const declarationCommitmentDocSchema = z.object({
   pdfFile: z
     .file("Please upload your Declaration & Commitment Document.")
-    .mime("application.pdf")
-    .max(5 * 1024 * 1024, "Maximum file size is 5MB"),
+    .mime("application/pdf")
+    .max(5 * 1024 * 1024, "Maximum file size is 5MB")
+    .min(1, "Please upload your Declaration & Commitment Document."),
 })
 
 const schema = z.object({
@@ -69,11 +86,11 @@ export default function InternshipRegisterForm() {
         supervisorEmail: "",
       },
       internshipDates: {
-        startDate: "",
-        endDate: "",
+        startDate: new Date(),
+        endDate: new Date(),
       },
       declarationCommitmentDoc: {
-        pdfFile: null,
+        // pdfFile will be undefined initially
       },
     },
     validators: {
@@ -122,6 +139,7 @@ export default function InternshipRegisterForm() {
                         aria-invalid={isInvalid}
                         placeholder="e.g EvilCorp Inc"
                         autoComplete="off"
+                        required
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -148,6 +166,7 @@ export default function InternshipRegisterForm() {
                         aria-invalid={isInvalid}
                         placeholder="e.g Üniversiteler, Hacettepe Beytepe Kampüsü No:21, 06800 Çankaya/Ankara"
                         autoComplete="off"
+                        required
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -174,6 +193,7 @@ export default function InternshipRegisterForm() {
                         aria-invalid={isInvalid}
                         placeholder="e.g Frontend Developer"
                         autoComplete="off"
+                        required
                       />
                       <FieldDescription>
                         Enter your role as an intern in the company
@@ -203,6 +223,7 @@ export default function InternshipRegisterForm() {
                         aria-invalid={isInvalid}
                         placeholder="e.g bartu@evilcorp.com"
                         autoComplete="off"
+                        required
                       />
                       <FieldDescription>
                         {" "}
@@ -242,15 +263,14 @@ export default function InternshipRegisterForm() {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>Start Date</FieldLabel>
-                      <Input
-                        id={field.name}
+                      <DatePicker
                         name={field.name}
                         value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={isInvalid}
-                        type="date"
-                        autoComplete="off"
+                        onChange={(value) =>
+                          field.handleChange(value || new Date())
+                        }
+                        placeholder="Select start date"
+                        buttonClassName="w-full"
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -266,15 +286,14 @@ export default function InternshipRegisterForm() {
                   return (
                     <Field data-invalid={isInvalid}>
                       <FieldLabel htmlFor={field.name}>End Date</FieldLabel>
-                      <Input
-                        id={field.name}
+                      <DatePicker
                         name={field.name}
                         value={field.state.value}
-                        onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        aria-invalid={isInvalid}
-                        type="date"
-                        autoComplete="off"
+                        onChange={(value) =>
+                          field.handleChange(value || new Date())
+                        }
+                        placeholder="Select end date"
+                        buttonClassName="w-full"
                       />
                       {isInvalid && (
                         <FieldError errors={field.state.meta.errors} />
@@ -304,7 +323,7 @@ export default function InternshipRegisterForm() {
         {/* Commitment Document */}
         <Card>
           <CardHeader className="flex flex-row items-center gap-4">
-            <File />
+            <FileIcon />
             <div>
               <CardTitle>Declaration & Commitment Document</CardTitle>
               <CardDescription>
@@ -315,21 +334,22 @@ export default function InternshipRegisterForm() {
           </CardHeader>
           <CardContent>
             <FieldGroup>
-              <form.Field name="internshipDates.startDate">
+              <form.Field name="declarationCommitmentDoc.pdfFile">
                 {(field) => {
                   const isInvalid =
                     field.state.meta.isTouched && !field.state.meta.isValid
                   return (
                     <Field data-invalid={isInvalid}>
-                      <FieldLabel htmlFor={field.name}>Start Date</FieldLabel>
-                      <Input
+                      <FieldLabel htmlFor={field.name}>Upload File</FieldLabel>
+                      <FileUpload
                         id={field.name}
                         name={field.name}
-                        value={field.state.value}
+                        onChange={(file) =>
+                          field.handleChange(file || undefined)
+                        }
                         onBlur={field.handleBlur}
-                        onChange={(e) => field.handleChange(e.target.value)}
                         aria-invalid={isInvalid}
-                        type="date"
+                        accept="application/pdf"
                         autoComplete="off"
                       />
                       {isInvalid && (
@@ -356,6 +376,23 @@ export default function InternshipRegisterForm() {
             </FieldGroup>
           </CardContent>
         </Card>
+        <div className="sticky bottom-0 left-0 flex justify-end border-t-2 bg-background py-2">
+          <form.Subscribe
+            selector={(state) => [state.canSubmit, state.isSubmitting]}
+          >
+            {([canSubmit, isSubmitting]) => {
+              return (
+                <Button
+                  type="submit"
+                  disabled={!canSubmit || isSubmitting}
+                  size={"lg"}
+                >
+                  {isSubmitting ? <Spinner /> : "Register"}
+                </Button>
+              )
+            }}
+          </form.Subscribe>
+        </div>
       </form>
     </>
   )
