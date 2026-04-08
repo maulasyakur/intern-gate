@@ -1,18 +1,57 @@
-import { SidebarProvider } from "@/components/ui/sidebar"
-import { StudentAppSidebar } from "@/features/student/app-sidebar"
-import { createFileRoute, Outlet } from "@tanstack/react-router"
+import { AppSidebar } from "@/features/student/app-sidebar"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
+import {
+  SidebarInset,
+  SidebarProvider,
+  SidebarTrigger,
+} from "@/components/ui/sidebar"
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/student")({
   component: RouteComponent,
+  beforeLoad: ({ context }) => {
+    // Redirect if already authenticated
+    if (!context.auth.isAuthenticated) {
+      throw redirect({ to: "/auth/login" })
+    }
+  },
 })
 
 function RouteComponent() {
   return (
     <SidebarProvider>
-      <StudentAppSidebar />
-      <main>
-        <Outlet />
-      </main>
+      <AppSidebar />
+      <SidebarInset>
+        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+          <SidebarTrigger className="-ml-1" />
+          <Separator
+            orientation="vertical"
+            className="mr-2 data-[orientation=vertical]:h-4"
+          />
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem className="hidden md:block">
+                <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator className="hidden md:block" />
+              <BreadcrumbItem>
+                <BreadcrumbPage>DashBoard</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </header>
+        <main className="relative">
+          <Outlet />
+        </main>
+      </SidebarInset>
     </SidebarProvider>
   )
 }

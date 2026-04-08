@@ -9,7 +9,7 @@ export default function Logo({ className, variant = "default" }: LogoProps) {
   return (
     <div
       className={cn(
-        "flex min-h-9 max-w-20 min-w-9 shrink-0 items-center justify-center rounded-lg bg-accent p-2",
+        "flex aspect-square max-w-16 min-w-8 shrink-0 items-center justify-center rounded-lg bg-accent p-2",
         className,
         variant === "navbar" && "bg-primary"
       )}
