@@ -6,7 +6,7 @@ export default function AnnouncementsLoginPage() {
   return (
     <Card className="sm:max-h-[50dvh]">
       <CardHeader>
-        <CardTitle className="flex items-center gap-4 font-bold text-accent">
+        <CardTitle className="flex items-center gap-4">
           <Bell />
           Announcements
         </CardTitle>

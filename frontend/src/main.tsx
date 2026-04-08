@@ -7,9 +7,18 @@ import { RouterProvider, createRouter } from "@tanstack/react-router"
 
 // Import the generated route tree
 import { routeTree } from "./routeTree.gen"
+import { AuthProvider, useAuth } from "./features/auth/auth-context"
 
 // Create a new router instance
-const router = createRouter({ routeTree, defaultViewTransition: true })
+const router = createRouter({
+  routeTree,
+  defaultViewTransition: true,
+  defaultPreload: "intent",
+  scrollRestoration: true,
+  context: {
+    auth: undefined!,
+  },
+})
 
 // Register the router instance for type safety
 declare module "@tanstack/react-router" {
@@ -18,10 +27,17 @@ declare module "@tanstack/react-router" {
   }
 }
 
+function InnerApp() {
+  const auth = useAuth()
+  return <RouterProvider router={router} context={{ auth }} />
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
-      <RouterProvider router={router} />
+      <AuthProvider>
+        <InnerApp />
+      </AuthProvider>
     </ThemeProvider>
   </StrictMode>
 )
