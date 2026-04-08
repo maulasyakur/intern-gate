@@ -77,7 +77,7 @@ const schema = z.object({
   declarationCommitmentDoc: declarationCommitmentDocSchema,
 })
 
-export default function InternshipRegisterForm() {
+export default function InternshipRegisterFormBBM325() {
   const form = useForm({
     defaultValues: {
       companyInfo: {

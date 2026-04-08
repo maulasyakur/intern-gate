@@ -13,10 +13,12 @@ import { Route as StudentRouteRouteImport } from './routes/student/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudentIndexRouteImport } from './routes/student/index'
-import { Route as StudentRegisterInternshipRouteImport } from './routes/student/register-internship'
 import { Route as StudentMyInternshipsRouteImport } from './routes/student/my-internships'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
+import { Route as StudentRegisterInternshipIndexRouteImport } from './routes/student/register-internship/index'
+import { Route as StudentRegisterInternshipBbm425RouteImport } from './routes/student/register-internship/bbm425'
+import { Route as StudentRegisterInternshipBbm325RouteImport } from './routes/student/register-internship/bbm325'
 
 const StudentRouteRoute = StudentRouteRouteImport.update({
   id: '/student',
@@ -38,12 +40,6 @@ const StudentIndexRoute = StudentIndexRouteImport.update({
   path: '/',
   getParentRoute: () => StudentRouteRoute,
 } as any)
-const StudentRegisterInternshipRoute =
-  StudentRegisterInternshipRouteImport.update({
-    id: '/register-internship',
-    path: '/register-internship',
-    getParentRoute: () => StudentRouteRoute,
-  } as any)
 const StudentMyInternshipsRoute = StudentMyInternshipsRouteImport.update({
   id: '/my-internships',
   path: '/my-internships',
@@ -59,6 +55,24 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
+const StudentRegisterInternshipIndexRoute =
+  StudentRegisterInternshipIndexRouteImport.update({
+    id: '/register-internship/',
+    path: '/register-internship/',
+    getParentRoute: () => StudentRouteRoute,
+  } as any)
+const StudentRegisterInternshipBbm425Route =
+  StudentRegisterInternshipBbm425RouteImport.update({
+    id: '/register-internship/bbm425',
+    path: '/register-internship/bbm425',
+    getParentRoute: () => StudentRouteRoute,
+  } as any)
+const StudentRegisterInternshipBbm325Route =
+  StudentRegisterInternshipBbm325RouteImport.update({
+    id: '/register-internship/bbm325',
+    path: '/register-internship/bbm325',
+    getParentRoute: () => StudentRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -67,8 +81,10 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student/': typeof StudentIndexRoute
+  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
+  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
+  '/student/register-internship/': typeof StudentRegisterInternshipIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -76,8 +92,10 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student': typeof StudentIndexRoute
+  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
+  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
+  '/student/register-internship': typeof StudentRegisterInternshipIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -87,8 +105,10 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/student/register-internship': typeof StudentRegisterInternshipRoute
   '/student/': typeof StudentIndexRoute
+  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
+  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
+  '/student/register-internship/': typeof StudentRegisterInternshipIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -99,8 +119,10 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
-    | '/student/register-internship'
     | '/student/'
+    | '/student/register-internship/bbm325'
+    | '/student/register-internship/bbm425'
+    | '/student/register-internship/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,8 +130,10 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
-    | '/student/register-internship'
     | '/student'
+    | '/student/register-internship/bbm325'
+    | '/student/register-internship/bbm425'
+    | '/student/register-internship'
   id:
     | '__root__'
     | '/'
@@ -118,8 +142,10 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
-    | '/student/register-internship'
     | '/student/'
+    | '/student/register-internship/bbm325'
+    | '/student/register-internship/bbm425'
+    | '/student/register-internship/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -158,13 +184,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof StudentIndexRouteImport
       parentRoute: typeof StudentRouteRoute
     }
-    '/student/register-internship': {
-      id: '/student/register-internship'
-      path: '/register-internship'
-      fullPath: '/student/register-internship'
-      preLoaderRoute: typeof StudentRegisterInternshipRouteImport
-      parentRoute: typeof StudentRouteRoute
-    }
     '/student/my-internships': {
       id: '/student/my-internships'
       path: '/my-internships'
@@ -186,6 +205,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
+    '/student/register-internship/': {
+      id: '/student/register-internship/'
+      path: '/register-internship'
+      fullPath: '/student/register-internship/'
+      preLoaderRoute: typeof StudentRegisterInternshipIndexRouteImport
+      parentRoute: typeof StudentRouteRoute
+    }
+    '/student/register-internship/bbm425': {
+      id: '/student/register-internship/bbm425'
+      path: '/register-internship/bbm425'
+      fullPath: '/student/register-internship/bbm425'
+      preLoaderRoute: typeof StudentRegisterInternshipBbm425RouteImport
+      parentRoute: typeof StudentRouteRoute
+    }
+    '/student/register-internship/bbm325': {
+      id: '/student/register-internship/bbm325'
+      path: '/register-internship/bbm325'
+      fullPath: '/student/register-internship/bbm325'
+      preLoaderRoute: typeof StudentRegisterInternshipBbm325RouteImport
+      parentRoute: typeof StudentRouteRoute
+    }
   }
 }
 
@@ -205,14 +245,18 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
 
 interface StudentRouteRouteChildren {
   StudentMyInternshipsRoute: typeof StudentMyInternshipsRoute
-  StudentRegisterInternshipRoute: typeof StudentRegisterInternshipRoute
   StudentIndexRoute: typeof StudentIndexRoute
+  StudentRegisterInternshipBbm325Route: typeof StudentRegisterInternshipBbm325Route
+  StudentRegisterInternshipBbm425Route: typeof StudentRegisterInternshipBbm425Route
+  StudentRegisterInternshipIndexRoute: typeof StudentRegisterInternshipIndexRoute
 }
 
 const StudentRouteRouteChildren: StudentRouteRouteChildren = {
   StudentMyInternshipsRoute: StudentMyInternshipsRoute,
-  StudentRegisterInternshipRoute: StudentRegisterInternshipRoute,
   StudentIndexRoute: StudentIndexRoute,
+  StudentRegisterInternshipBbm325Route: StudentRegisterInternshipBbm325Route,
+  StudentRegisterInternshipBbm425Route: StudentRegisterInternshipBbm425Route,
+  StudentRegisterInternshipIndexRoute: StudentRegisterInternshipIndexRoute,
 }
 
 const StudentRouteRouteWithChildren = StudentRouteRoute._addFileChildren(
