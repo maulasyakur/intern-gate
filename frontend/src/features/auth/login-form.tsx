@@ -48,16 +48,16 @@ export function LoginCard() {
       onSubmit: schema,
     },
     onSubmit: async ({ value }) => {
-      try {
+    try {
         await auth.login(value.email, value.password)
         toast.success("Login successful!")
         navigate({ to: "/" })
-      } catch (error: any) {
+    } catch (error: any) {
         console.error("Login failed:", error)
         toast.error(
-          error.response?.data?.message || "Login failed. Please try again."
+        error.response?.data?.message || "Login failed. Please try again."
         )
-      }
+    }
     },
   })
 

@@ -4,7 +4,7 @@ import { authApi, authUtils, type User } from "./auth-api"
 export interface AuthState {
   isAuthenticated: boolean
   user: User | null
-  login: (email: string, password: string) => Promise<void>
+  login: (email: string, password: string) => Promise<{ role: string }>
   logout: () => void
 }
 
@@ -45,17 +45,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }
 
   const login = async (email: string, password: string) => {
-    await authApi.login({ email, password })
-    // Create user object from available data
-    // TODO: Update when backend provides user details in login response
+    const response = await authApi.login({ email, password })
     const userData: User = {
-      id: "temp-id", // TODO: Get actual user ID from backend
-      username: email, // Use email as username for now
-      email: email,
+        id: "temp-id",
+        username: email,
+        email: email,
+        role: response.role ?? "STUDENT",
     }
     setUser(userData)
     setIsAuthenticated(true)
-  }
+    return { role: response.role ?? "STUDENT" }
+    }
 
   const logout = () => {
     setUser(null)

@@ -26,7 +26,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class InternshipRegistrationService {
 
-    private final InternshipRegistrationRepository repository;
     private final InternshipRegistrationRepository internshipRegistrationRepository;
     private final StudentRepository studentRepository;
 

@@ -28,6 +28,9 @@ import { AlertCircleIcon, Briefcase, Calendar, FileIcon } from "lucide-react"
 import { DatePicker } from "@/components/date-picker"
 import { FileUpload } from "@/components/file-upload"
 import { z } from "zod"
+import { registrationsApi, formatDateForApi } from "@/features/registrations-api"
+import { toast } from "sonner"
+import { useNavigate } from "@tanstack/react-router"
 
 const companyInfoSchema = z.object({
   companyName: z
@@ -78,6 +81,8 @@ const schema = z.object({
 })
 
 export default function InternshipRegisterFormBBM325() {
+  const navigate = useNavigate()
+  
   const form = useForm({
     defaultValues: {
       companyInfo: {
@@ -98,7 +103,20 @@ export default function InternshipRegisterFormBBM325() {
       onSubmit: schema,
     },
     onSubmit: async ({ value }) => {
-      console.log(value)
+       try {
+        await registrationsApi.submit({
+          companyName: value.companyInfo.companyName,
+          companyAddress: value.companyInfo.companyAddress,
+          supervisorEmail: value.companyInfo.supervisorEmail,
+          startDate: formatDateForApi(value.internshipDates.startDate),
+          endDate: formatDateForApi(value.internshipDates.endDate),
+        })
+        toast.success("Internship registration submitted successfully.")
+        navigate({ to: "/student/my-internships" })
+      } catch (err: any) {
+        const msg = err?.response?.data?.message ?? "Submission failed. Please check your details."
+        toast.error(msg)
+      }
     },
   })
 

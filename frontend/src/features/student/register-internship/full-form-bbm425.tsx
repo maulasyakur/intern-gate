@@ -36,6 +36,9 @@ import { FileUpload } from "@/components/file-upload"
 import { z } from "zod"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
+import { registrationsApi, formatDateForApi } from "@/features/registrations-api"
+import { toast } from "sonner"
+import { useNavigate } from "@tanstack/react-router"
 
 const companyInfoSchema = z.object({
   companyName: z
@@ -106,6 +109,8 @@ const schema = z.object({
 })
 
 export default function InternshipRegisterFormBBM425() {
+  const navigate = useNavigate()
+
   const form = useForm({
     defaultValues: {
       companyInfo: {
@@ -130,7 +135,20 @@ export default function InternshipRegisterFormBBM425() {
       onSubmit: schema,
     },
     onSubmit: async ({ value }) => {
-      console.log(value)
+       try {
+        await registrationsApi.submit({
+          companyName: value.companyInfo.companyName,
+          companyAddress: value.companyInfo.companyAddress,
+          supervisorEmail: value.companyInfo.supervisorEmail,
+          startDate: formatDateForApi(value.internshipDates.startDate),
+          endDate: formatDateForApi(value.internshipDates.endDate),
+        })
+        toast.success("Internship registration submitted successfully.")
+        navigate({ to: "/student/my-internships" })
+      } catch (err: any) {
+        const msg = err?.response?.data?.message ?? "Submission failed. Please check your details."
+        toast.error(msg)
+      }
     },
   })
 
@@ -276,87 +294,6 @@ export default function InternshipRegisterFormBBM425() {
                     }}
                   </form.Field>
                 </FieldGroup>
-              </FieldGroup>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center gap-4">
-              <Calendar />
-              <div>
-                <CardTitle>Internship Dates</CardTitle>
-                <CardDescription>
-                  Proposed start and end dates — public holidays are excluded
-                  automatically
-                </CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              <FieldGroup>
-                <FieldGroup className="md:grid md:grid-cols-2">
-                  <form.Field name="internshipDates.startDate">
-                    {(field) => {
-                      const isInvalid =
-                        field.state.meta.isTouched && !field.state.meta.isValid
-                      return (
-                        <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor={field.name}>
-                            Start Date
-                          </FieldLabel>
-                          <DatePicker
-                            name={field.name}
-                            value={field.state.value}
-                            onChange={(value) =>
-                              field.handleChange(value || new Date())
-                            }
-                            placeholder="Select start date"
-                            buttonClassName="w-full"
-                          />
-                          {isInvalid && (
-                            <FieldError errors={field.state.meta.errors} />
-                          )}
-                        </Field>
-                      )
-                    }}
-                  </form.Field>
-                  <form.Field name="internshipDates.endDate">
-                    {(field) => {
-                      const isInvalid =
-                        field.state.meta.isTouched && !field.state.meta.isValid
-                      return (
-                        <Field data-invalid={isInvalid}>
-                          <FieldLabel htmlFor={field.name}>End Date</FieldLabel>
-                          <DatePicker
-                            name={field.name}
-                            value={field.state.value}
-                            onChange={(value) =>
-                              field.handleChange(value || new Date())
-                            }
-                            placeholder="Select end date"
-                            buttonClassName="w-full"
-                          />
-                          {isInvalid && (
-                            <FieldError errors={field.state.meta.errors} />
-                          )}
-                        </Field>
-                      )
-                    }}
-                  </form.Field>
-                </FieldGroup>
-                <Item variant="muted">
-                  <ItemMedia variant="icon">
-                    <AlertCircleIcon />
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle>Important</ItemTitle>
-                    <ItemDescription>
-                      Internship periods cannot overlap with active fall or
-                      spring semesters. The minimum duration is 20 working days.
-                      Public holidays within the range are excluded from the
-                      count automatically.
-                    </ItemDescription>
-                  </ItemContent>
-                </Item>
               </FieldGroup>
             </CardContent>
           </Card>

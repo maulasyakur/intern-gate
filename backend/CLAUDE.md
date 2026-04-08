@@ -88,12 +88,20 @@ curl http://localhost:8080/api/v1/some-endpoint \
 
 All seeded accounts have `mustChangePassword: true`. Managed in `config/DataSeeder.java`.
 
-| Role | Email | Password |
-| --- | --- | --- |
-| COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` |
-| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` |
-| ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` |
-| ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` |
+| Role | Email | Password | Notes |
+| --- | --- | --- | --- |
+| COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` | |
+| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3 |
+| STUDENT | `firstyear@cs.hacettepe.edu.tr` | `Test1234!` | academicYear=1, blocked from UC02 registration |
+| ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` | |
+| ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` | |
+
+Note: newly registered students default to `academicYear=1` and `isEligible=false`. To test UC02 registration, update the `students` table directly:
+
+```sql
+UPDATE students SET academic_year = 2, is_eligible = true
+WHERE id = (SELECT id FROM users WHERE email = '<student-email>');
+```
 
 ## What's Already Built
 
@@ -136,35 +144,30 @@ UC01 is implemented as the auth prerequisite. The three graded UCs for Demo 1 ar
 
 UC05 will be demoed on a seeded "Active" internship — UC04 does not need to be implemented.
 
-## Next Steps — What Each Person Needs to Build
+## What's Built — UC02 & UC03
 
-### Taha — UC02 (Internship Registration Submission)
+### UC02 — Internship Registration Submission (Taha) ✓
 
-`InternshipRegistration` entity already exists. Build on top of it:
+`InternshipRegistrationService` + `InternshipRegistrationController` in `internship/registration/`.
 
-- `InternshipRegistrationService` — submit registration with validation:
-  - 1st year students (`academicYear == 1`) cannot apply
-  - Internship must be at least 20 working days (exclude weekends and public holidays from date range)
-  - Student cannot have two registrations at the same company
-- `InternshipRegistrationController` — endpoints:
-  - `POST /api/v1/registrations` — submit (STUDENT role)
-  - `DELETE /api/v1/registrations/{id}` — withdraw a PENDING registration (STUDENT role)
-  - `GET /api/v1/registrations/my` — student views their own registrations
-- Request/response DTOs
+| Method | Endpoint | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/api/v1/registrations` | STUDENT | Submit registration. Validates: not 1st year, is eligible, ≥20 working days (excludes weekends + holidays), no duplicate company. |
+| DELETE | `/api/v1/registrations/{id}` | STUDENT | Withdraw a PENDING registration (must belong to the student). |
+| GET | `/api/v1/registrations/my` | STUDENT | List the student's own registrations. |
 
-### Joshua — UC03 (Coordinator Reviews Registration)
+### UC03 — Coordinator Reviews Registration (Joshua) ✓
 
-Also builds on `InternshipRegistration`. Add coordinator methods to the service and new endpoints:
+| Method | Endpoint | Role | Description |
+| --- | --- | --- | --- |
+| GET | `/api/v1/registrations/pending` | COORDINATOR | List all PENDING registrations. |
+| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | PENDING → AWAITING_SUPERVISOR. Generates supervisor token + sends email. |
+| PUT | `/api/v1/registrations/{id}/reject` | COORDINATOR | PENDING → REJECTED. Requires feedback in request body. |
+| PUT | `/api/v1/registrations/{id}/revision` | COORDINATOR | PENDING → REVISION_REQUIRED. Requires feedback in request body. |
 
-- `GET /api/v1/registrations/pending` — list all PENDING registrations (COORDINATOR role)
-- `GET /api/v1/registrations/{id}` — view full details (COORDINATOR role)
-- `PUT /api/v1/registrations/{id}/approve` — status → AWAITING\_SUPERVISOR
-- `PUT /api/v1/registrations/{id}/reject` — status → REJECTED, fills coordinatorFeedback
-- `PUT /api/v1/registrations/{id}/revision` — status → REVISION\_REQUIRED, fills coordinatorFeedback
+Note: there is no "view all registrations" endpoint for the coordinator yet — `GET /pending` only returns PENDING status. A full dashboard endpoint is a future enhancement.
 
-### Tameem — UC05 (Student Uploads Report PDF)
-
-Create a new entity first:
+### UC05 — Student Uploads Report PDF (Tameem) — Not Started
 
 - `InternshipReport` in `internship/report/` — fields: id, student (ManyToOne), internshipRegistration (ManyToOne), filePath (String), submittedAt (LocalDateTime), status (SUBMITTED)
 - Store PDF files on local filesystem via Docker volume; save file path in DB
@@ -190,9 +193,9 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | Package | Status | Use cases |
 | --- | --- | --- |
 | `auth/` | Done | UC01 login, register, change-password |
-| `user/` | Done | User, Student, Coordinator, Advisor, Admin |
-| `config/` | Done | SecurityConfig, DataSeeder, JwtAuthFilter |
-| `internship/registration/` | Entity done, service/controller needed | UC02, UC03 |
+| `user/` | Done | User, Student (StudentRepository), Coordinator, Advisor, Admin (UserRepository) |
+| `config/` | Done | SecurityConfig, DataSeeder, JwtAuthFilter, OpenApiConfig |
+| `internship/registration/` | Done | UC02 submit/withdraw/list, UC03 approve/reject/revision |
 | `internship/report/` | Not started | UC05, UC07 |
 | `internship/evaluation/` | Not started | UC06 supervisor evaluation |
 | `token/` | Not started | UC04, UC06 supervisor OTP tokens |
@@ -264,6 +267,21 @@ Add new dependencies to `pom.xml`. Maven will download them automatically on the
 # Full Docker build (for testing the container or sharing with teammates)
 docker compose up --build
 ```
+
+## Known Issues / Tech Debt
+
+### Backend
+
+- **`ReviewRequest.status` field is unused** — the `status` field in `ReviewRequest` DTO is dead weight. The status is determined by which endpoint is called (approve/reject/revision), not the request body. Remove it.
+- **Supervisor token expiry too short** — currently 5 minutes (`interngate.registration.token-expiry-minutes`). Too short for a real email workflow where the supervisor needs to open the email, click the link, and fill out the form. Increase to 24–48 hours.
+- **`getPendingRegistrations()` missing `@Transactional(readOnly = true)`** — read-only transaction annotation should be added for consistency and potential performance benefit.
+
+### Frontend
+
+- **`logout()` uses `redirect()` incorrectly** — should use `navigate()` from the router instead.
+- **`validate()` stub always returns valid** — `authUtils.isAuthenticated()` only checks if a token exists in localStorage, doesn't verify it's still valid. Needs a real `GET /api/v1/auth/validate` backend endpoint.
+- **`StudentPortal.tsx` is dead code** — not wired into any route. Either integrate it or delete it.
+- **`.vscode/` not in `.gitignore`** — `.vscode/mcp.json` and other IDE files should not be committed. Add `.vscode/` to the root `.gitignore`.
 
 ## Commit Message Format
 
