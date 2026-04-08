@@ -5,5 +5,9 @@ public enum InternshipRegistrationStatus {
     APPROVED,
     REJECTED,
     REVISION_REQUIRED,
-    AWAITING_SUPERVISOR
+    AWAITING_SUPERVISOR,
+
+    ACTIVE,
+
+    REPORT_SUBMITTED
 }
