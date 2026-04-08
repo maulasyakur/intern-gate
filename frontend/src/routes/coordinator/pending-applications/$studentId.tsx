@@ -8,5 +8,7 @@ export const Route = createFileRoute(
 })
 
 function RouteComponent() {
-  return <ReviewApplicationCards />
+  const { studentId } = Route.useParams()
+
+  return <ReviewApplicationCards studentId={studentId} />
 }

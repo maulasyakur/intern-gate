@@ -16,15 +16,15 @@ import {
   CheckCircle2Icon,
   XCircleIcon,
   RefreshCwIcon,
-  ChevronLeftIcon,
+  Undo2,
 } from "lucide-react"
 import {
   Item,
   ItemContent,
   ItemDescription,
-  ItemMedia,
   ItemTitle,
 } from "@/components/ui/item"
+import { Link } from "@tanstack/react-router"
 
 // ─── tiny helper components ───────────────────────────────────────────────────
 
@@ -89,11 +89,21 @@ const application = {
   },
 }
 
-// ─── main component ───────────────────────────────────────────────────────────
-
-export default function ReviewApplicationCards() {
+export default function ReviewApplicationCards({
+  studentId,
+}: {
+  studentId: string
+}) {
   return (
     <div className="md:pd-10 space-y-4 p-4">
+      <Link
+        to={"/coordinator/pending-applications"}
+        className="flex items-center gap-2 hover:underline"
+      >
+        <Undo2 />
+        Back to pending applications list
+      </Link>
+
       {/* Student hero banner */}
       <Item variant={"muted"}>
         <ItemContent>
@@ -130,7 +140,7 @@ export default function ReviewApplicationCards() {
             <InfoRow label="Full Name" value={application.student.fullName} />
             <InfoRow
               label="Student ID"
-              value={application.student.studentId}
+              value={studentId}
               valueClassName="text-blue-600"
             />
             <InfoRow
@@ -282,7 +292,7 @@ export default function ReviewApplicationCards() {
         <CardContent className="space-y-4 pt-4">
           <Textarea
             placeholder="Add comments for the student. Required if rejecting or requesting revision..."
-            className="min-h-[120px] resize-y text-sm"
+            className="min-h-30 resize-y text-sm"
           />
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button className="flex-1 gap-2 bg-[#1e2a4a] text-white hover:bg-[#2a3a60]">

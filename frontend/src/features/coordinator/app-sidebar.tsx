@@ -33,7 +33,7 @@ const data = {
         },
         {
           title: "Pending Applications",
-          url: "/student/pending-applications",
+          url: "/coordinator/pending-applications",
           icon: <Bookmark />,
         },
       ],
