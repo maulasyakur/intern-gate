@@ -31,8 +31,14 @@ public class InternshipReportService {
     private final StudentRepository studentRepository;
     private final JavaMailSender mailSender;
 
+    // TODO: inject SemesterService when available for real deadline logic
+    // private final SemesterService semesterService;
+
     @Value("${report.upload.dir:uploads/reports}")
     private String uploadDir;
+
+    @Value("${interngate.coordinator.email:coordinator@university.edu}")
+    private String coordinatorEmail;
 
     private static final long MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 
@@ -40,6 +46,15 @@ public class InternshipReportService {
     public InternshipReportResponseDTO uploadReport(String email, Long registrationId, MultipartFile file) {
         Student student = getStudentByEmail(email);
         InternshipRegistration registration = getActiveRegistration(student, registrationId);
+
+        // TODO: Replace stub with real SemesterService call once that service exists.
+        // The use case requires submission within 1 month of the following course
+        // period start.
+        assertWithinSubmissionWindow();
+
+        // TODO: Replace stub with real enrollment check once a CourseEnrollmentService
+        // or repository exists. UC05 requires enrollment in BBM325 or BBM425.
+        assertStudentEnrolledInRequiredCourse(student);
 
         validateFile(file);
         validateNoDuplicateReport(registrationId);
@@ -51,11 +66,11 @@ public class InternshipReportService {
                 .internshipRegistration(registration)
                 .filePath(filePath)
                 .originalFileName(file.getOriginalFilename())
+                .fileSize(file.getSize())
                 .build();
 
         InternshipReport saved = internshipReportRepository.save(report);
 
-        // Update registration status
         registration.setStatus(InternshipRegistrationStatus.REPORT_SUBMITTED);
         internshipRegistrationRepository.save(registration);
 
@@ -72,6 +87,10 @@ public class InternshipReportService {
                 .map(InternshipReportMapper::toResponseDTO)
                 .toList();
     }
+
+    // -------------------------------------------------------------------------
+    // Private helpers
+    // -------------------------------------------------------------------------
 
     private Student getStudentByEmail(String email) {
         return studentRepository.findByEmail(email)
@@ -91,13 +110,37 @@ public class InternshipReportService {
         return registration;
     }
 
+    /**
+     * Stub — replace with a real SemesterService call once that service exists.
+     * Should throw 403 if the current date is outside the 1-month window
+     * after the following course period starts.
+     */
+    private void assertWithinSubmissionWindow() {
+        // TODO: implement using SemesterService
+        // boolean open = semesterService.isReportSubmissionOpen();
+        // if (!open) throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+        //         "Report submission window is closed");
+    }
+
+    /**
+     * Stub — replace with a real enrollment check once a CourseEnrollmentService
+     * or repository exists.
+     * UC05: student must be registered for BBM325 or BBM425 this semester.
+     */
+    private void assertStudentEnrolledInRequiredCourse(Student student) {
+        // TODO: implement using CourseEnrollmentService
+        // boolean enrolled = courseEnrollmentService
+        //         .isEnrolledIn(student, List.of("BBM325", "BBM425"));
+        // if (!enrolled) throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+        //         "You must be enrolled in BBM325 or BBM425 to submit a report");
+    }
+
     private void validateFile(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No file uploaded");
         }
 
-        String contentType = file.getContentType();
-        if (!"application/pdf".equals(contentType)) {
+        if (!"application/pdf".equals(file.getContentType())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only PDF files are accepted");
         }
 
@@ -108,7 +151,7 @@ public class InternshipReportService {
 
     private void validateNoDuplicateReport(Long registrationId) {
         if (internshipReportRepository.existsByInternshipRegistrationId(registrationId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "A report has already been submitted for this internship");
         }
     }
@@ -129,7 +172,7 @@ public class InternshipReportService {
     }
 
     private void sendNotifications(Student student, InternshipRegistration registration) {
-        // Notify student
+        // 1. Notify student
         SimpleMailMessage studentMail = new SimpleMailMessage();
         studentMail.setTo(student.getEmail());
         studentMail.setSubject("Internship Report Submitted");
@@ -138,7 +181,7 @@ public class InternshipReportService {
                 " has been successfully submitted. The coordinator will review it shortly.\n\nInternGate");
         mailSender.send(studentMail);
 
-        // Notify supervisor
+        // 2. Notify supervisor
         SimpleMailMessage supervisorMail = new SimpleMailMessage();
         supervisorMail.setTo(registration.getSupervisorEmail());
         supervisorMail.setSubject("Student Internship Report Submitted — Evaluation Required");
@@ -148,5 +191,16 @@ public class InternshipReportService {
                 registration.getCompanyName() +
                 ". Please submit your evaluation documents.\n\nInternGate");
         mailSender.send(supervisorMail);
+
+        // 3. Notify coordinator (was missing — added per review feedback)
+        SimpleMailMessage coordinatorMail = new SimpleMailMessage();
+        coordinatorMail.setTo(coordinatorEmail);
+        coordinatorMail.setSubject("New Internship Report Submitted — Review Required");
+        coordinatorMail.setText("Dear Coordinator,\n\n" +
+                student.getFirstName() + " " + student.getLastName() +
+                " has submitted their internship report for the internship at " +
+                registration.getCompanyName() +
+                ". Please review it at your earliest convenience.\n\nInternGate");
+        mailSender.send(coordinatorMail);
     }
 }

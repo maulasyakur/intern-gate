@@ -10,8 +10,9 @@ public class InternshipReportMapper {
                 .registrationId(report.getInternshipRegistration().getId())
                 .companyName(report.getInternshipRegistration().getCompanyName())
                 .originalFileName(report.getOriginalFileName())
-                .status(report.getStatus())
-                .submittedAt(report.getSubmittedAt())
+                .fileSize(report.getFileSize())
+                .status(report.getStatus().name())
+                .submittedAt(report.getCreatedAt())
                 .build();
     }
 }
