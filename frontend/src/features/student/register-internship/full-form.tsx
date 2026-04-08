@@ -67,7 +67,8 @@ const declarationCommitmentDocSchema = z.object({
     .file("Please upload your Declaration & Commitment Document.")
     .mime("application/pdf")
     .max(5 * 1024 * 1024, "Maximum file size is 5MB")
-    .min(1, "Please upload your Declaration & Commitment Document."),
+    .min(1, "Please upload your Declaration & Commitment Document.")
+    .nullable(),
 })
 
 const schema = z.object({
@@ -90,7 +91,7 @@ export default function InternshipRegisterForm() {
         endDate: new Date(),
       },
       declarationCommitmentDoc: {
-        // pdfFile will be undefined initially
+        pdfFile: null as File | null,
       },
     },
     validators: {
@@ -355,9 +356,7 @@ export default function InternshipRegisterForm() {
                         <FileUpload
                           id={field.name}
                           name={field.name}
-                          onChange={(file) =>
-                            field.handleChange(file || undefined)
-                          }
+                          onChange={(file) => field.handleChange(file || null)}
                           onBlur={field.handleBlur}
                           aria-invalid={isInvalid}
                           accept="application/pdf"

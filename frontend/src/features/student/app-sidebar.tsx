@@ -14,8 +14,9 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { Link } from "@tanstack/react-router"
-import { Briefcase, Calendar, LayoutDashboard } from "lucide-react"
+import { Link, useNavigate } from "@tanstack/react-router"
+import { Briefcase, Calendar, LayoutDashboard, LogOutIcon } from "lucide-react"
+import { useAuth } from "../auth/auth-context"
 
 // This is sample data.
 const data = {
@@ -52,6 +53,8 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { setOpenMobile, isMobile } = useSidebar()
+  const { logout } = useAuth()
+  const navigate = useNavigate()
 
   const handleNavigation = () => {
     // Only close on mobile devices
@@ -85,6 +88,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
+        <SidebarGroup>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              onClick={() => {
+                logout()
+                navigate({ to: "/auth/login" })
+              }}
+              className="bg-primary"
+            >
+              <LogOutIcon /> Logout
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarGroup>
       </SidebarContent>
       <SidebarRail />
     </Sidebar>

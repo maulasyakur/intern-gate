@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react"
 import { authApi, authUtils, type User } from "./auth-api"
-import { redirect } from "@tanstack/react-router"
 
 export interface AuthState {
   isAuthenticated: boolean
@@ -15,7 +14,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
-
   // Restore auth state on app load
   useEffect(() => {
     const validateAuth = async () => {
@@ -63,10 +61,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(null)
     setIsAuthenticated(false)
     authUtils.logout()
-    redirect({
-      to: "/auth/login",
-      search: { redirect: window.location.pathname },
-    })
   }
 
   return (
