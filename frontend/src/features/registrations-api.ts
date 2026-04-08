@@ -21,6 +21,20 @@ export interface RegistrationResponse {
   createdAt: string
 }
 
+export interface PendingRegistration {
+  id: number
+  studentName: string
+  studentNumber: string
+  companyName: string
+  companyAddress: string
+  supervisorEmail: string
+  startDate: string
+  endDate: string
+  status: string
+  coordinatorFeedback: string | null
+  createdAt: string
+}
+
 export const registrationsApi = {
   submit: async (payload: SubmitRegistrationPayload): Promise<RegistrationResponse> => {
     const res = await api.post("/registrations", payload)
@@ -34,6 +48,23 @@ export const registrationsApi = {
 
   withdraw: async (id: number): Promise<void> => {
     await api.delete(`/registrations/${id}`)
+  },
+
+  getPending: async (): Promise<PendingRegistration[]> => {
+    const res = await api.get("/registrations/pending")
+    return res.data
+  },
+
+  approve: async (id: number): Promise<void> => {
+    await api.put(`/registrations/${id}/approve`)
+  },
+
+  reject: async (id: number, feedback: string): Promise<void> => {
+    await api.put(`/registrations/${id}/reject`, { feedback })
+  },
+
+  requestRevision: async (id: number, feedback: string): Promise<void> => {
+    await api.put(`/registrations/${id}/revision`, { feedback })
   },
 }
 
