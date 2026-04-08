@@ -4,7 +4,7 @@ import { registrationsApi, type RegistrationResponse } from "@/features/registra
 import { toast } from "sonner"
 
 export const Route = createFileRoute("/student/my-internships")({
-  component: RouteComponent,
+  component: MyApplicationPage,
 })
 
 
