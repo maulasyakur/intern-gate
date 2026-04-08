@@ -26,11 +26,11 @@ const data = {
       title: "MAIN",
       items: [
         {
-          title: "Dashboard",
-          url: "/student",
-          icon: <LayoutDashboard />,
-          isActive: true,
-        },
+            title: "Dashboard",
+            url: "/coordinator",
+            icon: <LayoutDashboard />,
+            isActive: true,
+        },,
         {
           title: "Pending Applications",
           url: "/coordinator/pending-applications",
