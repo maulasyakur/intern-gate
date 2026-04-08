@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -46,5 +47,29 @@ public class InternshipRegistrationController {
             @AuthenticationPrincipal String email
     ) {
         return internshipRegistrationService.getMyRegistrations(email);
+    }
+    @GetMapping("/pending")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    public List<InternshipRegistrationResponseDTO> getPending() {
+        // Blueprint Fix: Your Service should now return DTOs, not Entities
+        return internshipRegistrationService.getPendingRegistrations();
+    }
+
+    @PutMapping("/{id}/approve")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    public void approve(@PathVariable Long id) {
+        internshipRegistrationService.approve(id);
+    }
+
+    @PutMapping("/{id}/reject")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    public void reject(@PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
+        internshipRegistrationService.reject(id, request.feedback());
+    }
+
+    @PutMapping("/{id}/revision")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    public void revision(@PathVariable Long id, @Valid @RequestBody ReviewRequest request) {
+        internshipRegistrationService.requestRevision(id, request.feedback());
     }
 }
