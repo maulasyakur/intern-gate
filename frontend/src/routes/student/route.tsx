@@ -48,7 +48,7 @@ function RouteComponent() {
             </BreadcrumbList>
           </Breadcrumb>
         </header>
-        <main className="relative p-4">
+        <main className="relative">
           <Outlet />
         </main>
       </SidebarInset>
