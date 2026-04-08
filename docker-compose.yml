@@ -29,6 +29,8 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_MAIL_HOST: mailpit
       SPRING_MAIL_PORT: 1025
+    volumes:
+      - report_uploads:/app/uploads/reports
     depends_on:
       - db
       - mailpit
@@ -43,3 +45,4 @@ services:
 
 volumes:
   postgres_data:
+  report_uploads:
