@@ -114,57 +114,70 @@ const reportSchema = z
 
 // ─── StepperStage ─────────────────────────────────────────────────────────────
 
-function StepperStage({ stage, isLast }: { stage: Stage; isLast: boolean }) {
-  const { number, label, status } = stage
-
-  const indicator = (() => {
-    if (status === "completed") {
-      return (
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-secondary">
-          <CheckIcon
-            className="h-3.5 w-3.5 text-secondary-foreground"
-            strokeWidth={3}
-          />
-        </div>
-      )
-    }
-    if (status === "active") {
-      return (
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
-          {number}
-        </div>
-      )
-    }
-    return (
-      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 border-muted-foreground/30 text-xs font-medium text-muted-foreground">
-        {number}
-      </div>
-    )
-  })()
-
+function Stepper({ stages }: { stages: Stage[] }) {
   return (
-    <div className="flex flex-1 items-center">
-      <div className="flex flex-col items-center gap-1.5">
-        {indicator}
-        <span
-          className={`max-w-[80px] text-center text-[11px] leading-tight font-medium ${
-            status === "active"
-              ? "text-primary"
-              : status === "completed"
-                ? "text-secondary"
-                : "text-muted-foreground"
-          }`}
-        >
-          {label}
-        </span>
-      </div>
-      {!isLast && (
+    <div className="w-full px-2">
+      {/* Indicators + connectors row */}
+      <div className="relative flex items-center justify-between">
+        {/* Background connector track (full width, sits behind everything) */}
+        <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-muted" />
+
+        {/* Completed connector (grows based on how many stages are done) */}
         <div
-          className={`mx-2 mb-5 h-[2px] flex-1 rounded-full transition-colors ${
-            status === "completed" ? "bg-secondary" : "bg-muted"
-          }`}
+          className="absolute top-1/2 left-0 h-[2px] -translate-y-1/2 bg-secondary transition-all duration-500"
+          style={{
+            // Stretch from center of first indicator to center of last completed indicator
+            width: `${
+              (stages.filter((s) => s.status === "completed").length /
+                (stages.length - 1)) *
+              100
+            }%`,
+          }}
         />
-      )}
+
+        {stages.map((stage) => (
+          <div key={stage.number} className="relative z-10">
+            {stage.status === "completed" ? (
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-secondary">
+                <CheckIcon
+                  className="h-3.5 w-3.5 text-secondary-foreground"
+                  strokeWidth={3}
+                />
+              </div>
+            ) : stage.status === "active" ? (
+              <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                {stage.number}
+              </div>
+            ) : (
+              <div className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-muted-foreground/30 text-xs font-medium text-muted-foreground">
+                {stage.number}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Labels row — separate from the indicator row */}
+      <div className="mt-2 flex justify-between">
+        {stages.map((stage) => (
+          <div
+            key={stage.number}
+            className="flex w-14 flex-col items-center text-center"
+          >
+            <span
+              className={`text-[10px] leading-tight font-medium ${
+                stage.status === "active"
+                  ? "text-primary"
+                  : stage.status === "completed"
+                    ? "text-secondary"
+                    : "text-muted-foreground"
+              }`}
+            >
+              {stage.label}
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
@@ -232,15 +245,7 @@ function MyApplicationPage() {
 
         {/* Stepper */}
         <CardContent className="pt-5">
-          <div className="flex items-start px-2">
-            {STAGES.map((stage, i) => (
-              <StepperStage
-                key={stage.number}
-                stage={stage}
-                isLast={i === STAGES.length - 1}
-              />
-            ))}
-          </div>
+          <Stepper stages={STAGES} />
         </CardContent>
 
         <Separator />
