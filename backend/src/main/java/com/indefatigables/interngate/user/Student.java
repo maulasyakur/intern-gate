@@ -2,6 +2,7 @@ package com.indefatigables.interngate.user;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
@@ -19,9 +20,11 @@ public class Student extends User {
     @Column(unique = true, nullable = false)
     private String studentNumber;
 
+    @Builder.Default
     @Column(nullable = false)
-    private int academicYear;
+    private int academicYear = 1;
 
-    @Column(nullable = false, columnDefinition = "boolean default false")
-    private boolean isEligible = false;
+    @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean isEligible = true;
 }

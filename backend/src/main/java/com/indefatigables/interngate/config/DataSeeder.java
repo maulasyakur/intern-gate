@@ -5,21 +5,34 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.indefatigables.interngate.internship.registration.InternshipRegistration;
+import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
+import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
 import com.indefatigables.interngate.user.Admin;
 import com.indefatigables.interngate.user.Advisor;
 import com.indefatigables.interngate.user.Coordinator;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
+import com.indefatigables.interngate.user.StudentRepository;
 import com.indefatigables.interngate.user.UserRepository;
+
+import java.time.LocalDate;
 
 @Component
 public class DataSeeder implements ApplicationRunner {
 
     private final UserRepository userRepository;
+    private final StudentRepository studentRepository;
+    private final InternshipRegistrationRepository registrationRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public DataSeeder(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+    public DataSeeder(UserRepository userRepository,
+                      StudentRepository studentRepository,
+                      InternshipRegistrationRepository registrationRepository,
+                      PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.studentRepository = studentRepository;
+        this.registrationRepository = registrationRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -46,13 +59,45 @@ public class DataSeeder implements ApplicationRunner {
                 .email("g-freeman@cs.hacettepe.edu.tr")
                 .password(passwordEncoder.encode("Crowbar1998!"))
                 .role(Role.STUDENT)
-                .mustChangePassword(true)
+                .mustChangePassword(false)
                 .studentNumber("B2004199804")
                 .academicYear(3)
                 .build();
 
             userRepository.save(student);
             System.out.println("[DataSeeder] Seeded default student account.");
+        }
+
+        if (userRepository.findByEmail("2ndyear@cs.hacettepe.edu.tr").isEmpty()) {
+            Student student = Student.builder()
+                .firstName("2nd")
+                .lastName("Year")
+                .email("2ndyear@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("2ndYear!"))
+                .role(Role.STUDENT)
+                .mustChangePassword(false)
+                .studentNumber("B2001199804")
+                .academicYear(2)
+                .build();
+
+            userRepository.save(student);
+            System.out.println("[DataSeeder] Seeded default student account.");
+        }
+
+        if (userRepository.findByEmail("3rdyear@cs.hacettepe.edu.tr").isEmpty()) {
+            Student student = Student.builder()
+                .firstName("3rd")
+                .lastName("Year")
+                .email("3rdyear@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("3rdYear!"))
+                .role(Role.STUDENT)
+                .mustChangePassword(false)
+                .studentNumber("B2003199804")
+                .academicYear(3)
+                .build();
+
+            userRepository.save(student);
+            System.out.println("[DataSeeder] Seeded third-year student account.");
         }
 
         if (userRepository.findByEmail("firstyear@cs.hacettepe.edu.tr").isEmpty()) {
@@ -98,5 +143,22 @@ public class DataSeeder implements ApplicationRunner {
             userRepository.save(admin);
             System.out.println("[DataSeeder] Seeded default admin account.");
         }
+
+        studentRepository.findByEmail("g-freeman@cs.hacettepe.edu.tr").ifPresent(freeman -> {
+            if (registrationRepository.findByStudent(freeman).isEmpty()) {
+                InternshipRegistration activeReg = InternshipRegistration.builder()
+                    .student(freeman)
+                    .companyName("Black Mesa Research Facility")
+                    .companyAddress("Sector C Test Labs, Black Mesa, New Mexico, USA")
+                    .supervisorEmail("breen@blackmesa.gov")
+                    .startDate(LocalDate.of(2025, 6, 2))
+                    .endDate(LocalDate.of(2025, 8, 29))
+                    .status(InternshipRegistrationStatus.ACTIVE)
+                    .build();
+
+                registrationRepository.save(activeReg);
+                System.out.println("[DataSeeder] Seeded active internship registration for g-freeman.");
+            }
+        });
     }
 }

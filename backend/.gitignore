@@ -34,3 +34,6 @@ build/
 
 ## Application properties ###
 application-local.properties
+
+## Document Uploads ###
+/uploads/

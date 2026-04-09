@@ -8,6 +8,7 @@ interface FileUploadProps extends Omit<
 > {
   onChange?: (file: File | null) => void
   value?: File | null
+  maxSizeLabel?: string
 }
 
 function formatBytes(bytes: number): string {
@@ -17,7 +18,7 @@ function formatBytes(bytes: number): string {
 }
 
 const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
-  ({ className, onChange, value, accept, disabled, ...props }, ref) => {
+  ({ className, onChange, value, accept, disabled, maxSizeLabel = "Max 5 MB", ...props }, ref) => {
     const inputRef = useRef<HTMLInputElement>(null)
     const [isDragging, setIsDragging] = useState(false)
     const [internalFile, setInternalFile] = useState<File | null>(null)
@@ -194,7 +195,7 @@ const FileUpload = forwardRef<HTMLInputElement, FileUploadProps>(
                   )
                 })}
                 <span className="rounded-md bg-muted px-2 py-0.5 font-medium text-muted-foreground">
-                  Max 5 MB
+                  {maxSizeLabel}
                 </span>
               </div>
             )}

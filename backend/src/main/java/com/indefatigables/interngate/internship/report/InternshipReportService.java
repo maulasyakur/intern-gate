@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.UUID;
 
@@ -158,12 +159,14 @@ public class InternshipReportService {
 
     private String saveFileToDisk(MultipartFile file, Long studentId, Long registrationId) {
         try {
-            Path dir = Paths.get(uploadDir, String.valueOf(studentId), String.valueOf(registrationId));
+            Path dir = Paths.get(uploadDir).toAbsolutePath()
+                    .resolve(String.valueOf(studentId))
+                    .resolve(String.valueOf(registrationId));
             Files.createDirectories(dir);
 
             String filename = UUID.randomUUID() + "_" + file.getOriginalFilename();
             Path destination = dir.resolve(filename);
-            file.transferTo(destination.toFile());
+            Files.copy(file.getInputStream(), destination, StandardCopyOption.REPLACE_EXISTING);
 
             return destination.toString();
         } catch (IOException e) {
