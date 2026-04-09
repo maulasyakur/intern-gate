@@ -16,6 +16,7 @@ import { Field, FieldError } from "@/components/ui/field"
 import { FileUpload } from "@/components/file-upload"
 import { CheckIcon, FileTextIcon, CheckCircle2Icon } from "lucide-react"
 import { registrationsApi, type RegistrationResponse } from "@/features/registrations-api"
+import { reportsApi } from "@/features/reports-api"
 import { toast } from "sonner"
 
 export const Route = createFileRoute("/student/my-internships")({
@@ -41,7 +42,7 @@ const SUBMISSION_REQUIREMENTS = [
   {
     text: (
       <span>
-        Maximum file size: <strong>25 MB</strong>
+        Maximum file size: <strong>10 MB</strong>
       </span>
     ),
   },
@@ -73,7 +74,7 @@ const reportSchema = z
     reportFile: z
       .file("Please upload your internship report.")
       .mime("application/pdf", "Only PDF files are accepted.")
-      .max(25 * 1024 * 1024, "Maximum file size is 25 MB.")
+      .max(10 * 1024 * 1024, "Maximum file size is 10 MB.")
       .nullable(),
   })
   .superRefine((data, ctx) => {
@@ -92,6 +93,7 @@ function getStages(status: string): Stage[] {
     APPROVED: 1,
     AWAITING_SUPERVISOR: 2,
     ACTIVE: 3,
+    REPORT_SUBMITTED: 4,
     REVISION_REQUIRED: 1,
     REJECTED: 1,
   }
@@ -166,15 +168,25 @@ function InfoCell({ label, value }: { label: string; value: string }) {
   )
 }
 
-function RegistrationCard({ registration }: { registration: RegistrationResponse }) {
+function RegistrationCard({
+  registration,
+  onReportSubmitted,
+}: {
+  registration: RegistrationResponse
+  onReportSubmitted: (id: number) => void
+}) {
   const stages = getStages(registration.status)
   const form = useForm({
     defaultValues: { reportFile: null as File | null },
     validators: { onSubmit: reportSchema },
     onSubmit: async ({ value }) => {
-      // UC05 not implemented yet
-      console.log("Submitting report:", value)
-      toast.info("Report submission not yet implemented.")
+      try {
+        await reportsApi.submit(registration.id, value.reportFile!)
+        toast.success("Report submitted successfully.")
+        onReportSubmitted(registration.id)
+      } catch {
+        toast.error("Failed to submit report. Please try again.")
+      }
     },
   })
 
@@ -260,6 +272,7 @@ function RegistrationCard({ registration }: { registration: RegistrationResponse
                         onBlur={field.handleBlur}
                         aria-invalid={isInvalid}
                         accept="application/pdf"
+                        maxSizeLabel="Max 10 MB"
                       />
                       {isInvalid && <FieldError errors={field.state.meta.errors} />}
                     </Field>
@@ -305,7 +318,17 @@ function MyApplicationPage() {
       {registrations.length === 0 ? (
         <p className="text-muted-foreground">No registrations yet.</p>
       ) : (
-        registrations.map((r) => <RegistrationCard key={r.id} registration={r} />)
+        registrations.map((r) => (
+          <RegistrationCard
+            key={r.id}
+            registration={r}
+            onReportSubmitted={(id) =>
+              setRegistrations((prev) =>
+                prev.map((reg) => reg.id === id ? { ...reg, status: "REPORT_SUBMITTED" } : reg)
+              )
+            }
+          />
+        ))
       )}
     </div>
   )

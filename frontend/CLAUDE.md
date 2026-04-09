@@ -60,7 +60,8 @@ src/
 │   ├── auth/                 # Auth context, login/register forms, auth-api
 │   ├── student/              # Student sidebar, registration forms
 │   ├── coordinator/          # Coordinator sidebar, review cards
-│   └── registrations-api.ts  # Shared API client for internship registrations
+│   ├── registrations-api.ts  # API client for internship registrations
+│   └── reports-api.ts        # API client for internship report upload (UC05)
 ├── components/               # Shared components
 │   ├── ui/                   # shadcn/ui primitives (do not edit manually — use shadcn CLI)
 │   └── *.tsx                 # App-level shared components (logo, date-picker, etc.)
@@ -100,6 +101,7 @@ src/
 - To add a new shadcn component: `npx shadcn@latest add <component-name>`
 - App-level shared components live directly in `components/`.
 - Feature-specific components live in `features/<feature>/`.
+- `FileUpload` (`components/file-upload.tsx`) accepts an optional `maxSizeLabel` prop (default `"Max 5 MB"`) to override the size hint shown in the drop zone.
 
 ### Styling
 
@@ -127,6 +129,13 @@ src/
 - Review detail page at `/coordinator/pending-applications/$registrationId`
 - Approve, reject, request revision actions with feedback textarea
 
+### UC05 — Student Report Upload
+
+- Report upload form embedded in `/student/my-internships` — visible only when registration status is `ACTIVE`
+- PDF-only, max 10 MB, drag-and-drop via `FileUpload` component
+- On success: registration status transitions to `REPORT_SUBMITTED` locally, stepper advances to step 4
+- `features/reports-api.ts` — `reportsApi.submit(registrationId, file)` posts multipart to `/reports`, `reportsApi.getMyReports()` fetches `/reports/my`
+
 ## API Endpoints Used by Frontend
 
 | Feature | Method | Endpoint | Role |
@@ -140,6 +149,8 @@ src/
 | Approve | PUT | `/registrations/{id}/approve` | COORDINATOR |
 | Reject | PUT | `/registrations/{id}/reject` | COORDINATOR |
 | Request revision | PUT | `/registrations/{id}/revision` | COORDINATOR |
+| Upload report | POST | `/reports` | STUDENT |
+| My reports | GET | `/reports/my` | STUDENT |
 
 ## Coding Conventions
 

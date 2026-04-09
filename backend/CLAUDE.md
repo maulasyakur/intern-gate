@@ -86,22 +86,19 @@ curl http://localhost:8080/api/v1/some-endpoint \
 
 ## Seeded Test Accounts
 
-All seeded accounts have `mustChangePassword: true`. Managed in `config/DataSeeder.java`.
+Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: false` for easier testing.
 
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
-| COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` | |
-| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3 |
-| STUDENT | `firstyear@cs.hacettepe.edu.tr` | `Test1234!` | academicYear=1, blocked from UC02 registration |
-| ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` | |
-| ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` | |
+| COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` | mustChangePassword=true |
+| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
+| STUDENT | `2ndyear@cs.hacettepe.edu.tr` | `2ndYear!` | academicYear=2 |
+| STUDENT | `3rdyear@cs.hacettepe.edu.tr` | `3rdYear!` | academicYear=3 |
+| STUDENT | `firstyear@cs.hacettepe.edu.tr` | `Test1234!` | academicYear=1, mustChangePassword=true, blocked from UC02 |
+| ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` | mustChangePassword=true |
+| ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` | mustChangePassword=true |
 
-Note: newly registered students default to `academicYear=1` and `isEligible=false`. To test UC02 registration, update the `students` table directly:
-
-```sql
-UPDATE students SET academic_year = 2, is_eligible = true
-WHERE id = (SELECT id FROM users WHERE email = '<student-email>');
-```
+Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 
 ## What's Already Built
 
@@ -167,12 +164,27 @@ UC05 will be demoed on a seeded "Active" internship — UC04 does not need to be
 
 Note: there is no "view all registrations" endpoint for the coordinator yet — `GET /pending` only returns PENDING status. A full dashboard endpoint is a future enhancement.
 
-### UC05 — Student Uploads Report PDF (Tameem) — Not Started
+### UC05 — Student Uploads Report PDF ✓
 
-- `InternshipReport` in `internship/report/` — fields: id, student (ManyToOne), internshipRegistration (ManyToOne), filePath (String), submittedAt (LocalDateTime), status (SUBMITTED)
-- Store PDF files on local filesystem via Docker volume; save file path in DB
-- `POST /api/v1/reports` — upload PDF (STUDENT role), only allowed if linked registration status is ACTIVE
-- `GET /api/v1/reports/my` — student views their submitted reports
+`InternshipReportService` + `InternshipReportController` in `internship/report/`.
+
+| Method | Endpoint | Role | Description |
+| --- | --- | --- | --- |
+| POST | `/api/v1/reports` | STUDENT | Upload PDF (multipart). Validates: registration is ACTIVE, PDF only, ≤10 MB, no duplicate per registration. Transitions registration → REPORT_SUBMITTED. Sends email to student, supervisor, coordinator. |
+| GET | `/api/v1/reports/my` | STUDENT | List the student's submitted reports. |
+
+PDF files are stored on the local filesystem at `uploads/reports/{studentId}/{registrationId}/{uuid}_{filename}`. Path is persisted in DB. In Docker, the directory is mounted as a named volume (`report_uploads`) so files survive container restarts.
+
+Two stubs remain (documented with TODOs):
+- `assertWithinSubmissionWindow()` — no-op until `SemesterService` is built
+- `assertStudentEnrolledInRequiredCourse()` — no-op until `CourseEnrollmentService` is built
+
+To reset a student's report for re-testing:
+
+```sql
+DELETE FROM internship_reports WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
+UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
+```
 
 ## Package Structure
 
@@ -196,7 +208,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `user/` | Done | User, Student (StudentRepository), Coordinator, Advisor, Admin (UserRepository) |
 | `config/` | Done | SecurityConfig, DataSeeder, JwtAuthFilter, OpenApiConfig |
 | `internship/registration/` | Done | UC02 submit/withdraw/list, UC03 approve/reject/revision |
-| `internship/report/` | Not started | UC05, UC07 |
+| `internship/report/` | Done | UC05 |
 | `internship/evaluation/` | Not started | UC06 supervisor evaluation |
 | `token/` | Not started | UC04, UC06 supervisor OTP tokens |
 | `company/` | Not started | Company, CompanySupervisor |
