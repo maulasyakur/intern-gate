@@ -11,11 +11,14 @@ cd frontend
 npm install
 ```
 
-Create a `.env` file (or rely on the default):
+**Create `.env`** in the `frontend/` directory:
 
-```env
-VITE_API_BASE_URL=http://localhost:8080/api/v1
+```bash
+cp .env.example .env
+# Default values in .env.example are fine for local dev
 ```
+
+Never commit `.env`.
 
 ## Daily Development Flow
 
