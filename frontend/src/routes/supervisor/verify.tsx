@@ -10,6 +10,7 @@ import { CheckCircle2Icon, XCircleIcon, BuildingIcon } from "lucide-react"
 import { supervisorApi, type SupervisorRegistrationDetails } from "@/features/supervisor-api"
 import { toast } from "sonner"
 import Logo from "@/components/logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 
 export const Route = createFileRoute("/supervisor/verify")({
   validateSearch: (search) => ({
@@ -133,6 +134,9 @@ function SupervisorVerifyPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle variant="floating" />
+      </div>
       <div className="mb-6 flex items-center gap-2">
         <Logo />
         <div>
