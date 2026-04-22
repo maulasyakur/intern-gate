@@ -12,6 +12,10 @@ export interface SupervisorRegistrationDetails {
 }
 
 export const supervisorApi = {
+  validateToken: async (token: string): Promise<void> => {
+    await api.get("/supervisor/validate", { params: { token } })
+  },
+
   verify: async (token: string, otp: string): Promise<SupervisorRegistrationDetails> => {
     const { data } = await api.post("/supervisor/verify", { token, otp })
     return data

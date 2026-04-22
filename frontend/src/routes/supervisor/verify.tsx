@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -40,13 +40,45 @@ function SupervisorVerifyPage() {
   const [details, setDetails] = useState<SupervisorRegistrationDetails | null>(null)
   const [loading, setLoading] = useState(false)
   const [doneMessage, setDoneMessage] = useState("")
+  const [tokenError, setTokenError] = useState<string | null>(null)
+  const [tokenChecking, setTokenChecking] = useState(true)
 
-  if (!token) {
+  useEffect(() => {
+    if (!token) {
+      setTokenError("Invalid link. No token found in URL.")
+      setTokenChecking(false)
+      return
+    }
+    supervisorApi.validateToken(token)
+      .then(() => setTokenChecking(false))
+      .catch((err: unknown) => {
+        const status = (err as { response?: { status?: number } })?.response?.status
+        if (status === 410) {
+          setTokenError("This link has expired. Please contact the coordinator to request a new one.")
+        } else {
+          setTokenError("This link is invalid. Please check your email for the correct link.")
+        }
+        setTokenChecking(false)
+      })
+  }, [token])
+
+  if (tokenChecking) {
+    return (
+      <div className="flex min-h-screen items-center justify-center p-4">
+        <p className="text-sm text-muted-foreground">Validating link...</p>
+      </div>
+    )
+  }
+
+  if (tokenError) {
     return (
       <div className="flex min-h-screen items-center justify-center p-4">
         <Card className="w-full max-w-md">
-          <CardContent className="pt-6 text-center text-muted-foreground">
-            Invalid link. No token found in URL.
+          <CardHeader>
+            <CardTitle className="text-destructive">Link Unavailable</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">{tokenError}</p>
           </CardContent>
         </Card>
       </div>
@@ -62,12 +94,10 @@ function SupervisorVerifyPage() {
       setStage("decision")
     } catch (err: unknown) {
       const status = (err as { response?: { status?: number } })?.response?.status
-      if (status === 410) {
-        toast.error("This link has expired. Please contact the coordinator.")
-      } else if (status === 401) {
+      if (status === 401) {
         toast.error("Incorrect verification code. Please try again.")
       } else {
-        toast.error("Verification failed. The link may be invalid.")
+        toast.error("Verification failed. Please try again.")
       }
     } finally {
       setLoading(false)

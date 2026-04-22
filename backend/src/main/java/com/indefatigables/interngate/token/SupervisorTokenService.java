@@ -25,6 +25,16 @@ public class SupervisorTokenService {
     private String coordinatorEmail;
 
     @Transactional(readOnly = true)
+    public void validateToken(String token) {
+        SupervisorToken supervisorToken = supervisorTokenRepository.findByAccessToken(token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
+
+        if (supervisorToken.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE, "Token has expired");
+        }
+    }
+
+    @Transactional(readOnly = true)
     public SupervisorRegistrationDetailsDTO verify(String token, String otp) {
         SupervisorToken supervisorToken = findValidToken(token, otp);
         return toDetailsDTO(supervisorToken.getRegistration());
