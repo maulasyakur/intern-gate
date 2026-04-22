@@ -28,6 +28,9 @@ spring.mail.host=localhost
 
 # JWT secret — any string of at least 32 characters, dev only
 jwt.secret=interngate-dev-jwt-secret-key-2026!!
+
+# Coordinator email for notifications (matches seeded account)
+interngate.coordinator.email=vance@cs.hacettepe.edu.tr
 ```
 
 Hardcode the DB credentials from your `.env` here — Maven does not read `.env` automatically like Docker Compose does.
@@ -55,7 +58,7 @@ First run downloads Maven dependencies — takes a few minutes. Subsequent runs 
 | --- | --- | --- |
 | Backend up | `curl http://localhost:8080/api/v1/auth/login` | 400 Bad Request (no body sent) |
 | Database connected | App starts without errors | No crash on startup means DB is reachable |
-| Mailpit up | Open `http://localhost:8025` | Mailpit web UI loads |
+| Mailpit up | Open `http://localhost:8025` | Mailpit web UI loads — all emails render as HTML |
 
 On first startup `DataSeeder` inserts the seeded accounts automatically — you'll see `[DataSeeder] Seeded ...` lines in the console.
 
@@ -100,6 +103,30 @@ Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: fal
 
 Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 
+## Resetting the Database
+
+Full wipe (drops all data, re-seeds on next startup):
+
+```bash
+docker compose down -v
+docker compose up db mailpit
+```
+
+Partial wipe (clears registrations/reports, keeps user accounts):
+
+```sql
+DELETE FROM internship_reports;
+DELETE FROM supervisor_access_tokens;
+DELETE FROM internship_registrations;
+```
+
+Reset a single student's report for re-testing:
+
+```sql
+DELETE FROM internship_reports WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
+UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
+```
+
 ## What's Already Built
 
 ### Entities (`user/` and `internship/registration/`)
@@ -109,8 +136,9 @@ Note: `isEligible` defaults to `true` for all students (including newly register
 - `Coordinator extends User` — no extra fields
 - `Advisor extends User` — no extra fields
 - `Admin extends User` — no extra fields
-- `InternshipRegistration` — companyName, companyAddress, supervisorEmail, startDate, endDate, status, coordinatorFeedback, createdAt, updatedAt
-- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR
+- `InternshipRegistration` — companyName, companyAddress, supervisorEmail, startDate, endDate, status, coordinatorFeedback, supervisorFeedback, createdAt, updatedAt
+- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR, ACTIVE, SUPERVISOR_REJECTED, REPORT_SUBMITTED
+- `SupervisorToken` — accessToken (UUID), verificationCode (6-digit OTP), expiresAt, registration (OneToOne)
 - `Role` enum — STUDENT, COORDINATOR, ADVISOR, ADMIN
 
 ### Auth (UC01 — `auth/`)
@@ -125,25 +153,11 @@ JWT tokens expire after 24 hours. All other endpoints require `Authorization: Be
 
 ### Config (`config/`)
 
-- `SecurityConfig` — CSRF disabled, stateless sessions, CORS for `http://localhost:3000`, `/api/v1/auth/**` public, everything else requires JWT
+- `SecurityConfig` — CSRF disabled, stateless sessions, CORS for `http://localhost:3000`, `/api/v1/auth/**` and `/api/v1/supervisor/**` are public, everything else requires JWT
 - `DataSeeder` — seeds coordinator, student, advisor, admin on startup if they don't exist
 - `JwtAuthFilter` — reads JWT from `Authorization: Bearer` header, sets Spring Security context
 
-## Demo 1 Scope (April 9)
-
-UC01 is implemented as the auth prerequisite. The three graded UCs for Demo 1 are:
-
-| UC | Description | Owner |
-| --- | --- | --- |
-| UC02 | Student submits internship registration | Taha |
-| UC03 | Coordinator reviews and approves registration | Joshua |
-| UC05 | Student uploads internship report PDF | Tameem |
-
-UC05 will be demoed on a seeded "Active" internship — UC04 does not need to be implemented.
-
-## What's Built — UC02 & UC03
-
-### UC02 — Internship Registration Submission (Taha) ✓
+### UC02 — Internship Registration Submission ✓
 
 `InternshipRegistrationService` + `InternshipRegistrationController` in `internship/registration/`.
 
@@ -151,18 +165,31 @@ UC05 will be demoed on a seeded "Active" internship — UC04 does not need to be
 | --- | --- | --- | --- |
 | POST | `/api/v1/registrations` | STUDENT | Submit registration. Validates: not 1st year, is eligible, ≥20 working days (excludes weekends + holidays), no duplicate company. |
 | DELETE | `/api/v1/registrations/{id}` | STUDENT | Withdraw a PENDING registration (must belong to the student). |
-| GET | `/api/v1/registrations/my` | STUDENT | List the student's own registrations. |
+| GET | `/api/v1/registrations/my` | STUDENT | List the student's own registrations. Returns coordinatorFeedback and supervisorFeedback. |
 
-### UC03 — Coordinator Reviews Registration (Joshua) ✓
+### UC03 — Coordinator Reviews Registration ✓
 
 | Method | Endpoint | Role | Description |
 | --- | --- | --- | --- |
 | GET | `/api/v1/registrations/pending` | COORDINATOR | List all PENDING registrations. |
-| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | PENDING → AWAITING_SUPERVISOR. Generates supervisor token + sends email. |
+| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | PENDING → AWAITING_SUPERVISOR. Generates supervisor token (24h expiry) + sends HTML email. |
 | PUT | `/api/v1/registrations/{id}/reject` | COORDINATOR | PENDING → REJECTED. Requires feedback in request body. |
 | PUT | `/api/v1/registrations/{id}/revision` | COORDINATOR | PENDING → REVISION_REQUIRED. Requires feedback in request body. |
 
-Note: there is no "view all registrations" endpoint for the coordinator yet — `GET /pending` only returns PENDING status. A full dashboard endpoint is a future enhancement.
+### UC04 — Supervisor Confirms Internship ✓
+
+`SupervisorTokenService` + `SupervisorTokenController` in `token/`.
+
+All endpoints are **public** (no JWT) — supervisor has no account in the system.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/v1/supervisor/validate?token=` | Checks token exists and hasn't expired. Called on page load to gate the OTP form. Returns 404 (invalid) or 410 (expired). |
+| POST | `/api/v1/supervisor/verify` | `{token, otp}` — validates both, returns registration details (student name, company, dates). |
+| POST | `/api/v1/supervisor/confirm` | `{token, otp}` — AWAITING_SUPERVISOR → ACTIVE. Deletes token, emails student + coordinator. |
+| POST | `/api/v1/supervisor/reject` | `{token, otp, feedback}` — AWAITING_SUPERVISOR → SUPERVISOR_REJECTED. Sets supervisorFeedback, deletes token, emails student + coordinator. |
+
+Token flow: coordinator approves → UUID token + 6-digit OTP generated → stored in `supervisor_access_tokens` table with 24h expiry → HTML email sent to supervisor's company email → supervisor opens link, enters OTP, confirms or rejects.
 
 ### UC05 — Student Uploads Report PDF ✓
 
@@ -170,7 +197,7 @@ Note: there is no "view all registrations" endpoint for the coordinator yet — 
 
 | Method | Endpoint | Role | Description |
 | --- | --- | --- | --- |
-| POST | `/api/v1/reports` | STUDENT | Upload PDF (multipart). Validates: registration is ACTIVE, PDF only, ≤10 MB, no duplicate per registration. Transitions registration → REPORT_SUBMITTED. Sends email to student, supervisor, coordinator. |
+| POST | `/api/v1/reports` | STUDENT | Upload PDF (multipart). Validates: registration is ACTIVE, PDF only, ≤10 MB, no duplicate per registration. Transitions registration → REPORT_SUBMITTED. Sends HTML email to student, supervisor, coordinator. |
 | GET | `/api/v1/reports/my` | STUDENT | List the student's submitted reports. |
 
 PDF files are stored on the local filesystem at `uploads/reports/{studentId}/{registrationId}/{uuid}_{filename}`. Path is persisted in DB. In Docker, the directory is mounted as a named volume (`report_uploads`) so files survive container restarts.
@@ -179,12 +206,15 @@ Two stubs remain (documented with TODOs):
 - `assertWithinSubmissionWindow()` — no-op until `SemesterService` is built
 - `assertStudentEnrolledInRequiredCourse()` — no-op until `CourseEnrollmentService` is built
 
-To reset a student's report for re-testing:
+### Email (`mail/EmailService.java`)
 
-```sql
-DELETE FROM internship_reports WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
-UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT id FROM users WHERE email = '<email>');
-```
+All emails are sent as **HTML** using `MimeMessage` + `MimeMessageHelper`. A shared private `buildHtml(greeting, bodyHtml)` method wraps every email in a consistent branded layout (purple header bar, white card body, footer). Google Fonts Inter is linked in the head.
+
+Methods:
+- `sendSupervisorToken(to, token, otp)` — CTA button linking to verify page + highlighted OTP code block
+- `sendSupervisorConfirmedToStudent / ToCoordinator` — confirmation notifications
+- `sendSupervisorRejectedToStudent / ToCoordinator` — rejection notifications with red callout block for the reason
+- UC05 report notifications are inline in `InternshipReportService` (not yet migrated to EmailService)
 
 ## Package Structure
 
@@ -209,8 +239,8 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `config/` | Done | SecurityConfig, DataSeeder, JwtAuthFilter, OpenApiConfig |
 | `internship/registration/` | Done | UC02 submit/withdraw/list, UC03 approve/reject/revision |
 | `internship/report/` | Done | UC05 |
+| `token/` | Done | UC04 supervisor OTP tokens |
 | `internship/evaluation/` | Not started | UC06 supervisor evaluation |
-| `token/` | Not started | UC04, UC06 supervisor OTP tokens |
 | `company/` | Not started | Company, CompanySupervisor |
 | `semester/` | Not started | UC10 semester config |
 | `notification/` | Not started | UC15 notifications |
@@ -246,14 +276,29 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 
 ### Security
 
-- `/api/v1/auth/**` is public. Everything else requires a valid JWT.
+- `/api/v1/auth/**` and `/api/v1/supervisor/**` are public. Everything else requires a valid JWT.
 - Role-based access: use `@PreAuthorize("hasRole('COORDINATOR')")` on controller methods, or check roles in the service.
 - The JWT payload contains `userId`, `email`, and `role`.
 
 ### Email
 
-- Dev: Mailpit SMTP on `mailpit:1025` (no auth, no TLS).
-- Use Spring's `JavaMailSender` injected into a dedicated notification service.
+- Dev: Mailpit SMTP on `mailpit:1025` (no auth, no TLS). View at `http://localhost:8025`.
+- All emails use `MimeMessage` (HTML). Do not use `SimpleMailMessage` — it sends plain text.
+- Use the shared `send(to, subject, greeting, bodyHtml)` helper in `EmailService` to ensure consistent branding.
+
+### DB Check Constraints
+
+Hibernate's `ddl-auto=update` creates check constraints on enum columns when the table is first created, but **does not update them** when new enum values are added. When adding a new status value:
+
+1. Add the value to the Java enum.
+2. Manually update the DB constraint:
+```sql
+ALTER TABLE internship_registrations DROP CONSTRAINT internship_registrations_status_check;
+ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_status_check
+  CHECK (status::text = ANY (ARRAY['PENDING','APPROVED','REJECTED','REVISION_REQUIRED',
+    'AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED']::text[]));
+```
+Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 
 ## Dependencies (pom.xml highlights)
 
@@ -263,7 +308,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `spring-boot-starter-data-jpa` | ORM, repositories |
 | `spring-boot-starter-security` | Auth filter chain |
 | `spring-boot-starter-validation` | `@Valid`, `@NotBlank`, `@Pattern`, etc. |
-| `spring-boot-starter-mail` | Email sending |
+| `spring-boot-starter-mail` | Email sending (MimeMessage HTML support included) |
 | `postgresql` | JDBC driver (runtime) |
 | `lombok` | Boilerplate reduction (compile-time only) |
 | `jjwt-api / jjwt-impl / jjwt-jackson` | JWT generation and validation (v0.12.6) |
@@ -282,22 +327,16 @@ docker compose up --build
 
 ## Known Issues / Tech Debt
 
-### Backend
-
 - **`ReviewRequest.status` field is unused** — the `status` field in `ReviewRequest` DTO is dead weight. The status is determined by which endpoint is called (approve/reject/revision), not the request body. Remove it.
-- **Supervisor token expiry too short** — currently 5 minutes (`interngate.registration.token-expiry-minutes`). Too short for a real email workflow where the supervisor needs to open the email, click the link, and fill out the form. Increase to 24–48 hours.
 - **`getPendingRegistrations()` missing `@Transactional(readOnly = true)`** — read-only transaction annotation should be added for consistency and potential performance benefit.
-
-### Frontend
-
-- **`logout()` uses `redirect()` incorrectly** — should use `navigate()` from the router instead.
-- **`validate()` stub always returns valid** — `authUtils.isAuthenticated()` only checks if a token exists in localStorage, doesn't verify it's still valid. Needs a real `GET /api/v1/auth/validate` backend endpoint.
-- **`StudentPortal.tsx` is dead code** — not wired into any route. Either integrate it or delete it.
-- **`.vscode/` not in `.gitignore`** — `.vscode/mcp.json` and other IDE files should not be committed. Add `.vscode/` to the root `.gitignore`.
+- **UC05 email notifications are inline** — `InternshipReportService` sends emails directly via `JavaMailSender` instead of going through `EmailService`. Should be migrated for consistent branding.
+- **No dashboard for coordinator** — `GET /registrations/pending` only returns PENDING status. A full dashboard endpoint returning all registrations across all statuses is needed for UC10.
+- **No profile endpoints** — UC14 (view/edit profile) has no backend implementation yet.
+- **Student duplicate internship check is incomplete** — the `existsByStudentIdAndCompanyNameIgnoreCase` check only prevents the same company name, but doesn't handle cases where a student already has an active/approved internship at a different company for the same period.
 
 ## Commit Message Format
 
 Follow the project-wide pattern: `type: short description in lowercase`
 
 Common types for backend work: `feat`, `fix`, `refactor`, `test`, `chore`.
-Reference the use case when applicable: `feat: UC02 internship registration submission endpoint`.
+Reference the use case when applicable: `feat: UC04 supervisor confirmation endpoints`.

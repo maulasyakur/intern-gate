@@ -22,7 +22,7 @@ Hacettepe University Computer Engineering Dept. | BBM384 Spring 2026 | by Indefa
 | Ufuk Tanrıverdi | Project Manager | feature/ufuk/... |
 | Maula Ahmad Syakur | Architect | feature/maula/... |
 | Taha Hasanniazi | Analyst | feature/taha/... |
-| Kayode Joshua Seriki | Tester | feature/joshua/... |
+| Joshua Seriki | Tester | feature/joshua/... |
 | Tameem Elnaas | Config Manager | feature/tameem/... |
 
 ---
@@ -62,7 +62,7 @@ Examples:
 ```
 chore: initial project structure with Docker Compose
 feat: add User entity and UserRepository
-feat: UC01 student magic link login endpoint
+feat: UC01 student login and registration endpoints
 feat: UC02 internship application submission endpoint
 fix: correct JWT expiry time in security config
 docs: add README setup instructions
@@ -100,7 +100,7 @@ com.indefatigables.interngate/
 │   ├── registration/  # UC02, UC03 — registration submission and review
 │   ├── report/        # UC05, UC07 — report submission and finalization
 │   └── evaluation/    # UC06 — supervisor evaluation documents
-├── token/             # UC04, UC06 — supervisor OTP and access tokens
+├── token/             # UC04 ✓, UC06 — supervisor OTP and access tokens
 ├── semester/          # UC10 — semester config, eligible student lists
 ├── notification/      # UC15 — in-system and email notifications
 ├── document/          # UC08 — multidisciplinary commitment docs

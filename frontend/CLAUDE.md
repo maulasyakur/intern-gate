@@ -18,7 +18,7 @@ cp .env.example .env
 # Default values in .env.example are fine for local dev
 ```
 
-Never commit `.env`.
+Never commit `.env`. The only required variable is `VITE_API_BASE_URL=http://localhost:8080/api/v1`. If this is missing the app silently sends all API calls to `localhost:3000` (the dev server itself) and every request 404s.
 
 ## Daily Development Flow
 
@@ -43,31 +43,36 @@ Runs on `http://localhost:3000` (strict port). Hot module replacement via Vite.
 
 ```
 src/
-├── main.tsx                  # App entry — AuthProvider, router setup, context
+├── main.tsx                  # App entry — ThemeProvider, AuthProvider, router setup
 ├── routes/                   # TanStack file-based routes (auto-generates routeTree.gen.ts)
 │   ├── __root.tsx            # Root layout — Toaster, TooltipProvider, router context type
 │   ├── index.tsx             # "/" — role-based redirect (coordinator vs student)
-│   ├── auth/                 # Login & register pages
+│   ├── auth/                 # Login & register pages (public, floating theme toggle)
 │   ├── student/              # Student layout + pages
 │   │   ├── route.tsx         # Layout: sidebar + auth guard
 │   │   ├── index.tsx         # Student landing
 │   │   ├── my-internships.tsx
 │   │   └── register-internship/
-│   └── coordinator/          # Coordinator layout + pages
-│       ├── route.tsx         # Layout: sidebar + auth guard
-│       ├── index.tsx         # Redirect to pending-applications
-│       └── pending-applications/
-│           ├── index.tsx     # Table listing all pending registrations
-│           └── $registrationId.tsx  # Review detail page
+│   ├── coordinator/          # Coordinator layout + pages
+│   │   ├── route.tsx         # Layout: sidebar + auth guard
+│   │   ├── index.tsx         # Redirect to pending-applications
+│   │   └── pending-applications/
+│   │       ├── index.tsx     # Table listing all pending registrations
+│   │       └── $registrationId.tsx  # Review detail page
+│   └── supervisor/           # Public supervisor pages (no auth guard)
+│       └── verify.tsx        # Token + OTP verification → confirm/reject internship
 ├── features/                 # Feature modules (components + API logic)
 │   ├── auth/                 # Auth context, login/register forms, auth-api
 │   ├── student/              # Student sidebar, registration forms
 │   ├── coordinator/          # Coordinator sidebar, review cards
 │   ├── registrations-api.ts  # API client for internship registrations
-│   └── reports-api.ts        # API client for internship report upload (UC05)
+│   ├── reports-api.ts        # API client for internship report upload (UC05)
+│   └── supervisor-api.ts     # API client for supervisor token verify/confirm/reject (UC04)
 ├── components/               # Shared components
 │   ├── ui/                   # shadcn/ui primitives (do not edit manually — use shadcn CLI)
-│   └── *.tsx                 # App-level shared components (logo, date-picker, etc.)
+│   ├── theme-toggle.tsx      # Light/System/Dark toggle (sidebar + floating variants)
+│   ├── theme-provider.tsx    # ThemeProvider + useTheme() hook
+│   └── *.tsx                 # Other app-level shared components (logo, date-picker, etc.)
 ├── lib/
 │   ├── api.ts                # Axios instance with base URL + JWT interceptor
 │   └── utils.ts              # cn() helper (clsx + tailwind-merge)
@@ -84,6 +89,7 @@ src/
 - Route context carries `AuthState` (from `features/auth/auth-context.tsx`). Defined in `__root.tsx` via `createRootRouteWithContext<MyRouterContext>()`.
 - Auth guards live in `beforeLoad` hooks on layout routes (`student/route.tsx`, `coordinator/route.tsx`).
 - Role-based redirects happen at `/` (`routes/index.tsx`): coordinators go to `/coordinator/pending-applications`, students go to `/student`.
+- The supervisor route (`/supervisor/verify`) is public — no auth guard, no layout route wrapper.
 
 ### Auth
 
@@ -91,6 +97,15 @@ src/
 - `lib/api.ts` has an Axios interceptor that attaches `Authorization: Bearer <token>` to every request.
 - `AuthProvider` wraps the app, provides `useAuth()` hook with `isAuthenticated`, `user`, `login()`, `logout()`.
 - Login navigates to `/`, which then redirects based on role.
+
+### Theme
+
+- `ThemeProvider` (in `components/theme-provider.tsx`) wraps the entire app. Supports `"light"`, `"dark"`, `"system"`. Persists to `localStorage` under key `"theme"`. Responds to OS dark mode changes when set to `"system"`.
+- `useTheme()` hook returns `{ theme, setTheme }`.
+- `ThemeToggle` component (`components/theme-toggle.tsx`) has two variants:
+  - `variant="sidebar"` — full-width 3-segment pill (Light / System / Dark) with labels, used in `SidebarFooter` of both sidebars.
+  - `variant="floating"` — single circular icon button that cycles through modes on click, with a 2-second label that fades out. Used on public pages (auth, supervisor verify) at top-right.
+- Keyboard shortcut: pressing `D` outside an input also toggles the theme (built into ThemeProvider).
 
 ### API Layer
 
@@ -111,6 +126,7 @@ src/
 - Tailwind CSS 4 via `@tailwindcss/vite` plugin (no `tailwind.config.js` — config is in CSS).
 - `cn()` utility from `lib/utils.ts` for conditional class merging.
 - Icons from `lucide-react`.
+- **Custom shadow variables** — `--shadow-sm` and friends in `index.css` use a dark red/maroon color (`hsl(354deg 74% 20%)`). Avoid using `shadow-sm` etc. on small UI elements — use explicit `shadow-[0_1px_3px_rgba(0,0,0,0.1)]` instead.
 
 ## What's Already Built
 
@@ -124,13 +140,21 @@ src/
 
 - Multi-step registration forms at `/student/register-internship/bbm325` and `/bbm425`
 - Company info form with address, supervisor email, date pickers
-- My internships list at `/student/my-internships` — shows status, coordinator feedback
+- My internships list at `/student/my-internships` — shows status, coordinator feedback, supervisor feedback
 
 ### UC03 — Coordinator Review
 
 - Pending applications table at `/coordinator/pending-applications` — uses TanStack Table
 - Review detail page at `/coordinator/pending-applications/$registrationId`
 - Approve, reject, request revision actions with feedback textarea
+
+### UC04 — Supervisor Confirms Internship
+
+- Public page at `/supervisor/verify?token=<uuid>` — no login required
+- On load: calls `GET /supervisor/validate?token=` to gate the page before showing the OTP form. Shows "Link Unavailable" with specific messages for invalid (404) and expired (410) tokens.
+- Three-stage flow: OTP verification → review details + confirm/reject decision → rejection feedback → done message
+- `features/supervisor-api.ts` — `validateToken`, `verify`, `confirm`, `reject`
+- Student's my-internships page handles `SUPERVISOR_REJECTED` status in the stepper and shows `supervisorFeedback` in the info grid
 
 ### UC05 — Student Report Upload
 
@@ -154,6 +178,10 @@ src/
 | Request revision | PUT | `/registrations/{id}/revision` | COORDINATOR |
 | Upload report | POST | `/reports` | STUDENT |
 | My reports | GET | `/reports/my` | STUDENT |
+| Validate supervisor token | GET | `/supervisor/validate?token=` | Public |
+| Supervisor verify OTP | POST | `/supervisor/verify` | Public |
+| Supervisor confirm | POST | `/supervisor/confirm` | Public |
+| Supervisor reject | POST | `/supervisor/reject` | Public |
 
 ## Coding Conventions
 
@@ -169,12 +197,17 @@ src/
 
 - **`validate()` is a stub** — `auth-api.ts` `validate()` always returns valid with hardcoded user data. Needs a real `GET /auth/validate` backend endpoint that decodes the JWT and returns user info.
 - **No role check on layout routes** — `student/route.tsx` and `coordinator/route.tsx` only check `isAuthenticated`, not the user's role. A coordinator can access student pages by navigating directly.
-- **`StudentPortal.tsx` is dead code** — not wired into any route.
-- **Breadcrumbs are hardcoded** — both student and coordinator layouts show "Build Your Application > DashBoard" placeholder text.
+- **`StudentPortal.tsx` is dead code** — not wired into any route. Either integrate it or delete it.
+- **Breadcrumbs are hardcoded** — both student and coordinator layouts show placeholder text.
+- **Floating theme toggle label layout** — the 2-second fade-out label below the button renders oddly at certain screen sizes and needs polish for mobile.
+- **No dashboard pages** — both student and coordinator index pages (`/student`, `/coordinator`) are placeholders. A proper dashboard is needed, starting with the profile view (UC14 — View/Edit Profile).
+- **Coordinator sidebar home button links to `/student`** — bug in `components/sidebar-home-button.tsx`, should link to `/coordinator`.
+- **Coordinator sidebar has a double comma** — `},,` syntax error in `features/coordinator/app-sidebar.tsx` line 33. Doesn't break runtime but should be cleaned up.
+- **Student duplicate internship prevention is incomplete** — the backend checks for duplicate company name but doesn't prevent a student from having multiple active/approved registrations simultaneously. Full validation rules need to be defined and implemented.
 
 ## Commit Message Format
 
 Follow the project-wide pattern: `type: short description in lowercase`
 
 Common types: `feat`, `fix`, `refactor`, `chore`.
-Reference the use case when applicable: `feat: UC03 coordinator review page`.
+Reference the use case when applicable: `feat: UC04 supervisor verification page`.
