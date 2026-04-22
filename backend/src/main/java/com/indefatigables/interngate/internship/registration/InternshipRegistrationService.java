@@ -36,7 +36,7 @@ public class InternshipRegistrationService {
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     
 
-    @Value("${interngate.registration.token-expiry-minutes:5}")
+    @Value("${interngate.registration.token-expiry-minutes:1440}")
     private int expiryMinutes;
 
     public List<InternshipRegistrationResponseDTO> getPendingRegistrations() {

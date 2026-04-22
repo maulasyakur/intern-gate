@@ -18,6 +18,7 @@ export interface RegistrationResponse {
   endDate: string
   status: string
   coordinatorFeedback: string | null
+  supervisorFeedback: string | null
   createdAt: string
 }
 

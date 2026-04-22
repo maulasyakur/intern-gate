@@ -9,5 +9,7 @@ public enum InternshipRegistrationStatus {
 
     ACTIVE,
 
+    SUPERVISOR_REJECTED,
+
     REPORT_SUBMITTED
 }

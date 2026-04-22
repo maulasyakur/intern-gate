@@ -15,6 +15,7 @@ public class InternshipRegistrationMapper {
                 .endDate(registration.getEndDate())
                 .status(registration.getStatus())
                 .coordinatorFeedback(registration.getCoordinatorFeedback())
+                .supervisorFeedback(registration.getSupervisorFeedback())
                 .createdAt(registration.getCreatedAt())
                 .updatedAt(registration.getUpdatedAt())
                 .build();

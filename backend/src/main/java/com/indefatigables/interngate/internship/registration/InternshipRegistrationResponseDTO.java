@@ -18,6 +18,7 @@ public class InternshipRegistrationResponseDTO {
     private LocalDate endDate;
     private InternshipRegistrationStatus status;
     private String coordinatorFeedback;
+    private String supervisorFeedback;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
