@@ -4,6 +4,7 @@ import SideBarHomeButton from "@/features/student/sidebar-home-button"
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -14,6 +15,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { Briefcase, Calendar, LayoutDashboard, LogOutIcon } from "lucide-react"
 import { useAuth } from "../auth/auth-context"
@@ -102,6 +104,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           </SidebarMenuItem>
         </SidebarGroup>
       </SidebarContent>
+      <SidebarFooter className="p-3">
+        <ThemeToggle variant="sidebar" />
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

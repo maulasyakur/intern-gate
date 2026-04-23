@@ -51,6 +51,9 @@ public class InternshipRegistration {
     @Column(nullable = true)
     private String coordinatorFeedback;
 
+    @Column(nullable = true)
+    private String supervisorFeedback;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

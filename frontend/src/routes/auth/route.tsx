@@ -1,4 +1,5 @@
 import Logo from "@/components/logo"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/auth")({
@@ -13,7 +14,10 @@ export const Route = createFileRoute("/auth")({
 
 function RouteComponent() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4 p-4 md:mt-24 md:grid md:grid-cols-2 md:items-start">
+    <div className="relative mx-auto flex max-w-3xl flex-col gap-4 p-4 md:mt-24 md:grid md:grid-cols-2 md:items-start">
+      <div className="fixed top-4 right-4 z-50">
+        <ThemeToggle variant="floating" />
+      </div>
       <div className="col-span-2 my-4 flex items-center justify-center gap-2">
         <Logo />
         <div>

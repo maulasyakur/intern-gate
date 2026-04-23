@@ -96,6 +96,7 @@ function getStages(status: string): Stage[] {
     REPORT_SUBMITTED: 4,
     REVISION_REQUIRED: 1,
     REJECTED: 1,
+    SUPERVISOR_REJECTED: 2,
   }
   const activeStep = statusMap[status] ?? 1
   return [
@@ -226,6 +227,9 @@ function RegistrationCard({
           <InfoCell label="Supervisor Email" value={registration.supervisorEmail} />
           {registration.coordinatorFeedback && (
             <InfoCell label="Coordinator Feedback" value={registration.coordinatorFeedback} />
+          )}
+          {registration.supervisorFeedback && (
+            <InfoCell label="Supervisor Feedback" value={registration.supervisorFeedback} />
           )}
         </div>
       </CardContent>
