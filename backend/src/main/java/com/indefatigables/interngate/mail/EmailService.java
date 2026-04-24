@@ -138,4 +138,23 @@ public class EmailService {
                 </html>
                 """.formatted(greeting, bodyHtml);
     }
+
+    public void sendSupervisorEvaluationRequest(String to, String token, String otp, String studentName) {
+        String evaluationUrl = "http://localhost:3000/supervisor/evaluate?token=" + token;
+        String body = """
+        <p>The student <strong>%s</strong> has submitted their internship report.</p>
+        <p>As their supervisor, you are required to evaluate their performance and the report content.</p>
+        <div style="text-align:center;margin:32px 0;">
+          <a href="%s" style="background:#2ecc71;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;">
+            Start Evaluation
+          </a>
+        </div>
+        <p>Your 6-digit verification code: <strong>%s</strong></p>
+        """.formatted(studentName, evaluationUrl, otp);
+
+        // Call your existing sendHtmlEmail logic here
+        send(to, "Action Required: Internship Evaluation for " + studentName, "Dear Coordinator,", body);
+    }
 }
+
+

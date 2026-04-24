@@ -1,5 +1,6 @@
 package com.indefatigables.interngate.internship.report;
 
+import com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService;
 import com.indefatigables.interngate.internship.registration.InternshipRegistration;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
@@ -35,6 +36,7 @@ public class InternshipReportService {
     // TODO: inject SemesterService when available for real deadline logic
     // private final SemesterService semesterService;
 
+    private final SupervisorEvaluationService evaluationService;
     @Value("${report.upload.dir:uploads/reports}")
     private String uploadDir;
 
@@ -75,6 +77,7 @@ public class InternshipReportService {
         registration.setStatus(InternshipRegistrationStatus.REPORT_SUBMITTED);
         internshipRegistrationRepository.save(registration);
 
+        evaluationService.triggerEvaluationFlow(registration);
         sendNotifications(student, registration);
 
         return InternshipReportMapper.toResponseDTO(saved);
