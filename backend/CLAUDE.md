@@ -137,7 +137,7 @@ UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT
 - `Advisor extends User` — no extra fields
 - `Admin extends User` — no extra fields
 - `InternshipRegistration` — companyName, companyAddress, supervisorEmail, startDate, endDate, status, coordinatorFeedback, supervisorFeedback, createdAt, updatedAt
-- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR, ACTIVE, SUPERVISOR_REJECTED, REPORT_SUBMITTED
+- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR, ACTIVE, SUPERVISOR_REJECTED, REPORT_SUBMITTED, EVALUATION_SUBMITTED
 - `SupervisorToken` — accessToken (UUID), verificationCode (6-digit OTP), expiresAt, registration (OneToOne)
 - `Role` enum — STUDENT, COORDINATOR, ADVISOR, ADMIN
 
@@ -215,6 +215,32 @@ Methods:
 - `sendSupervisorConfirmedToStudent / ToCoordinator` — confirmation notifications
 - `sendSupervisorRejectedToStudent / ToCoordinator` — rejection notifications with red callout block for the reason
 - UC05 report notifications are inline in `InternshipReportService` (not yet migrated to EmailService)
+- `sendSupervisorEvaluationRequest(to, token, otp, studentName)` — CTA button linking to `/supervisor/evaluate?token=` + OTP code block
+- `sendEvaluationSubmittedToStudent(to, firstName)` — notifies student when supervisor submits evaluation
+- `sendEvaluationSubmittedToCoordinator(to, studentName)` — notifies coordinator when evaluation is ready for finalization
+
+### UC06 — Supervisor Evaluation ✓
+
+`SupervisorEvaluationService` + `SupervisorEvaluationController` in `internship/evaluation/`.
+
+Triggered by UC05: `InternshipReportService.submitReport()` calls `evaluationService.triggerEvaluationFlow()` after saving the report. This generates a new `SupervisorToken` (72h expiry) and emails the supervisor a link to `/supervisor/evaluate?token=<uuid>`.
+
+All endpoints are **public** (no JWT) — same pattern as UC04.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/v1/supervisor/evaluation/validate?token=` | Gate page load — 404 invalid, 410 expired. |
+| POST | `/api/v1/supervisor/evaluation/verify` | `{token, otp}` — validates both, returns registration + student details. |
+| POST | `/api/v1/supervisor/evaluation/submit` | `{token, otp, ...formFields}` — stores evaluation, transitions registration → EVALUATION_SUBMITTED, deletes token, emails student + coordinator. |
+
+Token reuses the `SupervisorToken` entity/table. UC04 token is deleted on confirm/reject, so a new row for the same registration is safe.
+
+Evaluation form fields stored in `supervisor_evaluations` table:
+- Section A (General Behavior): `discipline`, `workEffort`, `relations` (int 1–5), `attendanceNote` (text)
+- Section B (Performance): `comprehension`, `completionSpeed`, `teamWork`, `programmingLevel` (int 1–5)
+- Section C: `engineeringRequirementMet` (boolean), `supervisorMajor` (text), `finalGrade` (int 0–100), `isSuccessful` (boolean), `digitalSignature` (base64 text)
+
+**DB note:** `EVALUATION_SUBMITTED` was added to `InternshipRegistrationStatus`. Run the constraint update or `docker compose down -v` before testing — see DB Check Constraints section above.
 
 ## Package Structure
 
@@ -240,7 +266,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `internship/registration/` | Done | UC02 submit/withdraw/list, UC03 approve/reject/revision |
 | `internship/report/` | Done | UC05 |
 | `token/` | Done | UC04 supervisor OTP tokens |
-| `internship/evaluation/` | Not started | UC06 supervisor evaluation |
+| `internship/evaluation/` | Done | UC06 supervisor evaluation |
 | `company/` | Not started | Company, CompanySupervisor |
 | `semester/` | Not started | UC10 semester config |
 | `notification/` | Not started | UC15 notifications |

@@ -80,7 +80,7 @@ will be shown for the first time at Demo 2.
 | UC   | Description                                             | Owner         | Backend Package              | Status      |
 |------|---------------------------------------------------------|---------------|------------------------------|-------------|
 | UC04 | Supervisor confirms internship via token + OTP          | Ufuk          | `token/`                     | Done ✓      |
-| UC06 | Supervisor submits evaluation documents                 | Joshua        | `internship/evaluation/`     | Not started |
+| UC06 | Supervisor submits evaluation documents                 | Joshua        | `internship/evaluation/`     | Backend Done ✓ |
 | UC07 | Coordinator reviews and finalizes internship            | Taha          | `internship/finalization/`   | Not started |
 | UC08 | Academic advisor approves multidisciplinary commitment  | Ufuk          | `document/`                  | Not started |
 | UC09 | Track internship status and history                     | Tameem        | `internship/registration/` (extend) | Near done |
