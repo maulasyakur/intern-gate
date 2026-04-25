@@ -53,6 +53,9 @@ src/
 │   │   ├── index.tsx         # Student landing
 │   │   ├── my-internships.tsx
 │   │   └── register-internship/
+│   │       ├── index.tsx     # Redirect to bbm325 or bbm425 based on academicYear
+│   │       ├── bbm325.tsx    # BBM325 registration form
+│   │       └── bbm425.tsx    # BBM425 registration form
 │   ├── coordinator/          # Coordinator layout + pages
 │   │   ├── route.tsx         # Layout: sidebar + auth guard
 │   │   ├── index.tsx         # Redirect to pending-applications
@@ -163,6 +166,56 @@ src/
 - On success: registration status transitions to `REPORT_SUBMITTED` locally, stepper advances to step 4
 - `features/reports-api.ts` — `reportsApi.submit(registrationId, file)` posts multipart to `/reports`, `reportsApi.getMyReports()` fetches `/reports/my`
 
+### UC06 — Supervisor Evaluation (NOT YET BUILT)
+
+**Route:** `/supervisor/evaluate?token=<uuid>` — public, no auth guard, no layout wrapper. Mirror the existing `/supervisor/verify` route structure exactly.
+
+**Three-stage flow** (same pattern as UC04 `/supervisor/verify`):
+1. **Gate** — on page load, call `validateToken(token)`. If 404 → show "Link Invalid" error page. If 410 → show "Link Expired" error page. If 200 → proceed to stage 2.
+2. **OTP entry** — show OTP input form. On submit call `verifyOtp(token, otp)`. On success, store returned registration details in local state and advance to stage 3.
+3. **Evaluation form** — multi-section form (see fields below). On submit call `submitEvaluation(token, otp, formFields)`. On success show confirmation screen.
+
+**API module:** Create `features/supervisor-evaluation-api.ts` with three functions:
+
+```ts
+validateToken(token: string): Promise<void>
+// GET /api/v1/supervisor/evaluation/validate?token=<token>
+// Returns 200 (no body) if valid, 404 if not found, 410 if expired
+
+verifyOtp(token: string, otp: string): Promise<EvaluationRegistrationDetails>
+// POST /api/v1/supervisor/evaluation/verify
+// Body: { token, otp }
+// Returns: { id, companyName, companyAddress, startDate, endDate, status, studentFirstName, studentLastName }
+
+submitEvaluation(token: string, otp: string, form: EvaluationForm): Promise<void>
+// POST /api/v1/supervisor/evaluation/submit
+// Body: { token, otp, ...all form fields }
+// Returns 200 no body on success
+```
+
+**Evaluation form fields** — three sections:
+
+Section A — General Behavior:
+- `discipline` (int 1–5)
+- `workEffort` (int 1–5)
+- `relations` (int 1–5)
+- `attendanceNote` (text, optional)
+
+Section B — Technical Performance:
+- `comprehension` (int 1–5)
+- `completionSpeed` (int 1–5)
+- `teamWork` (int 1–5)
+- `programmingLevel` (int 1–5)
+
+Section C — Final Assessment:
+- `engineeringRequirementMet` (boolean)
+- `supervisorMajor` (text — supervisor's own field of study)
+- `finalGrade` (int 0–100)
+- `isSuccessful` (boolean)
+- `digitalSignature` (text — base64 encoded or plain text signature)
+
+**Status after submit:** registration transitions to `EVALUATION_SUBMITTED`. Update the student's `/student/my-internships` stepper to handle this status (step after `REPORT_SUBMITTED`).
+
 ## API Endpoints Used by Frontend
 
 | Feature | Method | Endpoint | Role |
@@ -182,6 +235,9 @@ src/
 | Supervisor verify OTP | POST | `/supervisor/verify` | Public |
 | Supervisor confirm | POST | `/supervisor/confirm` | Public |
 | Supervisor reject | POST | `/supervisor/reject` | Public |
+| Validate evaluation token | GET | `/supervisor/evaluation/validate?token=` | Public |
+| Evaluation verify OTP | POST | `/supervisor/evaluation/verify` | Public |
+| Submit evaluation | POST | `/supervisor/evaluation/submit` | Public |
 
 ## Coding Conventions
 

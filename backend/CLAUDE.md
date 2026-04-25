@@ -267,6 +267,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `internship/report/` | Done | UC05 |
 | `token/` | Done | UC04 supervisor OTP tokens |
 | `internship/evaluation/` | Done | UC06 supervisor evaluation |
+| `mail/` | Done | EmailService — HTML email sending for all UCs |
 | `company/` | Not started | Company, CompanySupervisor |
 | `semester/` | Not started | UC10 semester config |
 | `notification/` | Not started | UC15 notifications |
@@ -322,7 +323,8 @@ Hibernate's `ddl-auto=update` creates check constraints on enum columns when the
 ALTER TABLE internship_registrations DROP CONSTRAINT internship_registrations_status_check;
 ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_status_check
   CHECK (status::text = ANY (ARRAY['PENDING','APPROVED','REJECTED','REVISION_REQUIRED',
-    'AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED']::text[]));
+    'AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED',
+    'EVALUATION_SUBMITTED','FINALIZED_SUCCESSFUL','FINALIZED_UNSUCCESSFUL']::text[]));
 ```
 Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 
