@@ -1,4 +1,4 @@
-package com.indefatigables.interngate.document;
+package com.indefatigables.interngate.advisor;
 
 import com.indefatigables.interngate.internship.registration.InternshipRegistration;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;

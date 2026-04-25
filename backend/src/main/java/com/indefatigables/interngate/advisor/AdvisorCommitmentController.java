@@ -1,4 +1,4 @@
-package com.indefatigables.interngate.document;
+package com.indefatigables.interngate.advisor;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

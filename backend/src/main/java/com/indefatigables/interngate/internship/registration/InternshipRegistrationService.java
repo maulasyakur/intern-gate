@@ -46,7 +46,7 @@ public class InternshipRegistrationService {
     @Value("${interngate.registration.token-expiry-minutes:1440}")
     private int expiryMinutes;
 
-    @Value("${commitment.upload.dir:uploads/commitments}")
+    @Value("${commitment.upload.dir:uploads/multidisciplinary-docs}")
     private String commitmentUploadDir;
 
     public List<InternshipRegistrationResponseDTO> getPendingRegistrations() {
