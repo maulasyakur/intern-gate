@@ -39,19 +39,19 @@ public class SupervisorEvaluationService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public SupervisorRegistrationDetailsDTO verifyAndGetDetails(String token, String otp) {
+    private SupervisorToken findAndValidateToken(String token, String otp) {
         SupervisorToken tokenEntity = tokenRepository.findByAccessToken(token)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
-
-        if (!tokenEntity.getVerificationCode().equals(otp)) {
+        if (!tokenEntity.getVerificationCode().equals(otp))
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid OTP");
-        }
-
-        if (tokenEntity.getExpiresAt().isBefore(LocalDateTime.now())) {
+        if (tokenEntity.getExpiresAt().isBefore(LocalDateTime.now()))
             throw new ResponseStatusException(HttpStatus.GONE, "Token has expired");
-        }
+        return tokenEntity;
+    }
 
+    @Transactional(readOnly = true)
+    public SupervisorRegistrationDetailsDTO verifyAndGetDetails(String token, String otp) {
+        SupervisorToken tokenEntity = findAndValidateToken(token, otp);
         InternshipRegistration reg = tokenEntity.getRegistration();
 
         // Return details for the frontend form
@@ -83,16 +83,12 @@ public class SupervisorEvaluationService {
                 .build();
 
         tokenRepository.save(supervisorToken);
-        emailService.sendSupervisorEvaluationRequest(registration.getSupervisorEmail(), token, otp, registration.getStudent().getFirstName() + registration.getStudent().getLastName());
+        emailService.sendSupervisorEvaluationRequest(registration.getSupervisorEmail(), token, otp, registration.getStudent().getFirstName() + " " + registration.getStudent().getLastName());
     }
 
     @Transactional
     public void submitEvaluation(SupervisorEvaluationRequestDTO dto) {
-        verifyAndGetDetails(dto.getToken(), dto.getOtp());
-
-        // 1. Validate Token/OTP via existing logic structure
-        SupervisorToken tokenEntity = tokenRepository.findByAccessToken(dto.getToken())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
+        SupervisorToken tokenEntity = findAndValidateToken(dto.getToken(), dto.getOtp());
         InternshipRegistration registration = tokenEntity.getRegistration();
 
         // 2. Save Evaluation
