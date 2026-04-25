@@ -53,6 +53,9 @@ src/
 │   │   ├── index.tsx         # Student landing
 │   │   ├── my-internships.tsx
 │   │   └── register-internship/
+│   │       ├── index.tsx     # Redirect to bbm325 or bbm425 based on academicYear
+│   │       ├── bbm325.tsx    # BBM325 registration form
+│   │       └── bbm425.tsx    # BBM425 registration form
 │   ├── coordinator/          # Coordinator layout + pages
 │   │   ├── route.tsx         # Layout: sidebar + auth guard
 │   │   ├── index.tsx         # Redirect to pending-applications
@@ -163,6 +166,73 @@ src/
 - On success: registration status transitions to `REPORT_SUBMITTED` locally, stepper advances to step 4
 - `features/reports-api.ts` — `reportsApi.submit(registrationId, file)` posts multipart to `/reports`, `reportsApi.getMyReports()` fetches `/reports/my`
 
+### UC06 — Supervisor Evaluation (NOT YET BUILT)
+
+**Route:** `/supervisor/evaluate?token=<uuid>` — public, no auth guard, no layout wrapper. Mirror the existing `/supervisor/verify` route structure exactly.
+
+**Three-stage flow** (same pattern as UC04 `/supervisor/verify`):
+1. **Gate** — on page load, call `validateToken(token)`. If 404 → show "Link Invalid" error page. If 410 → show "Link Expired" error page. If 200 → proceed to stage 2.
+2. **OTP entry** — show OTP input form. On submit call `verifyOtp(token, otp)`. On success, store returned registration details in local state and advance to stage 3.
+3. **Evaluation form** — multi-section form (see fields below). On submit call `submitEvaluation(token, otp, formFields)`. On success show confirmation screen.
+
+**API module:** Create `features/supervisor-evaluation-api.ts` with three functions:
+
+```ts
+validateToken(token: string): Promise<void>
+// GET /api/v1/supervisor/evaluation/validate?token=<token>
+// Returns 200 (no body) if valid, 404 if not found, 410 if expired
+
+verifyOtp(token: string, otp: string): Promise<EvaluationRegistrationDetails>
+// POST /api/v1/supervisor/evaluation/verify
+// Body: { token, otp }
+// Returns: { id, companyName, companyAddress, startDate, endDate, status, studentFirstName, studentLastName }
+
+submitEvaluation(token: string, otp: string, form: EvaluationForm): Promise<void>
+// POST /api/v1/supervisor/evaluation/submit
+// Body: { token, otp, ...all form fields }
+// Returns 200 no body on success
+```
+
+**Evaluation form fields** — three sections:
+
+Section A — General Behavior:
+- `discipline` (int 1–5)
+- `workEffort` (int 1–5)
+- `relations` (int 1–5)
+- `attendanceNote` (text, optional)
+
+Section B — Technical Performance:
+- `comprehension` (int 1–5)
+- `completionSpeed` (int 1–5)
+- `teamWork` (int 1–5)
+- `programmingLevel` (int 1–5)
+
+Section C — Final Assessment:
+- `engineeringRequirementMet` (boolean)
+- `supervisorMajor` (text — supervisor's own field of study)
+- `finalGrade` (int 0–100)
+- `isSuccessful` (boolean)
+- `digitalSignature` (text — base64 encoded or plain text signature)
+
+**Status after submit:** registration transitions to `EVALUATION_SUBMITTED`. Update the student's `/student/my-internships` stepper to handle this status (step after `REPORT_SUBMITTED`).
+
+### UC08 — Advisor Commitment Review (NOT YET BUILT)
+
+**Student side** — BBM425 registration flow needs commitment doc upload step:
+- After submitting BBM425 registration, student uploads doc via `POST /registrations/{id}/commitment-document` (multipart, PDF ≤10 MB)
+- `my-internships` stepper must handle `AWAITING_ADVISOR` (between coordinator approval and supervisor step) and `ADVISOR_REVISION_REQUIRED` (show `advisorFeedback`, resubmit button)
+- Resubmit via `PUT /registrations/{id}/resubmit-commitment` (multipart)
+- `features/registrations-api.ts` — add `uploadCommitmentDocument(id, file)` and `resubmitCommitmentDocument(id, file)`
+
+**Advisor side** — new layout mirroring coordinator:
+- Add `routes/advisor/` with `route.tsx` (auth guard, role check `role === "ADVISOR"`), `index.tsx` (redirect to commitments)
+- `routes/advisor/commitments/index.tsx` — pending + revision tabs, list from `GET /advisor/commitments/pending` and `/revision`
+- `routes/advisor/commitments/$commitmentId.tsx` — document viewer (iframe/link to `GET /advisor/commitments/{id}/document`) + approve/reject/revision controls
+- `features/advisor/` — sidebar, commitment list card, review panel
+- `features/advisor-api.ts` — `getPending()`, `getRevision()`, `getDocument(id)`, `approve(id)`, `reject(id, feedback)`, `requestRevision(id, feedback)`
+- Role redirect: add `ADVISOR → /advisor/commitments` in `routes/index.tsx`
+- `AdvisorFeedbackRequest` body shape: `{ feedback: string }` for reject and revision endpoints
+
 ## API Endpoints Used by Frontend
 
 | Feature | Method | Endpoint | Role |
@@ -172,6 +242,8 @@ src/
 | Submit registration | POST | `/registrations` | STUDENT |
 | My registrations | GET | `/registrations/my` | STUDENT |
 | Withdraw registration | DELETE | `/registrations/{id}` | STUDENT |
+| Upload commitment doc | POST | `/registrations/{id}/commitment-document` | STUDENT |
+| Resubmit commitment doc | PUT | `/registrations/{id}/resubmit-commitment` | STUDENT |
 | Pending registrations | GET | `/registrations/pending` | COORDINATOR |
 | Approve | PUT | `/registrations/{id}/approve` | COORDINATOR |
 | Reject | PUT | `/registrations/{id}/reject` | COORDINATOR |
@@ -182,6 +254,15 @@ src/
 | Supervisor verify OTP | POST | `/supervisor/verify` | Public |
 | Supervisor confirm | POST | `/supervisor/confirm` | Public |
 | Supervisor reject | POST | `/supervisor/reject` | Public |
+| Validate evaluation token | GET | `/supervisor/evaluation/validate?token=` | Public |
+| Evaluation verify OTP | POST | `/supervisor/evaluation/verify` | Public |
+| Submit evaluation | POST | `/supervisor/evaluation/submit` | Public |
+| Advisor pending commitments | GET | `/advisor/commitments/pending` | ADVISOR |
+| Advisor revision commitments | GET | `/advisor/commitments/revision` | ADVISOR |
+| Advisor download document | GET | `/advisor/commitments/{id}/document` | ADVISOR |
+| Advisor approve | PUT | `/advisor/commitments/{id}/approve` | ADVISOR |
+| Advisor reject | PUT | `/advisor/commitments/{id}/reject` | ADVISOR |
+| Advisor request revision | PUT | `/advisor/commitments/{id}/revision` | ADVISOR |
 
 ## Coding Conventions
 

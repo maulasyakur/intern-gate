@@ -24,6 +24,8 @@ interngate/
 | UC03 | Coordinator reviews and approves/rejects | ✓ |
 | UC04 | Supervisor confirms internship via token + OTP email | ✓ |
 | UC05 | Student uploads internship report PDF | ✓ |
+| UC06 | Supervisor submits evaluation (backend only) | ✓ backend |
+| UC08 | Academic advisor approves multidisciplinary commitment (backend only) | ✓ backend |
 
 ## Running the Full Stack Locally
 
@@ -117,7 +119,7 @@ existing `submitReport()` method.
 
 **New package:** `internship/evaluation/` with the standard layout:
 `SupervisorEvaluation.java`, `SupervisorEvaluationRepository.java`, `SupervisorEvaluationService.java`,
-`SupervisorEvaluationController.java`, `SupervisorEvaluationDTO.java`.
+`SupervisorEvaluationController.java`, `SupervisorEvaluationRequestDTO.java`.
 
 **Endpoints** (all public — no JWT, same as UC04 supervisor endpoints):
 
@@ -186,8 +188,9 @@ Store it the same way report PDFs are stored: `uploads/commitments/{studentId}/{
    - If the student is 3rd year and no document is attached, reject with a specific error.
    - Save the file to disk and store the path on the registration.
 2. UC02 submission triggers an email notification to the assigned Academic Advisor
-   (`registration.student.advisor`). The `Student` entity already has an `advisor` association —
-   verify it is populated by `DataSeeder` for `3rdyear@cs.hacettepe.edu.tr`.
+   (`registration.student.advisor`). The `Student` entity does **not yet have** an `advisor`
+   association — add a `@ManyToOne Advisor advisor` field to `Student.java` and wire it in
+   `DataSeeder` for `3rdyear@cs.hacettepe.edu.tr`.
 3. Advisor logs in and reviews the document.
 
 **New endpoints** (JWT required, ADVISOR role):

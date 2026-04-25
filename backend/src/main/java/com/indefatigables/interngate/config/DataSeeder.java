@@ -10,6 +10,7 @@ import com.indefatigables.interngate.internship.registration.InternshipRegistrat
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
 import com.indefatigables.interngate.user.Admin;
 import com.indefatigables.interngate.user.Advisor;
+import com.indefatigables.interngate.user.AdvisorRepository;
 import com.indefatigables.interngate.user.Coordinator;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
@@ -17,21 +18,25 @@ import com.indefatigables.interngate.user.StudentRepository;
 import com.indefatigables.interngate.user.UserRepository;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Component
 public class DataSeeder implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
+    private final AdvisorRepository advisorRepository;
     private final InternshipRegistrationRepository registrationRepository;
     private final PasswordEncoder passwordEncoder;
 
     public DataSeeder(UserRepository userRepository,
                       StudentRepository studentRepository,
+                      AdvisorRepository advisorRepository,
                       InternshipRegistrationRepository registrationRepository,
                       PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
+        this.advisorRepository = advisorRepository;
         this.registrationRepository = registrationRepository;
         this.passwordEncoder = passwordEncoder;
     }
@@ -158,6 +163,18 @@ public class DataSeeder implements ApplicationRunner {
 
                 registrationRepository.save(activeReg);
                 System.out.println("[DataSeeder] Seeded active internship registration for g-freeman.");
+            }
+        });
+
+        advisorRepository.findByEmail("iroh@cs.hacettepe.edu.tr").ifPresent(iroh -> {
+            for (String studentEmail : List.of("g-freeman@cs.hacettepe.edu.tr", "3rdyear@cs.hacettepe.edu.tr")) {
+                studentRepository.findByEmail(studentEmail).ifPresent(student -> {
+                    if (student.getAdvisor() == null) {
+                        student.setAdvisor(iroh);
+                        studentRepository.save(student);
+                        System.out.println("[DataSeeder] Wired advisor iroh to student " + studentEmail);
+                    }
+                });
             }
         });
     }

@@ -25,4 +25,6 @@ public class InternshipRegistrationRequestDTO {
 
     @NotNull
     private LocalDate endDate;
+
+    private Boolean isMultidisciplinary;
 }

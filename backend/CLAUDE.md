@@ -94,9 +94,9 @@ Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: fal
 | Role | Email | Password | Notes |
 | --- | --- | --- | --- |
 | COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` | mustChangePassword=true |
-| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
+| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3, advisor=iroh, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
 | STUDENT | `2ndyear@cs.hacettepe.edu.tr` | `2ndYear!` | academicYear=2 |
-| STUDENT | `3rdyear@cs.hacettepe.edu.tr` | `3rdYear!` | academicYear=3 |
+| STUDENT | `3rdyear@cs.hacettepe.edu.tr` | `3rdYear!` | academicYear=3, advisor=iroh — use for UC08 demo |
 | STUDENT | `firstyear@cs.hacettepe.edu.tr` | `Test1234!` | academicYear=1, mustChangePassword=true, blocked from UC02 |
 | ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` | mustChangePassword=true |
 | ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` | mustChangePassword=true |
@@ -132,12 +132,13 @@ UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT
 ### Entities (`user/` and `internship/registration/`)
 
 - `User` — base class: id, firstName, lastName, email, password (nullable), role, mustChangePassword, createdAt
-- `Student extends User` — studentNumber, academicYear, isEligible
+- `Student extends User` — studentNumber, academicYear, isEligible, advisor (ManyToOne → Advisor, nullable)
 - `Coordinator extends User` — no extra fields
 - `Advisor extends User` — no extra fields
 - `Admin extends User` — no extra fields
-- `InternshipRegistration` — companyName, companyAddress, supervisorEmail, startDate, endDate, status, coordinatorFeedback, supervisorFeedback, createdAt, updatedAt
-- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR, ACTIVE, SUPERVISOR_REJECTED, REPORT_SUBMITTED, EVALUATION_SUBMITTED
+- `InternshipRegistration` — companyName, companyAddress, supervisorEmail, startDate, endDate, status, internshipType, isMultidisciplinary, commitmentDocumentPath, coordinatorFeedback, supervisorFeedback, advisorFeedback, createdAt, updatedAt
+- `InternshipRegistrationStatus` enum — PENDING, APPROVED, REJECTED, REVISION_REQUIRED, AWAITING_SUPERVISOR, ACTIVE, SUPERVISOR_REJECTED, REPORT_SUBMITTED, EVALUATION_SUBMITTED, AWAITING_ADVISOR, ADVISOR_REJECTED, ADVISOR_REVISION_REQUIRED
+- `InternshipType` enum — BBM325 (2nd year), BBM425 (3rd year); set on registration submit, used for UC08 routing and UC09 frontend labeling
 - `SupervisorToken` — accessToken (UUID), verificationCode (6-digit OTP), expiresAt, registration (OneToOne)
 - `Role` enum — STUDENT, COORDINATOR, ADVISOR, ADMIN
 
@@ -166,13 +167,15 @@ JWT tokens expire after 24 hours. All other endpoints require `Authorization: Be
 | POST | `/api/v1/registrations` | STUDENT | Submit registration. Validates: not 1st year, is eligible, ≥20 working days (excludes weekends + holidays), no duplicate company. |
 | DELETE | `/api/v1/registrations/{id}` | STUDENT | Withdraw a PENDING registration (must belong to the student). |
 | GET | `/api/v1/registrations/my` | STUDENT | List the student's own registrations. Returns coordinatorFeedback and supervisorFeedback. |
+| POST | `/api/v1/registrations/{id}/commitment-document` | STUDENT | Upload commitment PDF (multipart). BBM425 only, status must be PENDING. PDF ≤10 MB. |
+| PUT | `/api/v1/registrations/{id}/resubmit-commitment` | STUDENT | Re-upload after advisor revision. Status must be ADVISOR_REVISION_REQUIRED → AWAITING_ADVISOR. |
 
 ### UC03 — Coordinator Reviews Registration ✓
 
 | Method | Endpoint | Role | Description |
 | --- | --- | --- | --- |
 | GET | `/api/v1/registrations/pending` | COORDINATOR | List all PENDING registrations. |
-| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | PENDING → AWAITING_SUPERVISOR. Generates supervisor token (24h expiry) + sends HTML email. |
+| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | BBM325: PENDING → AWAITING_SUPERVISOR (supervisor token + email). BBM425: validates commitmentDocumentPath present, PENDING → AWAITING_ADVISOR (emails advisor). |
 | PUT | `/api/v1/registrations/{id}/reject` | COORDINATOR | PENDING → REJECTED. Requires feedback in request body. |
 | PUT | `/api/v1/registrations/{id}/revision` | COORDINATOR | PENDING → REVISION_REQUIRED. Requires feedback in request body. |
 
@@ -218,6 +221,10 @@ Methods:
 - `sendSupervisorEvaluationRequest(to, token, otp, studentName)` — CTA button linking to `/supervisor/evaluate?token=` + OTP code block
 - `sendEvaluationSubmittedToStudent(to, firstName)` — notifies student when supervisor submits evaluation
 - `sendEvaluationSubmittedToCoordinator(to, studentName)` — notifies coordinator when evaluation is ready for finalization
+- `sendAdvisorCommitmentReview(to, studentName, isMultidisciplinary, registrationId)` — sent to advisor when coordinator approves BBM425
+- `sendAdvisorRejectedToStudent(to, firstName, feedback)` — sent to student when advisor rejects
+- `sendAdvisorRevisionToStudent(to, firstName, feedback)` — sent to student when advisor requires revision
+- `sendDocumentResubmittedToAdvisor(to, studentName)` — sent to advisor when student resubmits after revision
 
 ### UC06 — Supervisor Evaluation ✓
 
@@ -241,6 +248,23 @@ Evaluation form fields stored in `supervisor_evaluations` table:
 - Section C: `engineeringRequirementMet` (boolean), `supervisorMajor` (text), `finalGrade` (int 0–100), `isSuccessful` (boolean), `digitalSignature` (base64 text)
 
 **DB note:** `EVALUATION_SUBMITTED` was added to `InternshipRegistrationStatus`. Run the constraint update or `docker compose down -v` before testing — see DB Check Constraints section above.
+
+### UC08 — Advisor Approves Multidisciplinary Commitment ✓ (backend)
+
+`AdvisorCommitmentService` + `AdvisorCommitmentController` in `advisor/`.
+All endpoints require JWT + ADVISOR role.
+
+| Method | Endpoint | Description |
+| --- | --- | --- |
+| GET | `/api/v1/advisor/commitments/pending` | List AWAITING_ADVISOR registrations for this advisor |
+| GET | `/api/v1/advisor/commitments/revision` | List ADVISOR_REVISION_REQUIRED registrations for this advisor |
+| GET | `/api/v1/advisor/commitments/{id}/document` | Serve commitment PDF as download |
+| PUT | `/api/v1/advisor/commitments/{id}/approve` | AWAITING_ADVISOR → AWAITING_SUPERVISOR (triggers supervisor token + email) |
+| PUT | `/api/v1/advisor/commitments/{id}/reject` | `{feedback}` → ADVISOR_REJECTED, emails student |
+| PUT | `/api/v1/advisor/commitments/{id}/revision` | `{feedback}` → ADVISOR_REVISION_REQUIRED, emails student |
+
+Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
+Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
 ## Package Structure
 
@@ -267,10 +291,11 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `internship/report/` | Done | UC05 |
 | `token/` | Done | UC04 supervisor OTP tokens |
 | `internship/evaluation/` | Done | UC06 supervisor evaluation |
+| `mail/` | Done | EmailService — HTML email sending for all UCs |
+| `advisor/` | Done | UC08 advisor commitment review |
 | `company/` | Not started | Company, CompanySupervisor |
 | `semester/` | Not started | UC10 semester config |
 | `notification/` | Not started | UC15 notifications |
-| `document/` | Not started | UC08 commitment docs |
 | `survey/` | Not started | UC16 feedback survey |
 | `audit/` | Not started | UC11 audit logging |
 | `faq/` | Not started | UC12 FAQ entries |
@@ -322,7 +347,9 @@ Hibernate's `ddl-auto=update` creates check constraints on enum columns when the
 ALTER TABLE internship_registrations DROP CONSTRAINT internship_registrations_status_check;
 ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_status_check
   CHECK (status::text = ANY (ARRAY['PENDING','APPROVED','REJECTED','REVISION_REQUIRED',
-    'AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED']::text[]));
+    'AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED',
+    'EVALUATION_SUBMITTED','FINALIZED_SUCCESSFUL','FINALIZED_UNSUCCESSFUL',
+    'AWAITING_ADVISOR','ADVISOR_REJECTED','ADVISOR_REVISION_REQUIRED']::text[]));
 ```
 Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 
