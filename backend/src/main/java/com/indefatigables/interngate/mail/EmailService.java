@@ -153,7 +153,23 @@ public class EmailService {
         """.formatted(studentName, evaluationUrl, otp);
 
         // Call your existing sendHtmlEmail logic here
-        send(to, "Action Required: Internship Evaluation for " + studentName, "Dear Coordinator,", body);
+        send(to, "Action Required: Internship Evaluation for " + studentName, "Dear Supervisor,", body);
+    }
+
+    public void sendEvaluationSubmittedToStudent(String to, String firstName) {
+        String body = """
+            <p>Your supervisor has successfully submitted your internship evaluation.</p>
+            <p>Your internship status is now <strong>Evaluation Submitted</strong>. It will be reviewed by the coordinator for finalization.</p>
+            """;
+        send(to, "Evaluation Submitted — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendEvaluationSubmittedToCoordinator(String to, String studentName) {
+        String body = """
+            <p>A new supervisor evaluation has been submitted for <strong>%s</strong>.</p>
+            <p>The internship is now ready for your final review and finalization.</p>
+            """.formatted(studentName);
+        send(to, "New Evaluation Submitted — InternGate", "Dear Coordinator,", body);
     }
 }
 

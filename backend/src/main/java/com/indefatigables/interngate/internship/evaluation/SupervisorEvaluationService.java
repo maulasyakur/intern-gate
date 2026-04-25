@@ -4,10 +4,11 @@ import com.indefatigables.interngate.internship.registration.InternshipRegistrat
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
 import com.indefatigables.interngate.mail.EmailService;
+import com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO;
 import com.indefatigables.interngate.token.SupervisorToken;
 import com.indefatigables.interngate.token.SupervisorTokenRepository;
-import com.indefatigables.interngate.token.SupervisorTokenService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,46 @@ public class SupervisorEvaluationService {
     private final SupervisorTokenRepository tokenRepository;
     private final EmailService emailService;
 
+    @Value("${interngate.coordinator.email:coordinator@university.edu}")
+    private String coordinatorEmail;
+
+    @Transactional(readOnly = true)
+    public void validateToken(String token) {
+        SupervisorToken tokenEntity = tokenRepository.findByAccessToken(token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
+
+        if (tokenEntity.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE, "Token has expired"); // 410 Expired
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public SupervisorRegistrationDetailsDTO verifyAndGetDetails(String token, String otp) {
+        SupervisorToken tokenEntity = tokenRepository.findByAccessToken(token)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
+
+        if (!tokenEntity.getVerificationCode().equals(otp)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid OTP");
+        }
+
+        if (tokenEntity.getExpiresAt().isBefore(LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.GONE, "Token has expired");
+        }
+
+        InternshipRegistration reg = tokenEntity.getRegistration();
+
+        // Return details for the frontend form
+        return SupervisorRegistrationDetailsDTO.builder()
+                .id(reg.getId())
+                .studentFirstName(reg.getStudent().getFirstName())
+                .studentLastName(reg.getStudent().getLastName())
+                .companyName(reg.getCompanyName())
+                .companyAddress(reg.getCompanyAddress())
+                .startDate(reg.getStartDate())
+                .endDate(reg.getEndDate())
+                .status(reg.getStatus())
+                .build();
+    }
     /**
      * Triggered by InternshipReportService (UC05)
      */
@@ -42,20 +83,16 @@ public class SupervisorEvaluationService {
                 .build();
 
         tokenRepository.save(supervisorToken);
-        emailService.sendSupervisorEvaluationRequest(registration.getSupervisorEmail(), token, otp, registration.getStudent().getFirstName() + registration.getStudent().getFirstName());
+        emailService.sendSupervisorEvaluationRequest(registration.getSupervisorEmail(), token, otp, registration.getStudent().getFirstName() + registration.getStudent().getLastName());
     }
 
     @Transactional
     public void submitEvaluation(SupervisorEvaluationRequestDTO dto) {
+        verifyAndGetDetails(dto.getToken(), dto.getOtp());
+
         // 1. Validate Token/OTP via existing logic structure
         SupervisorToken tokenEntity = tokenRepository.findByAccessToken(dto.getToken())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Invalid token"));
-
-        if (!tokenEntity.getVerificationCode().equals(dto.getOtp()) ||
-                tokenEntity.getExpiresAt().isBefore(LocalDateTime.now())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid or expired access");
-        }
-
         InternshipRegistration registration = tokenEntity.getRegistration();
 
         // 2. Save Evaluation
@@ -77,10 +114,29 @@ public class SupervisorEvaluationService {
                 .build();
 
         evaluationRepository.save(evaluation);
+        tokenRepository.delete(tokenEntity);
 
         // 3. Update Status (Unblocking UC07)
         registration.setStatus(InternshipRegistrationStatus.EVALUATION_SUBMITTED); // Ensure this transitions correctly in your ENUM logic
+
         // Recommendation: Update ENUM to include EVALUATION_SUBMITTED if needed
         registrationRepository.save(registration);
+        notifyStakeholders(registration);
+    }
+
+    private void notifyStakeholders(InternshipRegistration registration) {
+        String studentName = registration.getStudent().getFirstName() + " " + registration.getStudent().getLastName();
+
+        // Notify Student
+        emailService.sendEvaluationSubmittedToStudent(
+                registration.getStudent().getEmail(),
+                registration.getStudent().getFirstName()
+        );
+
+        // Notify Coordinator
+        emailService.sendEvaluationSubmittedToCoordinator(
+                coordinatorEmail,
+                studentName
+        );
     }
 }
