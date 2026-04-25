@@ -16,4 +16,6 @@ public interface InternshipRegistrationRepository extends JpaRepository<Internsh
     Optional<InternshipRegistration> findByIdAndStudent(Long id, Student student);
 
     boolean existsByStudentIdAndCompanyNameIgnoreCase(Long studentId, String companyName);
+
+    List<InternshipRegistration> findByStatusAndStudentAdvisorEmail(InternshipRegistrationStatus status, String advisorEmail);
 }

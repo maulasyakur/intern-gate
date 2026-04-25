@@ -14,8 +14,12 @@ public class InternshipRegistrationMapper {
                 .startDate(registration.getStartDate())
                 .endDate(registration.getEndDate())
                 .status(registration.getStatus())
+                .internshipType(registration.getInternshipType())
+                .isMultidisciplinary(registration.getIsMultidisciplinary())
+                .commitmentDocumentPath(registration.getCommitmentDocumentPath())
                 .coordinatorFeedback(registration.getCoordinatorFeedback())
                 .supervisorFeedback(registration.getSupervisorFeedback())
+                .advisorFeedback(registration.getAdvisorFeedback())
                 .createdAt(registration.getCreatedAt())
                 .updatedAt(registration.getUpdatedAt())
                 .build();

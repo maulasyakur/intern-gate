@@ -171,6 +171,52 @@ public class EmailService {
             """.formatted(studentName);
         send(to, "New Evaluation Submitted — InternGate", "Dear Coordinator,", body);
     }
+
+    public void sendAdvisorCommitmentReview(String to, String studentName, Boolean isMultidisciplinary, Long registrationId) {
+        String docType = Boolean.TRUE.equals(isMultidisciplinary)
+                ? "Multidisciplinary Internship Commitment Document"
+                : "Justified Petition";
+        String body = """
+                <p><strong>%s</strong> has submitted an internship application that requires your review.</p>
+                <p>The student has uploaded a <strong>%s</strong> for your approval.</p>
+                <p>Please log in to InternGate to review the document and approve or reject the application.</p>
+                """.formatted(studentName, docType);
+        send(to, "Commitment Document Review Required — InternGate", "Dear Academic Advisor,", body);
+    }
+
+    public void sendAdvisorRejectedToStudent(String to, String firstName, String feedback) {
+        String body = """
+                <p>Your academic advisor has reviewed your multidisciplinary internship commitment document
+                and has <strong>rejected</strong> your application.</p>
+                <div style="background:#fff5f5;border-left:4px solid #e05252;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;">Reason</p>
+                  <p style="margin:0;color:#3b2a2a;">%s</p>
+                </div>
+                <p>Please contact your advisor for further guidance.</p>
+                """.formatted(feedback);
+        send(to, "Internship Rejected by Advisor — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendAdvisorRevisionToStudent(String to, String firstName, String feedback) {
+        String body = """
+                <p>Your academic advisor has reviewed your multidisciplinary internship commitment document
+                and has requested a <strong>revision</strong>.</p>
+                <div style="background:#fffbf0;border-left:4px solid #f0a500;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;">Advisor Feedback</p>
+                  <p style="margin:0;color:#3b2a00;">%s</p>
+                </div>
+                <p>Please upload a revised document via InternGate to continue.</p>
+                """.formatted(feedback);
+        send(to, "Commitment Document Revision Required — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendDocumentResubmittedToAdvisor(String to, String studentName) {
+        String body = """
+                <p><strong>%s</strong> has re-uploaded their commitment document following your revision request.</p>
+                <p>Please log in to InternGate to review the updated document.</p>
+                """.formatted(studentName);
+        send(to, "Revised Document Submitted — InternGate", "Dear Academic Advisor,", body);
+    }
 }
 
 

@@ -27,4 +27,8 @@ public class Student extends User {
     @Builder.Default
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean isEligible = true;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "advisor_id")
+    private Advisor advisor;
 }

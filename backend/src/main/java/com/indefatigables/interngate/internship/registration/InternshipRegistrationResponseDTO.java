@@ -17,8 +17,12 @@ public class InternshipRegistrationResponseDTO {
     private LocalDate startDate;
     private LocalDate endDate;
     private InternshipRegistrationStatus status;
+    private InternshipType internshipType;
+    private Boolean isMultidisciplinary;
+    private String commitmentDocumentPath;
     private String coordinatorFeedback;
     private String supervisorFeedback;
+    private String advisorFeedback;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

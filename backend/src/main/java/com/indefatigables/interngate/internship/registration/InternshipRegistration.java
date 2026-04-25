@@ -48,11 +48,24 @@ public class InternshipRegistration {
     @Builder.Default
     private InternshipRegistrationStatus status = InternshipRegistrationStatus.PENDING;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    private InternshipType internshipType;
+
+    @Column(nullable = true)
+    private Boolean isMultidisciplinary;
+
+    @Column(nullable = true)
+    private String commitmentDocumentPath;
+
     @Column(nullable = true)
     private String coordinatorFeedback;
 
     @Column(nullable = true)
     private String supervisorFeedback;
+
+    @Column(nullable = true)
+    private String advisorFeedback;
 
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
