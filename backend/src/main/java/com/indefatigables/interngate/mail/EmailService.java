@@ -138,4 +138,39 @@ public class EmailService {
                 </html>
                 """.formatted(greeting, bodyHtml);
     }
+
+    public void sendSupervisorEvaluationRequest(String to, String token, String otp, String studentName) {
+        String evaluationUrl = "http://localhost:3000/supervisor/evaluate?token=" + token;
+        String body = """
+        <p>The student <strong>%s</strong> has submitted their internship report.</p>
+        <p>As their supervisor, you are required to evaluate their performance and the report content.</p>
+        <div style="text-align:center;margin:32px 0;">
+          <a href="%s" style="background:#2ecc71;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;">
+            Start Evaluation
+          </a>
+        </div>
+        <p>Your 6-digit verification code: <strong>%s</strong></p>
+        """.formatted(studentName, evaluationUrl, otp);
+
+        // Call your existing sendHtmlEmail logic here
+        send(to, "Action Required: Internship Evaluation for " + studentName, "Dear Supervisor,", body);
+    }
+
+    public void sendEvaluationSubmittedToStudent(String to, String firstName) {
+        String body = """
+            <p>Your supervisor has successfully submitted your internship evaluation.</p>
+            <p>Your internship status is now <strong>Evaluation Submitted</strong>. It will be reviewed by the coordinator for finalization.</p>
+            """;
+        send(to, "Evaluation Submitted — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendEvaluationSubmittedToCoordinator(String to, String studentName) {
+        String body = """
+            <p>A new supervisor evaluation has been submitted for <strong>%s</strong>.</p>
+            <p>The internship is now ready for your final review and finalization.</p>
+            """.formatted(studentName);
+        send(to, "New Evaluation Submitted — InternGate", "Dear Coordinator,", body);
+    }
 }
+
+
