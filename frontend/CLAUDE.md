@@ -216,6 +216,23 @@ Section C — Final Assessment:
 
 **Status after submit:** registration transitions to `EVALUATION_SUBMITTED`. Update the student's `/student/my-internships` stepper to handle this status (step after `REPORT_SUBMITTED`).
 
+### UC08 — Advisor Commitment Review (NOT YET BUILT)
+
+**Student side** — BBM425 registration flow needs commitment doc upload step:
+- After submitting BBM425 registration, student uploads doc via `POST /registrations/{id}/commitment-document` (multipart, PDF ≤10 MB)
+- `my-internships` stepper must handle `AWAITING_ADVISOR` (between coordinator approval and supervisor step) and `ADVISOR_REVISION_REQUIRED` (show `advisorFeedback`, resubmit button)
+- Resubmit via `PUT /registrations/{id}/resubmit-commitment` (multipart)
+- `features/registrations-api.ts` — add `uploadCommitmentDocument(id, file)` and `resubmitCommitmentDocument(id, file)`
+
+**Advisor side** — new layout mirroring coordinator:
+- Add `routes/advisor/` with `route.tsx` (auth guard, role check `role === "ADVISOR"`), `index.tsx` (redirect to commitments)
+- `routes/advisor/commitments/index.tsx` — pending + revision tabs, list from `GET /advisor/commitments/pending` and `/revision`
+- `routes/advisor/commitments/$commitmentId.tsx` — document viewer (iframe/link to `GET /advisor/commitments/{id}/document`) + approve/reject/revision controls
+- `features/advisor/` — sidebar, commitment list card, review panel
+- `features/advisor-api.ts` — `getPending()`, `getRevision()`, `getDocument(id)`, `approve(id)`, `reject(id, feedback)`, `requestRevision(id, feedback)`
+- Role redirect: add `ADVISOR → /advisor/commitments` in `routes/index.tsx`
+- `AdvisorFeedbackRequest` body shape: `{ feedback: string }` for reject and revision endpoints
+
 ## API Endpoints Used by Frontend
 
 | Feature | Method | Endpoint | Role |
@@ -225,6 +242,8 @@ Section C — Final Assessment:
 | Submit registration | POST | `/registrations` | STUDENT |
 | My registrations | GET | `/registrations/my` | STUDENT |
 | Withdraw registration | DELETE | `/registrations/{id}` | STUDENT |
+| Upload commitment doc | POST | `/registrations/{id}/commitment-document` | STUDENT |
+| Resubmit commitment doc | PUT | `/registrations/{id}/resubmit-commitment` | STUDENT |
 | Pending registrations | GET | `/registrations/pending` | COORDINATOR |
 | Approve | PUT | `/registrations/{id}/approve` | COORDINATOR |
 | Reject | PUT | `/registrations/{id}/reject` | COORDINATOR |
@@ -238,6 +257,12 @@ Section C — Final Assessment:
 | Validate evaluation token | GET | `/supervisor/evaluation/validate?token=` | Public |
 | Evaluation verify OTP | POST | `/supervisor/evaluation/verify` | Public |
 | Submit evaluation | POST | `/supervisor/evaluation/submit` | Public |
+| Advisor pending commitments | GET | `/advisor/commitments/pending` | ADVISOR |
+| Advisor revision commitments | GET | `/advisor/commitments/revision` | ADVISOR |
+| Advisor download document | GET | `/advisor/commitments/{id}/document` | ADVISOR |
+| Advisor approve | PUT | `/advisor/commitments/{id}/approve` | ADVISOR |
+| Advisor reject | PUT | `/advisor/commitments/{id}/reject` | ADVISOR |
+| Advisor request revision | PUT | `/advisor/commitments/{id}/revision` | ADVISOR |
 
 ## Coding Conventions
 

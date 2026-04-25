@@ -25,6 +25,7 @@ interngate/
 | UC04 | Supervisor confirms internship via token + OTP email | ✓ |
 | UC05 | Student uploads internship report PDF | ✓ |
 | UC06 | Supervisor submits evaluation (backend only) | ✓ backend |
+| UC08 | Academic advisor approves multidisciplinary commitment (backend only) | ✓ backend |
 
 ## Running the Full Stack Locally
 
