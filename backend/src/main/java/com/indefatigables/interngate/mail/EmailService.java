@@ -217,6 +217,31 @@ public class EmailService {
                 """.formatted(studentName);
         send(to, "Revised Document Submitted — InternGate", "Dear Academic Advisor,", body);
     }
+
+    public void sendFinalizationSuccessToStudent(String to, String firstName, String companyName) {
+        String body = """
+                <p>Your internship at <strong>%s</strong> has been reviewed and
+                <strong>finalized as successful</strong>!</p>
+                <div style="background:#f0faf0;border-left:4px solid #2ecc71;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0;color:#1a5c1a;font-weight:600;">✓ Internship Complete</p>
+                </div>
+                <p>Congratulations! You can view the final status in your InternGate dashboard.</p>
+                """.formatted(companyName);
+        send(to, "Internship Finalized — Successful ✓ — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendFinalizationUnsuccessfulToStudent(String to, String firstName, String companyName, String feedback) {
+        String body = """
+                <p>Your internship at <strong>%s</strong> has been reviewed and marked as
+                <strong>unsuccessful</strong>.</p>
+                <div style="background:#fff5f5;border-left:4px solid #e05252;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;">Coordinator Feedback</p>
+                  <p style="margin:0;color:#3b2a2a;">%s</p>
+                </div>
+                <p>Please contact the coordinator for further guidance.</p>
+                """.formatted(companyName, feedback);
+        send(to, "Internship Finalized — Unsuccessful — InternGate", "Hi " + firstName + ",", body);
+    }
 }
 
 

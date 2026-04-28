@@ -67,6 +67,9 @@ public class InternshipRegistration {
     @Column(nullable = true)
     private String advisorFeedback;
 
+    @Column(nullable = true)
+    private LocalDateTime evaluationSubmittedAt;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

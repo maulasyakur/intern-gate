@@ -1,0 +1,30 @@
+### UC07 Test Flow — Coordinator Reviews and Finalizes Internship
+### Run these in order. Replace {{token}} with the coordinator JWT.
+
+### Step 0: Login as coordinator to get JWT
+POST http://localhost:8080/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"vance@cs.hacettepe.edu.tr","password":"VanceNeverDies!"}
+
+### Step 1: GET /registrations/evaluated — List all EVALUATION_SUBMITTED registrations
+GET http://localhost:8080/api/v1/registrations/evaluated
+Authorization: Bearer {{token}}
+
+### Step 2: GET /registrations/{id}/documents — View full details for a registration
+GET http://localhost:8080/api/v1/registrations/1/documents
+Authorization: Bearer {{token}}
+
+### Step 3a: PUT /registrations/{id}/finalize — Finalize as SUCCESSFUL
+PUT http://localhost:8080/api/v1/registrations/1/finalize
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"outcome":"SUCCESSFUL"}
+
+### Step 3b: PUT /registrations/{id}/finalize — Finalize as UNSUCCESSFUL (needs feedback)
+PUT http://localhost:8080/api/v1/registrations/1/finalize
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{"outcome":"UNSUCCESSFUL","feedback":"Report is incomplete — missing sections 3 and 4."}
