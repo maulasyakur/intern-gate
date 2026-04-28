@@ -48,17 +48,19 @@ docker compose up db mailpit
 ```bash
 cd backend
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+# or for windows
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
 First run downloads Maven dependencies — takes a few minutes. Subsequent runs are fast. Hot reload via Spring Boot DevTools restarts the app automatically on source changes.
 
 ## Verifying Everything Works
 
-| Check | How | Expected result |
-| --- | --- | --- |
-| Backend up | `curl http://localhost:8080/api/v1/auth/login` | 400 Bad Request (no body sent) |
-| Database connected | App starts without errors | No crash on startup means DB is reachable |
-| Mailpit up | Open `http://localhost:8025` | Mailpit web UI loads — all emails render as HTML |
+| Check              | How                                            | Expected result                                  |
+| ------------------ | ---------------------------------------------- | ------------------------------------------------ |
+| Backend up         | `curl http://localhost:8080/api/v1/auth/login` | 400 Bad Request (no body sent)                   |
+| Database connected | App starts without errors                      | No crash on startup means DB is reachable        |
+| Mailpit up         | Open `http://localhost:8025`                   | Mailpit web UI loads — all emails render as HTML |
 
 On first startup `DataSeeder` inserts the seeded accounts automatically — you'll see `[DataSeeder] Seeded ...` lines in the console.
 
@@ -91,15 +93,15 @@ curl http://localhost:8080/api/v1/some-endpoint \
 
 Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: false` for easier testing.
 
-| Role | Email | Password | Notes |
-| --- | --- | --- | --- |
-| COORDINATOR | `vance@cs.hacettepe.edu.tr` | `VanceNeverDies!` | mustChangePassword=true |
-| STUDENT | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!` | academicYear=3, advisor=iroh, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
-| STUDENT | `2ndyear@cs.hacettepe.edu.tr` | `2ndYear!` | academicYear=2 |
-| STUDENT | `3rdyear@cs.hacettepe.edu.tr` | `3rdYear!` | academicYear=3, advisor=iroh — use for UC08 demo |
-| STUDENT | `firstyear@cs.hacettepe.edu.tr` | `Test1234!` | academicYear=1, mustChangePassword=true, blocked from UC02 |
-| ADVISOR | `iroh@cs.hacettepe.edu.tr` | `JasmineTea88!` | mustChangePassword=true |
-| ADMIN | `gman@cs.hacettepe.edu.tr` | `GMAN2004!` | mustChangePassword=true |
+| Role        | Email                           | Password          | Notes                                                                      |
+| ----------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------- |
+| COORDINATOR | `vance@cs.hacettepe.edu.tr`     | `VanceNeverDies!` | mustChangePassword=true                                                    |
+| STUDENT     | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!`    | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
+| STUDENT     | `2ndyear@cs.hacettepe.edu.tr`   | `2ndYear!`        | academicYear=2                                                             |
+| STUDENT     | `3rdyear@cs.hacettepe.edu.tr`   | `3rdYear!`        | academicYear=3                                                             |
+| STUDENT     | `firstyear@cs.hacettepe.edu.tr` | `Test1234!`       | academicYear=1, mustChangePassword=true, blocked from UC02                 |
+| ADVISOR     | `iroh@cs.hacettepe.edu.tr`      | `JasmineTea88!`   | mustChangePassword=true                                                    |
+| ADMIN       | `gman@cs.hacettepe.edu.tr`      | `GMAN2004!`       | mustChangePassword=true                                                    |
 
 Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 
@@ -144,11 +146,11 @@ UPDATE internship_registrations SET status = 'ACTIVE' WHERE student_id = (SELECT
 
 ### Auth (UC01 — `auth/`)
 
-| Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| POST | `/api/v1/auth/register` | Public | Students only. Email must end with `@cs.hacettepe.edu.tr`. Password: min 8 chars, 1 uppercase, 1 number. |
-| POST | `/api/v1/auth/login` | Public | All roles. Returns JWT + role + mustChangePassword. |
-| POST | `/api/v1/auth/change-password` | JWT required | Validates current password, sets new password, clears mustChangePassword flag. |
+| Method | Endpoint                       | Access       | Description                                                                                              |
+| ------ | ------------------------------ | ------------ | -------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/auth/register`        | Public       | Students only. Email must end with `@cs.hacettepe.edu.tr`. Password: min 8 chars, 1 uppercase, 1 number. |
+| POST   | `/api/v1/auth/login`           | Public       | All roles. Returns JWT + role + mustChangePassword.                                                      |
+| POST   | `/api/v1/auth/change-password` | JWT required | Validates current password, sets new password, clears mustChangePassword flag.                           |
 
 JWT tokens expire after 24 hours. All other endpoints require `Authorization: Bearer <token>`.
 
@@ -162,22 +164,22 @@ JWT tokens expire after 24 hours. All other endpoints require `Authorization: Be
 
 `InternshipRegistrationService` + `InternshipRegistrationController` in `internship/registration/`.
 
-| Method | Endpoint | Role | Description |
-| --- | --- | --- | --- |
-| POST | `/api/v1/registrations` | STUDENT | Submit registration. Validates: not 1st year, is eligible, ≥20 working days (excludes weekends + holidays), no duplicate company. |
-| DELETE | `/api/v1/registrations/{id}` | STUDENT | Withdraw a PENDING registration (must belong to the student). |
-| GET | `/api/v1/registrations/my` | STUDENT | List the student's own registrations. Returns coordinatorFeedback and supervisorFeedback. |
-| POST | `/api/v1/registrations/{id}/commitment-document` | STUDENT | Upload commitment PDF (multipart). BBM425 only, status must be PENDING. PDF ≤10 MB. |
-| PUT | `/api/v1/registrations/{id}/resubmit-commitment` | STUDENT | Re-upload after advisor revision. Status must be ADVISOR_REVISION_REQUIRED → AWAITING_ADVISOR. |
+| Method | Endpoint                                         | Role    | Description                                                                                                                       |
+| ------ | ------------------------------------------------ | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/registrations`                          | STUDENT | Submit registration. Validates: not 1st year, is eligible, ≥20 working days (excludes weekends + holidays), no duplicate company. |
+| DELETE | `/api/v1/registrations/{id}`                     | STUDENT | Withdraw a PENDING registration (must belong to the student).                                                                     |
+| GET    | `/api/v1/registrations/my`                       | STUDENT | List the student's own registrations. Returns coordinatorFeedback and supervisorFeedback.                                         |
+| POST   | `/api/v1/registrations/{id}/commitment-document` | STUDENT | Upload commitment PDF (multipart). BBM425 only, status must be PENDING. PDF ≤10 MB.                                               |
+| PUT    | `/api/v1/registrations/{id}/resubmit-commitment` | STUDENT | Re-upload after advisor revision. Status must be ADVISOR_REVISION_REQUIRED → AWAITING_ADVISOR.                                    |
 
 ### UC03 — Coordinator Reviews Registration ✓
 
-| Method | Endpoint | Role | Description |
-| --- | --- | --- | --- |
-| GET | `/api/v1/registrations/pending` | COORDINATOR | List all PENDING registrations. |
-| PUT | `/api/v1/registrations/{id}/approve` | COORDINATOR | BBM325: PENDING → AWAITING_SUPERVISOR (supervisor token + email). BBM425: validates commitmentDocumentPath present, PENDING → AWAITING_ADVISOR (emails advisor). |
-| PUT | `/api/v1/registrations/{id}/reject` | COORDINATOR | PENDING → REJECTED. Requires feedback in request body. |
-| PUT | `/api/v1/registrations/{id}/revision` | COORDINATOR | PENDING → REVISION_REQUIRED. Requires feedback in request body. |
+| Method | Endpoint                              | Role        | Description                                                                                |
+| ------ | ------------------------------------- | ----------- | ------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/registrations/pending`       | COORDINATOR | List all PENDING registrations.                                                            |
+| PUT    | `/api/v1/registrations/{id}/approve`  | COORDINATOR | PENDING → AWAITING_SUPERVISOR. Generates supervisor token (24h expiry) + sends HTML email. |
+| PUT    | `/api/v1/registrations/{id}/reject`   | COORDINATOR | PENDING → REJECTED. Requires feedback in request body.                                     |
+| PUT    | `/api/v1/registrations/{id}/revision` | COORDINATOR | PENDING → REVISION_REQUIRED. Requires feedback in request body.                            |
 
 ### UC04 — Supervisor Confirms Internship ✓
 
@@ -185,12 +187,12 @@ JWT tokens expire after 24 hours. All other endpoints require `Authorization: Be
 
 All endpoints are **public** (no JWT) — supervisor has no account in the system.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/v1/supervisor/validate?token=` | Checks token exists and hasn't expired. Called on page load to gate the OTP form. Returns 404 (invalid) or 410 (expired). |
-| POST | `/api/v1/supervisor/verify` | `{token, otp}` — validates both, returns registration details (student name, company, dates). |
-| POST | `/api/v1/supervisor/confirm` | `{token, otp}` — AWAITING_SUPERVISOR → ACTIVE. Deletes token, emails student + coordinator. |
-| POST | `/api/v1/supervisor/reject` | `{token, otp, feedback}` — AWAITING_SUPERVISOR → SUPERVISOR_REJECTED. Sets supervisorFeedback, deletes token, emails student + coordinator. |
+| Method | Endpoint                             | Description                                                                                                                                 |
+| ------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/supervisor/validate?token=` | Checks token exists and hasn't expired. Called on page load to gate the OTP form. Returns 404 (invalid) or 410 (expired).                   |
+| POST   | `/api/v1/supervisor/verify`          | `{token, otp}` — validates both, returns registration details (student name, company, dates).                                               |
+| POST   | `/api/v1/supervisor/confirm`         | `{token, otp}` — AWAITING_SUPERVISOR → ACTIVE. Deletes token, emails student + coordinator.                                                 |
+| POST   | `/api/v1/supervisor/reject`          | `{token, otp, feedback}` — AWAITING_SUPERVISOR → SUPERVISOR_REJECTED. Sets supervisorFeedback, deletes token, emails student + coordinator. |
 
 Token flow: coordinator approves → UUID token + 6-digit OTP generated → stored in `supervisor_access_tokens` table with 24h expiry → HTML email sent to supervisor's company email → supervisor opens link, enters OTP, confirms or rejects.
 
@@ -198,14 +200,15 @@ Token flow: coordinator approves → UUID token + 6-digit OTP generated → stor
 
 `InternshipReportService` + `InternshipReportController` in `internship/report/`.
 
-| Method | Endpoint | Role | Description |
-| --- | --- | --- | --- |
-| POST | `/api/v1/reports` | STUDENT | Upload PDF (multipart). Validates: registration is ACTIVE, PDF only, ≤10 MB, no duplicate per registration. Transitions registration → REPORT_SUBMITTED. Sends HTML email to student, supervisor, coordinator. |
-| GET | `/api/v1/reports/my` | STUDENT | List the student's submitted reports. |
+| Method | Endpoint             | Role    | Description                                                                                                                                                                                                    |
+| ------ | -------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/reports`    | STUDENT | Upload PDF (multipart). Validates: registration is ACTIVE, PDF only, ≤10 MB, no duplicate per registration. Transitions registration → REPORT_SUBMITTED. Sends HTML email to student, supervisor, coordinator. |
+| GET    | `/api/v1/reports/my` | STUDENT | List the student's submitted reports.                                                                                                                                                                          |
 
 PDF files are stored on the local filesystem at `uploads/reports/{studentId}/{registrationId}/{uuid}_{filename}`. Path is persisted in DB. In Docker, the directory is mounted as a named volume (`report_uploads`) so files survive container restarts.
 
 Two stubs remain (documented with TODOs):
+
 - `assertWithinSubmissionWindow()` — no-op until `SemesterService` is built
 - `assertStudentEnrolledInRequiredCourse()` — no-op until `CourseEnrollmentService` is built
 
@@ -214,6 +217,7 @@ Two stubs remain (documented with TODOs):
 All emails are sent as **HTML** using `MimeMessage` + `MimeMessageHelper`. A shared private `buildHtml(greeting, bodyHtml)` method wraps every email in a consistent branded layout (purple header bar, white card body, footer). Google Fonts Inter is linked in the head.
 
 Methods:
+
 - `sendSupervisorToken(to, token, otp)` — CTA button linking to verify page + highlighted OTP code block
 - `sendSupervisorConfirmedToStudent / ToCoordinator` — confirmation notifications
 - `sendSupervisorRejectedToStudent / ToCoordinator` — rejection notifications with red callout block for the reason
@@ -234,15 +238,16 @@ Triggered by UC05: `InternshipReportService.submitReport()` calls `evaluationSer
 
 All endpoints are **public** (no JWT) — same pattern as UC04.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/v1/supervisor/evaluation/validate?token=` | Gate page load — 404 invalid, 410 expired. |
-| POST | `/api/v1/supervisor/evaluation/verify` | `{token, otp}` — validates both, returns registration + student details. |
-| POST | `/api/v1/supervisor/evaluation/submit` | `{token, otp, ...formFields}` — stores evaluation, transitions registration → EVALUATION_SUBMITTED, deletes token, emails student + coordinator. |
+| Method | Endpoint                                        | Description                                                                                                                                      |
+| ------ | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/supervisor/evaluation/validate?token=` | Gate page load — 404 invalid, 410 expired.                                                                                                       |
+| POST   | `/api/v1/supervisor/evaluation/verify`          | `{token, otp}` — validates both, returns registration + student details.                                                                         |
+| POST   | `/api/v1/supervisor/evaluation/submit`          | `{token, otp, ...formFields}` — stores evaluation, transitions registration → EVALUATION_SUBMITTED, deletes token, emails student + coordinator. |
 
 Token reuses the `SupervisorToken` entity/table. UC04 token is deleted on confirm/reject, so a new row for the same registration is safe.
 
 Evaluation form fields stored in `supervisor_evaluations` table:
+
 - Section A (General Behavior): `discipline`, `workEffort`, `relations` (int 1–5), `attendanceNote` (text)
 - Section B (Performance): `comprehension`, `completionSpeed`, `teamWork`, `programmingLevel` (int 1–5)
 - Section C: `engineeringRequirementMet` (boolean), `supervisorMajor` (text), `finalGrade` (int 0–100), `isSuccessful` (boolean), `digitalSignature` (base64 text)
@@ -254,14 +259,14 @@ Evaluation form fields stored in `supervisor_evaluations` table:
 `AdvisorCommitmentService` + `AdvisorCommitmentController` in `advisor/`.
 All endpoints require JWT + ADVISOR role.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/v1/advisor/commitments/pending` | List AWAITING_ADVISOR registrations for this advisor |
-| GET | `/api/v1/advisor/commitments/revision` | List ADVISOR_REVISION_REQUIRED registrations for this advisor |
-| GET | `/api/v1/advisor/commitments/{id}/document` | Serve commitment PDF as download |
-| PUT | `/api/v1/advisor/commitments/{id}/approve` | AWAITING_ADVISOR → AWAITING_SUPERVISOR (triggers supervisor token + email) |
-| PUT | `/api/v1/advisor/commitments/{id}/reject` | `{feedback}` → ADVISOR_REJECTED, emails student |
-| PUT | `/api/v1/advisor/commitments/{id}/revision` | `{feedback}` → ADVISOR_REVISION_REQUIRED, emails student |
+| Method | Endpoint                                    | Description                                                                |
+| ------ | ------------------------------------------- | -------------------------------------------------------------------------- |
+| GET    | `/api/v1/advisor/commitments/pending`       | List AWAITING_ADVISOR registrations for this advisor                       |
+| GET    | `/api/v1/advisor/commitments/revision`      | List ADVISOR_REVISION_REQUIRED registrations for this advisor              |
+| GET    | `/api/v1/advisor/commitments/{id}/document` | Serve commitment PDF as download                                           |
+| PUT    | `/api/v1/advisor/commitments/{id}/approve`  | AWAITING_ADVISOR → AWAITING_SUPERVISOR (triggers supervisor token + email) |
+| PUT    | `/api/v1/advisor/commitments/{id}/reject`   | `{feedback}` → ADVISOR_REJECTED, emails student                            |
+| PUT    | `/api/v1/advisor/commitments/{id}/revision` | `{feedback}` → ADVISOR_REVISION_REQUIRED, emails student                   |
 
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
@@ -282,23 +287,23 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 └── <Feature>Mapper.java     # entity ↔ DTO conversion
 ```
 
-| Package | Status | Use cases |
-| --- | --- | --- |
-| `auth/` | Done | UC01 login, register, change-password |
-| `user/` | Done | User, Student (StudentRepository), Coordinator, Advisor, Admin (UserRepository) |
-| `config/` | Done | SecurityConfig, DataSeeder, JwtAuthFilter, OpenApiConfig |
-| `internship/registration/` | Done | UC02 submit/withdraw/list, UC03 approve/reject/revision |
-| `internship/report/` | Done | UC05 |
-| `token/` | Done | UC04 supervisor OTP tokens |
-| `internship/evaluation/` | Done | UC06 supervisor evaluation |
-| `mail/` | Done | EmailService — HTML email sending for all UCs |
-| `advisor/` | Done | UC08 advisor commitment review |
-| `company/` | Not started | Company, CompanySupervisor |
-| `semester/` | Not started | UC10 semester config |
-| `notification/` | Not started | UC15 notifications |
-| `survey/` | Not started | UC16 feedback survey |
-| `audit/` | Not started | UC11 audit logging |
-| `faq/` | Not started | UC12 FAQ entries |
+| Package                    | Status      | Use cases                                                                       |
+| -------------------------- | ----------- | ------------------------------------------------------------------------------- |
+| `auth/`                    | Done        | UC01 login, register, change-password                                           |
+| `user/`                    | Done        | User, Student (StudentRepository), Coordinator, Advisor, Admin (UserRepository) |
+| `config/`                  | Done        | SecurityConfig, DataSeeder, JwtAuthFilter, OpenApiConfig                        |
+| `internship/registration/` | Done        | UC02 submit/withdraw/list, UC03 approve/reject/revision                         |
+| `internship/report/`       | Done        | UC05                                                                            |
+| `token/`                   | Done        | UC04 supervisor OTP tokens                                                      |
+| `internship/evaluation/`   | Done        | UC06 supervisor evaluation                                                      |
+| `mail/`                    | Done        | EmailService — HTML email sending for all UCs                                   |
+| `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
+| `company/`                 | Not started | Company, CompanySupervisor                                                      |
+| `semester/`                | Not started | UC10 semester config                                                            |
+| `notification/`            | Not started | UC15 notifications                                                              |
+| `survey/`                  | Not started | UC16 feedback survey                                                            |
+| `audit/`                   | Not started | UC11 audit logging                                                              |
+| `faq/`                     | Not started | UC12 FAQ entries                                                                |
 
 ## Coding Conventions
 
@@ -343,6 +348,7 @@ Hibernate's `ddl-auto=update` creates check constraints on enum columns when the
 
 1. Add the value to the Java enum.
 2. Manually update the DB constraint:
+
 ```sql
 ALTER TABLE internship_registrations DROP CONSTRAINT internship_registrations_status_check;
 ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_status_check
@@ -351,20 +357,21 @@ ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_sta
     'EVALUATION_SUBMITTED','FINALIZED_SUCCESSFUL','FINALIZED_UNSUCCESSFUL',
     'AWAITING_ADVISOR','ADVISOR_REJECTED','ADVISOR_REVISION_REQUIRED']::text[]));
 ```
+
 Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 
 ## Dependencies (pom.xml highlights)
 
-| Dependency | Purpose |
-| --- | --- |
-| `spring-boot-starter-webmvc` | REST controllers |
-| `spring-boot-starter-data-jpa` | ORM, repositories |
-| `spring-boot-starter-security` | Auth filter chain |
-| `spring-boot-starter-validation` | `@Valid`, `@NotBlank`, `@Pattern`, etc. |
-| `spring-boot-starter-mail` | Email sending (MimeMessage HTML support included) |
-| `postgresql` | JDBC driver (runtime) |
-| `lombok` | Boilerplate reduction (compile-time only) |
-| `jjwt-api / jjwt-impl / jjwt-jackson` | JWT generation and validation (v0.12.6) |
+| Dependency                            | Purpose                                           |
+| ------------------------------------- | ------------------------------------------------- |
+| `spring-boot-starter-webmvc`          | REST controllers                                  |
+| `spring-boot-starter-data-jpa`        | ORM, repositories                                 |
+| `spring-boot-starter-security`        | Auth filter chain                                 |
+| `spring-boot-starter-validation`      | `@Valid`, `@NotBlank`, `@Pattern`, etc.           |
+| `spring-boot-starter-mail`            | Email sending (MimeMessage HTML support included) |
+| `postgresql`                          | JDBC driver (runtime)                             |
+| `lombok`                              | Boilerplate reduction (compile-time only)         |
+| `jjwt-api / jjwt-impl / jjwt-jackson` | JWT generation and validation (v0.12.6)           |
 
 Add new dependencies to `pom.xml`. Maven will download them automatically on the next run — no Docker rebuild needed for local dev.
 
