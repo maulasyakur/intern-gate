@@ -1,5 +1,4 @@
 import Logo from "@/components/logo"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/auth")({

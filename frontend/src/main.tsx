@@ -12,7 +12,6 @@ import { AuthProvider, useAuth } from "./features/auth/auth-context"
 // Create a new router instance
 const router = createRouter({
   routeTree,
-  defaultViewTransition: true,
   defaultPreload: "intent",
   scrollRestoration: true,
   context: {

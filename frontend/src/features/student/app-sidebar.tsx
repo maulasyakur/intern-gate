@@ -1,6 +1,3 @@
-import * as React from "react"
-
-import SideBarHomeButton from "@/features/student/sidebar-home-button"
 import {
   Sidebar,
   SidebarContent,
@@ -15,17 +12,17 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { Briefcase, Calendar, LayoutDashboard, LogOutIcon } from "lucide-react"
 import { useAuth } from "../auth/auth-context"
+import { AppTitle } from "@/components/app-title"
 
 // This is sample data.
 const data = {
   versions: ["1.0.1", "1.1.0-alpha", "2.0.0-beta1"],
   navMain: [
     {
-      title: "MAIN",
+      title: "Main",
       items: [
         {
           title: "Dashboard",
@@ -41,7 +38,7 @@ const data = {
       ],
     },
     {
-      title: "ACTIONS",
+      title: "Actions",
       items: [
         {
           title: "Register Internship",
@@ -68,7 +65,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar {...props}>
       <SidebarHeader>
-        <SideBarHomeButton />
+        <AppTitle />
       </SidebarHeader>
       <SidebarContent>
         {data.navMain.map((item) => (
@@ -90,22 +87,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
-        <SidebarGroup>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={() => {
-                logout()
-                navigate({ to: "/auth/login" })
-              }}
-              className="bg-primary"
-            >
-              <LogOutIcon /> Logout
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-3">
-        <ThemeToggle variant="sidebar" />
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            onClick={() => {
+              logout()
+              navigate({ to: "/auth/login" })
+            }}
+            className="bg-primary"
+          >
+            <LogOutIcon /> Logout
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>

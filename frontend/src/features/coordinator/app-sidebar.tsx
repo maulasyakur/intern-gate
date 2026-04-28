@@ -1,6 +1,5 @@
 import * as React from "react"
 
-import SideBarHomeButton from "@/components/sidebar-home-button"
 import {
   Sidebar,
   SidebarContent,
@@ -15,10 +14,10 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
-import { ThemeToggle } from "@/components/theme-toggle"
 import { Link, useNavigate } from "@tanstack/react-router"
 import { Bookmark, LayoutDashboard, LogOutIcon } from "lucide-react"
 import { useAuth } from "../auth/auth-context"
+import { AppTitle } from "@/components/app-title"
 
 // This is sample data.
 const data = {
@@ -28,11 +27,11 @@ const data = {
       title: "MAIN",
       items: [
         {
-            title: "Dashboard",
-            url: "/coordinator",
-            icon: <LayoutDashboard />,
-            isActive: true,
-        },,
+          title: "Dashboard",
+          url: "/coordinator",
+          icon: <LayoutDashboard />,
+          isActive: true,
+        },
         {
           title: "Pending Applications",
           url: "/coordinator/pending-applications",
@@ -58,7 +57,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar {...props}>
       <SidebarHeader>
-        <SideBarHomeButton />
+        <AppTitle />
       </SidebarHeader>
       <SidebarContent>
         {data.navMain.map((item) => (
@@ -80,22 +79,19 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
             </SidebarGroupContent>
           </SidebarGroup>
         ))}
-        <SidebarGroup>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              onClick={() => {
-                logout()
-                navigate({ to: "/auth/login" })
-              }}
-              className="bg-primary"
-            >
-              <LogOutIcon /> Logout
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="p-3">
-        <ThemeToggle variant="sidebar" />
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            onClick={() => {
+              logout()
+              navigate({ to: "/auth/login" })
+            }}
+            className="bg-primary"
+          >
+            <LogOutIcon /> Logout
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       </SidebarFooter>
       <SidebarRail />
     </Sidebar>
