@@ -62,15 +62,25 @@ src/
 │   │   └── pending-applications/
 │   │       ├── index.tsx     # Table listing all pending registrations
 │   │       └── $registrationId.tsx  # Review detail page
-│   └── supervisor/           # Public supervisor pages (no auth guard)
-│       └── verify.tsx        # Token + OTP verification → confirm/reject internship
+│   │   ├── advisor/              # Advisor layout + pages
+│   │   │   ├── route.tsx         # Layout: sidebar + auth guard (ADVISOR role)
+│   │   │   ├── index.tsx         # Redirect to commitments
+│   │   │   └── commitments/
+│   │   │       ├── index.tsx     # Commitments list with tabs
+│   │   │       └── $commitmentId.tsx  # Review detail page
+│   │   └── supervisor/           # Public supervisor pages (no auth guard)
+│   │       ├── verify.tsx        # Token + OTP verification → confirm/reject
+│   │       └── evaluate.tsx      # Evaluation form
 ├── features/                 # Feature modules (components + API logic)
 │   ├── auth/                 # Auth context, login/register forms, auth-api
 │   ├── student/              # Student sidebar, registration forms
 │   ├── coordinator/          # Coordinator sidebar, review cards
+│   ├── advisor/              # Advisor sidebar
+│   ├── advisor-api.ts        # API client for advisor commitments
 │   ├── registrations-api.ts  # API client for internship registrations
 │   ├── reports-api.ts        # API client for internship report upload (UC05)
-│   └── supervisor-api.ts     # API client for supervisor token verify/confirm/reject (UC04)
+│   ├── supervisor-api.ts     # API client for supervisor token verify/confirm/reject (UC04)
+│   └── supervisor-evaluation-api.ts  # API client for supervisor evaluation (UC06)
 ├── components/               # Shared components
 │   ├── ui/                   # shadcn/ui primitives (do not edit manually — use shadcn CLI)
 │   ├── theme-toggle.tsx      # Light/System/Dark toggle (sidebar + floating variants)
@@ -91,7 +101,7 @@ src/
 - **TanStack Router** with file-based routing. The plugin auto-generates `routeTree.gen.ts` — never edit this file.
 - Route context carries `AuthState` (from `features/auth/auth-context.tsx`). Defined in `__root.tsx` via `createRootRouteWithContext<MyRouterContext>()`.
 - Auth guards live in `beforeLoad` hooks on layout routes (`student/route.tsx`, `coordinator/route.tsx`).
-- Role-based redirects happen at `/` (`routes/index.tsx`): coordinators go to `/coordinator/pending-applications`, students go to `/student`.
+- Role-based redirects happen at `/` (`routes/index.tsx`): COORDINATOR → `/coordinator/pending-applications`, ADVISOR → `/advisor/commitments`, others → `/student`.
 - The supervisor route (`/supervisor/verify`) is public — no auth guard, no layout route wrapper.
 
 ### Auth
@@ -166,7 +176,24 @@ src/
 - On success: registration status transitions to `REPORT_SUBMITTED` locally, stepper advances to step 4
 - `features/reports-api.ts` — `reportsApi.submit(registrationId, file)` posts multipart to `/reports`, `reportsApi.getMyReports()` fetches `/reports/my`
 
-### UC06 — Supervisor Evaluation (NOT YET BUILT)
+### UC06 — Supervisor Evaluation
+
+- Public page at `/supervisor/evaluate?token=<uuid>` — no login required
+- Gate on page load: calls `GET /supervisor/evaluation/validate?token=` to check token validity
+- Three-stage flow: OTP verification → evaluation form → confirmation
+- Evaluation form has three sections: General Behavior, Technical Performance, Final Assessment
+- `features/supervisor-evaluation-api.ts` — `validateToken`, `verify`, `submit`
+- Rating inputs (1–5 buttons), checkbox for engineering requirement, grade input (0–100)
+
+### UC08 — Advisor Commitment Review
+
+- Advisor layout at `/advisor/` with role guard (`role === "ADVISOR"`)
+- Commitments list at `/advisor/commitments/` — Pending and Revision tabs
+- Commitment detail page at `/advisor/commitments/$commitmentId` — PDF viewer + Approve/Reject/Request Revision actions
+- `features/advisor-api.ts` — `getPending`, `getRevision`, `approve`, `reject`, `requestRevision`, `getDocument`
+- Role redirect: ADVISOR users redirected to `/advisor/commitments` on login
+
+### UC06 — Supervisor Evaluation
 
 **Route:** `/supervisor/evaluate?token=<uuid>` — public, no auth guard, no layout wrapper. Mirror the existing `/supervisor/verify` route structure exactly.
 
@@ -216,7 +243,7 @@ Section C — Final Assessment:
 
 **Status after submit:** registration transitions to `EVALUATION_SUBMITTED`. Update the student's `/student/my-internships` stepper to handle this status (step after `REPORT_SUBMITTED`).
 
-### UC08 — Advisor Commitment Review (NOT YET BUILT)
+### UC08 — Advisor Commitment Review
 
 **Student side** — BBM425 registration flow needs commitment doc upload step:
 - After submitting BBM425 registration, student uploads doc via `POST /registrations/{id}/commitment-document` (multipart, PDF ≤10 MB)
