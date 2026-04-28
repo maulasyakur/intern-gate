@@ -8,6 +8,9 @@ export const Route = createFileRoute("/")({
     if (context.auth.user?.role === "COORDINATOR") {
       throw redirect({ to: "/coordinator/pending-applications" })
     }
+    if (context.auth.user?.role === "ADVISOR") {
+      throw redirect({ to: "/advisor/commitments" })
+    }
     throw redirect({ to: "/student" })
   },
 })
