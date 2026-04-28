@@ -16,6 +16,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as StudentIndexRouteImport } from './routes/student/index'
 import { Route as CoordinatorIndexRouteImport } from './routes/coordinator/index'
 import { Route as SupervisorVerifyRouteImport } from './routes/supervisor/verify'
+import { Route as SupervisorEvaluateRouteImport } from './routes/supervisor/evaluate'
 import { Route as StudentMyInternshipsRouteImport } from './routes/student/my-internships'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
@@ -58,6 +59,11 @@ const CoordinatorIndexRoute = CoordinatorIndexRouteImport.update({
 const SupervisorVerifyRoute = SupervisorVerifyRouteImport.update({
   id: '/supervisor/verify',
   path: '/supervisor/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupervisorEvaluateRoute = SupervisorEvaluateRouteImport.update({
+  id: '/supervisor/evaluate',
+  path: '/supervisor/evaluate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentMyInternshipsRoute = StudentMyInternshipsRouteImport.update({
@@ -114,6 +120,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
   '/supervisor/verify': typeof SupervisorVerifyRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/student/': typeof StudentIndexRoute
@@ -129,6 +136,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
   '/supervisor/verify': typeof SupervisorVerifyRoute
   '/coordinator': typeof CoordinatorIndexRoute
   '/student': typeof StudentIndexRoute
@@ -147,6 +155,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
   '/student/my-internships': typeof StudentMyInternshipsRoute
+  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
   '/supervisor/verify': typeof SupervisorVerifyRoute
   '/coordinator/': typeof CoordinatorIndexRoute
   '/student/': typeof StudentIndexRoute
@@ -166,6 +175,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
+    | '/supervisor/evaluate'
     | '/supervisor/verify'
     | '/coordinator/'
     | '/student/'
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
+    | '/supervisor/evaluate'
     | '/supervisor/verify'
     | '/coordinator'
     | '/student'
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/register'
     | '/student/my-internships'
+    | '/supervisor/evaluate'
     | '/supervisor/verify'
     | '/coordinator/'
     | '/student/'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   CoordinatorRouteRoute: typeof CoordinatorRouteRouteWithChildren
   StudentRouteRoute: typeof StudentRouteRouteWithChildren
+  SupervisorEvaluateRoute: typeof SupervisorEvaluateRoute
   SupervisorVerifyRoute: typeof SupervisorVerifyRoute
 }
 
@@ -265,6 +278,13 @@ declare module '@tanstack/react-router' {
       path: '/supervisor/verify'
       fullPath: '/supervisor/verify'
       preLoaderRoute: typeof SupervisorVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/supervisor/evaluate': {
+      id: '/supervisor/evaluate'
+      path: '/supervisor/evaluate'
+      fullPath: '/supervisor/evaluate'
+      preLoaderRoute: typeof SupervisorEvaluateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student/my-internships': {
@@ -382,6 +402,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRouteRoute: AuthRouteRouteWithChildren,
   CoordinatorRouteRoute: CoordinatorRouteRouteWithChildren,
   StudentRouteRoute: StudentRouteRouteWithChildren,
+  SupervisorEvaluateRoute: SupervisorEvaluateRoute,
   SupervisorVerifyRoute: SupervisorVerifyRoute,
 }
 export const routeTree = rootRouteImport
