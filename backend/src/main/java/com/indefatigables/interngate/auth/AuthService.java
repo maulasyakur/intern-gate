@@ -10,15 +10,25 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+
 @Service
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(
+            UserRepository userRepository,
+            RefreshTokenRepository refreshTokenRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService
+    ) {
         this.userRepository = userRepository;
+        this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
@@ -49,7 +59,7 @@ public class AuthService {
 
         userRepository.save(student);
 
-        return new AuthResponse(jwtService.generateToken(student), student.getRole().name(), false);
+        return createAuthResponse(student);
     }
 
     public AuthResponse login(LoginRequest request) {
@@ -60,11 +70,44 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
         }
 
-        return new AuthResponse(
-            jwtService.generateToken(user),
-            user.getRole().name(),
-            user.isMustChangePassword()
-        );
+        refreshTokenRepository.deleteByUser(user);
+
+        return createAuthResponse(user);
+    }
+
+    @Transactional
+    public AuthResponse refreshAuth(String refreshTokenStr) {
+        RefreshToken refreshToken = refreshTokenRepository
+            .findByToken(refreshTokenStr)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token"));
+
+        if (refreshToken.isRevoked() || refreshToken.getExpiryDate().isBefore(Instant.now())) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token expired or revoked");
+        }
+
+        if (!jwtService.isRefreshTokenValid(refreshTokenStr)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
+        }
+
+        User user = refreshToken.getUser();
+        refreshToken.setRevoked(true);
+        refreshTokenRepository.save(refreshToken);
+
+        return createAuthResponse(user);
+    }
+
+    private AuthResponse createAuthResponse(User user) {
+        String accessToken = jwtService.generateAccessToken(user);
+        String refreshTokenStr = jwtService.generateRefreshToken(user);
+
+        RefreshToken refreshToken = RefreshToken.builder()
+            .token(refreshTokenStr)
+            .user(user)
+            .expiryDate(Instant.now().plus(7, ChronoUnit.DAYS))
+            .build();
+        refreshTokenRepository.save(refreshToken);
+
+        return new AuthResponse(accessToken, refreshTokenStr, user.getRole().name(), user.isMustChangePassword());
     }
 
     @Transactional
