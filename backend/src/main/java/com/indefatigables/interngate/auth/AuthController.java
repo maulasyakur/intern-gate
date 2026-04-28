@@ -2,7 +2,6 @@ package com.indefatigables.interngate.auth;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,20 +35,9 @@ public class AuthController {
     }
 
     @PostMapping("/refresh-token")
-    @Operation(summary = "Refresh access token")
+    @Operation(summary = "Refresh access token using refresh token")
     public AuthResponse refreshToken(@RequestBody RefreshTokenRequest request) {
-        String email = jwtService.extractEmail(request.refreshToken());
-
-        if (!jwtService.isTokenValid(request.refreshToken())) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token is expired or invalid");
-        }
-
-        var user = authService.findByEmail(email);
-        return new AuthResponse(
-                jwtService.generateToken(user),
-                user.getRole().name(),
-                user.isMustChangePassword()
-        );
+        return authService.refreshAuth(request.refreshToken());
     }
 
     @PostMapping("/change-password")

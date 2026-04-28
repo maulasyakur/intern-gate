@@ -1,13 +1,24 @@
 import { api } from "@/lib/api"
-import type { components } from "@/types/api"
 
-// Use auto-generated types from OpenAPI spec
-type RegisterRequest = components["schemas"]["RegisterRequest"]
-type AuthResponse = components["schemas"]["AuthResponse"]
-type LoginRequest = components["schemas"]["LoginRequest"]
-// type ChangePasswordRequest = components["schemas"]["ChangePasswordRequest"] // TODO: Use when implementing change password
+type RegisterRequest = {
+  firstName: string
+  lastName: string
+  email: string
+  password: string
+}
 
-// For now keeping User interface as it's not in the API spec yet
+type AuthResponse = {
+  accessToken: string
+  refreshToken: string
+  role: string
+  mustChangePassword: boolean
+}
+
+type LoginRequest = {
+  email: string
+  password: string
+}
+
 export interface User {
   id: string
   username: string
@@ -15,56 +26,72 @@ export interface User {
   role: string
 }
 
-// Auth API functions
 export const authApi = {
   register: async (data: RegisterRequest): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>("/auth/register", data)
+    if (response.data.accessToken) {
+      localStorage.setItem("accessToken", response.data.accessToken)
+      localStorage.setItem("refreshToken", response.data.refreshToken)
+    }
     return response.data
   },
 
   login: async (data: LoginRequest): Promise<AuthResponse> => {
     const response = await api.post<AuthResponse>("/auth/login", data)
-    // Store the token
-    if (response.data.token) {
-      localStorage.setItem("authToken", response.data.token)
+    if (response.data.accessToken) {
+      localStorage.setItem("accessToken", response.data.accessToken)
+      localStorage.setItem("refreshToken", response.data.refreshToken)
     }
     return response.data
   },
 
-  // TODO: Implement validate endpoint in backend and regenerate types
-  // For now, we'll validate auth by checking if token exists and is valid
+  refresh: async (): Promise<AuthResponse> => {
+    const refreshToken = localStorage.getItem("refreshToken")
+    if (!refreshToken) {
+      throw new Error("No refresh token available")
+    }
+
+    const response = await api.post<AuthResponse>("/auth/refresh-token", { refreshToken })
+    if (response.data.accessToken) {
+      localStorage.setItem("accessToken", response.data.accessToken)
+      localStorage.setItem("refreshToken", response.data.refreshToken)
+    }
+    return response.data
+  },
+
   validate: async (): Promise<{ valid: boolean; user?: User }> => {
-    // Temporary implementation - just check if token exists
-    const token = authUtils.getToken()
+    const token = authUtils.getAccessToken()
     if (!token) {
       return { valid: false }
     }
 
-    // TODO: Call actual validate endpoint when implemented
-    // For now, assume token is valid if it exists
     return {
       valid: true,
       user: {
-        id: "temp-id", // TODO: Get from backend
-        username: "temp-user", // TODO: Get from backend
-        email: "temp@email.com", // TODO: Get from backend
-        role: "STUDENT", // TODO: Get from backend
+        id: "temp-id",
+        username: "temp-user",
+        email: "temp@email.com",
+        role: "STUDENT",
       },
     }
   },
 }
 
-// Utility functions
 export const authUtils = {
   logout: () => {
-    localStorage.removeItem("authToken")
+    localStorage.removeItem("accessToken")
+    localStorage.removeItem("refreshToken")
   },
 
-  getToken: () => {
-    return localStorage.getItem("authToken")
+  getAccessToken: () => {
+    return localStorage.getItem("accessToken")
+  },
+
+  getRefreshToken: () => {
+    return localStorage.getItem("refreshToken")
   },
 
   isAuthenticated: () => {
-    return !!localStorage.getItem("authToken")
+    return !!localStorage.getItem("accessToken")
   },
 }
