@@ -1,14 +1,8 @@
 import Logo from "@/components/logo"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
+import { createFileRoute, Outlet } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/auth")({
   component: RouteComponent,
-  beforeLoad: ({ context }) => {
-    // Redirect if already authenticated
-    if (context.auth.isAuthenticated) {
-      throw redirect({ to: "/" })
-    }
-  },
 })
 
 function RouteComponent() {

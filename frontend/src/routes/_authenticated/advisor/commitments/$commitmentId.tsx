@@ -16,7 +16,7 @@ import { Separator } from "@/components/ui/separator"
 import { toast } from "sonner"
 
 export const Route = createFileRoute(
-  "/advisor/commitments/$commitmentId"
+  "/_authenticated/advisor/commitments/$commitmentId"
 )({
   component: RouteComponent,
 })

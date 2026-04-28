@@ -12,7 +12,7 @@ import { toast } from "sonner"
 import Logo from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 
-export const Route = createFileRoute("/supervisor/verify")({
+export const Route = createFileRoute("/_authenticated/supervisor/verify")({
   validateSearch: (search) => ({
     token: String(search.token ?? ""),
   }),
@@ -144,7 +144,6 @@ function SupervisorVerifyPage() {
           <div className="text-sm text-muted-foreground">Hacettepe University · CS Department</div>
         </div>
       </div>
-
       <Card className="w-full max-w-lg">
         {stage === "otp" && (
           <>

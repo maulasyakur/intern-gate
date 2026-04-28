@@ -1,4 +1,4 @@
-import { AppSidebar } from "@/features/coordinator/app-sidebar"
+import { AdvisorSidebar } from "@/features/advisor/advisor-sidebar"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -15,12 +15,11 @@ import {
 } from "@/components/ui/sidebar"
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 
-export const Route = createFileRoute("/coordinator")({
+export const Route = createFileRoute("/_authenticated/advisor")({
   component: RouteComponent,
   beforeLoad: ({ context }) => {
-    // Redirect if already authenticated
-    if (!context.auth.isAuthenticated) {
-      throw redirect({ to: "/auth/login" })
+    if (context.auth.user?.role !== "ADVISOR") {
+      throw redirect({ to: "/" })
     }
   },
 })
@@ -28,7 +27,7 @@ export const Route = createFileRoute("/coordinator")({
 function RouteComponent() {
   return (
     <SidebarProvider>
-      <AppSidebar />
+      <AdvisorSidebar />
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
           <SidebarTrigger className="-ml-1" />
@@ -39,11 +38,11 @@ function RouteComponent() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
+                <BreadcrumbLink href="#">Academic Advisor</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden md:block" />
               <BreadcrumbItem>
-                <BreadcrumbPage>DashBoard</BreadcrumbPage>
+                <BreadcrumbPage>Dashboard</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

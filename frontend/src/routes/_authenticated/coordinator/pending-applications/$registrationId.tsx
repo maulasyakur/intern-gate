@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { toast } from "sonner"
 
 export const Route = createFileRoute(
-  "/coordinator/pending-applications/$registrationId"
+  "/_authenticated/coordinator/pending-applications/$registrationId"
 )({
   component: RouteComponent,
 })

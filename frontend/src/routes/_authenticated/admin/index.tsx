@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router"
 
-export const Route = createFileRoute("/student/")({
+export const Route = createFileRoute("/_authenticated/admin/")({
   component: RouteComponent,
 })
 
 function RouteComponent() {
-  return <div>Hello "/student/"</div>
+  return <div>Hello "/_authenticated/admin/"!</div>
 }

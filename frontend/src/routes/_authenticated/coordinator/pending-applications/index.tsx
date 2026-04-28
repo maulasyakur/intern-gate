@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button"
 import { registrationsApi, type PendingRegistration } from "@/features/registrations-api"
 import { toast } from "sonner"
 
-export const Route = createFileRoute("/coordinator/pending-applications/")({
+export const Route = createFileRoute("/_authenticated/coordinator/pending-applications/")({
   component: PendingApplicationsPage,
 })
 

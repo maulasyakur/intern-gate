@@ -19,7 +19,7 @@ import { registrationsApi, type RegistrationResponse } from "@/features/registra
 import { reportsApi } from "@/features/reports-api"
 import { toast } from "sonner"
 
-export const Route = createFileRoute("/student/my-internships")({
+export const Route = createFileRoute("/_authenticated/student/my-internships")({
   component: MyApplicationPage,
 })
 

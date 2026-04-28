@@ -9,81 +9,43 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as StudentRouteRouteImport } from './routes/student/route'
-import { Route as CoordinatorRouteRouteImport } from './routes/coordinator/route'
 import { Route as AuthRouteRouteImport } from './routes/auth/route'
-import { Route as AdvisorRouteRouteImport } from './routes/advisor/route'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as StudentIndexRouteImport } from './routes/student/index'
-import { Route as CoordinatorIndexRouteImport } from './routes/coordinator/index'
-import { Route as AdvisorIndexRouteImport } from './routes/advisor/index'
-import { Route as SupervisorVerifyRouteImport } from './routes/supervisor/verify'
-import { Route as SupervisorEvaluateRouteImport } from './routes/supervisor/evaluate'
-import { Route as StudentMyInternshipsRouteImport } from './routes/student/my-internships'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthRegisterRouteImport } from './routes/auth/register'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
-import { Route as StudentRegisterInternshipIndexRouteImport } from './routes/student/register-internship/index'
-import { Route as CoordinatorPendingApplicationsIndexRouteImport } from './routes/coordinator/pending-applications/index'
-import { Route as AdvisorCommitmentsIndexRouteImport } from './routes/advisor/commitments/index'
-import { Route as StudentRegisterInternshipBbm425RouteImport } from './routes/student/register-internship/bbm425'
-import { Route as StudentRegisterInternshipBbm325RouteImport } from './routes/student/register-internship/bbm325'
-import { Route as CoordinatorPendingApplicationsRegistrationIdRouteImport } from './routes/coordinator/pending-applications/$registrationId'
-import { Route as AdvisorCommitmentsCommitmentIdRouteImport } from './routes/advisor/commitments/$commitmentId'
+import { Route as AuthenticatedStudentRouteRouteImport } from './routes/_authenticated/student/route'
+import { Route as AuthenticatedCoordinatorRouteRouteImport } from './routes/_authenticated/coordinator/route'
+import { Route as AuthenticatedAdvisorRouteRouteImport } from './routes/_authenticated/advisor/route'
+import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
+import { Route as AuthenticatedStudentIndexRouteImport } from './routes/_authenticated/student/index'
+import { Route as AuthenticatedCoordinatorIndexRouteImport } from './routes/_authenticated/coordinator/index'
+import { Route as AuthenticatedAdvisorIndexRouteImport } from './routes/_authenticated/advisor/index'
+import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
+import { Route as AuthenticatedSupervisorVerifyRouteImport } from './routes/_authenticated/supervisor/verify'
+import { Route as AuthenticatedSupervisorEvaluateRouteImport } from './routes/_authenticated/supervisor/evaluate'
+import { Route as AuthenticatedStudentMyInternshipsRouteImport } from './routes/_authenticated/student/my-internships'
+import { Route as AuthenticatedStudentRegisterInternshipIndexRouteImport } from './routes/_authenticated/student/register-internship/index'
+import { Route as AuthenticatedCoordinatorPendingApplicationsIndexRouteImport } from './routes/_authenticated/coordinator/pending-applications/index'
+import { Route as AuthenticatedAdvisorCommitmentsIndexRouteImport } from './routes/_authenticated/advisor/commitments/index'
+import { Route as AuthenticatedStudentRegisterInternshipBbm425RouteImport } from './routes/_authenticated/student/register-internship/bbm425'
+import { Route as AuthenticatedStudentRegisterInternshipBbm325RouteImport } from './routes/_authenticated/student/register-internship/bbm325'
+import { Route as AuthenticatedCoordinatorPendingApplicationsRegistrationIdRouteImport } from './routes/_authenticated/coordinator/pending-applications/$registrationId'
+import { Route as AuthenticatedAdvisorCommitmentsCommitmentIdRouteImport } from './routes/_authenticated/advisor/commitments/$commitmentId'
 
-const StudentRouteRoute = StudentRouteRouteImport.update({
-  id: '/student',
-  path: '/student',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CoordinatorRouteRoute = CoordinatorRouteRouteImport.update({
-  id: '/coordinator',
-  path: '/coordinator',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AuthRouteRoute = AuthRouteRouteImport.update({
   id: '/auth',
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdvisorRouteRoute = AdvisorRouteRouteImport.update({
-  id: '/advisor',
-  path: '/advisor',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudentIndexRoute = StudentIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => StudentRouteRoute,
-} as any)
-const CoordinatorIndexRoute = CoordinatorIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => CoordinatorRouteRoute,
-} as any)
-const AdvisorIndexRoute = AdvisorIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => AdvisorRouteRoute,
-} as any)
-const SupervisorVerifyRoute = SupervisorVerifyRouteImport.update({
-  id: '/supervisor/verify',
-  path: '/supervisor/verify',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SupervisorEvaluateRoute = SupervisorEvaluateRouteImport.update({
-  id: '/supervisor/evaluate',
-  path: '/supervisor/evaluate',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const StudentMyInternshipsRoute = StudentMyInternshipsRouteImport.update({
-  id: '/my-internships',
-  path: '/my-internships',
-  getParentRoute: () => StudentRouteRoute,
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthRegisterRoute = AuthRegisterRouteImport.update({
   id: '/register',
@@ -95,118 +57,190 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
   path: '/login',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const StudentRegisterInternshipIndexRoute =
-  StudentRegisterInternshipIndexRouteImport.update({
+const AuthenticatedStudentRouteRoute =
+  AuthenticatedStudentRouteRouteImport.update({
+    id: '/student',
+    path: '/student',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorRouteRoute =
+  AuthenticatedCoordinatorRouteRouteImport.update({
+    id: '/coordinator',
+    path: '/coordinator',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdvisorRouteRoute =
+  AuthenticatedAdvisorRouteRouteImport.update({
+    id: '/advisor',
+    path: '/advisor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedStudentIndexRoute =
+  AuthenticatedStudentIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedStudentRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorIndexRoute =
+  AuthenticatedCoordinatorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedAdvisorIndexRoute =
+  AuthenticatedAdvisorIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
+  } as any)
+const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAdminRouteRoute,
+} as any)
+const AuthenticatedSupervisorVerifyRoute =
+  AuthenticatedSupervisorVerifyRouteImport.update({
+    id: '/supervisor/verify',
+    path: '/supervisor/verify',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedSupervisorEvaluateRoute =
+  AuthenticatedSupervisorEvaluateRouteImport.update({
+    id: '/supervisor/evaluate',
+    path: '/supervisor/evaluate',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStudentMyInternshipsRoute =
+  AuthenticatedStudentMyInternshipsRouteImport.update({
+    id: '/my-internships',
+    path: '/my-internships',
+    getParentRoute: () => AuthenticatedStudentRouteRoute,
+  } as any)
+const AuthenticatedStudentRegisterInternshipIndexRoute =
+  AuthenticatedStudentRegisterInternshipIndexRouteImport.update({
     id: '/register-internship/',
     path: '/register-internship/',
-    getParentRoute: () => StudentRouteRoute,
+    getParentRoute: () => AuthenticatedStudentRouteRoute,
   } as any)
-const CoordinatorPendingApplicationsIndexRoute =
-  CoordinatorPendingApplicationsIndexRouteImport.update({
+const AuthenticatedCoordinatorPendingApplicationsIndexRoute =
+  AuthenticatedCoordinatorPendingApplicationsIndexRouteImport.update({
     id: '/pending-applications/',
     path: '/pending-applications/',
-    getParentRoute: () => CoordinatorRouteRoute,
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
-const AdvisorCommitmentsIndexRoute = AdvisorCommitmentsIndexRouteImport.update({
-  id: '/commitments/',
-  path: '/commitments/',
-  getParentRoute: () => AdvisorRouteRoute,
-} as any)
-const StudentRegisterInternshipBbm425Route =
-  StudentRegisterInternshipBbm425RouteImport.update({
+const AuthenticatedAdvisorCommitmentsIndexRoute =
+  AuthenticatedAdvisorCommitmentsIndexRouteImport.update({
+    id: '/commitments/',
+    path: '/commitments/',
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
+  } as any)
+const AuthenticatedStudentRegisterInternshipBbm425Route =
+  AuthenticatedStudentRegisterInternshipBbm425RouteImport.update({
     id: '/register-internship/bbm425',
     path: '/register-internship/bbm425',
-    getParentRoute: () => StudentRouteRoute,
+    getParentRoute: () => AuthenticatedStudentRouteRoute,
   } as any)
-const StudentRegisterInternshipBbm325Route =
-  StudentRegisterInternshipBbm325RouteImport.update({
+const AuthenticatedStudentRegisterInternshipBbm325Route =
+  AuthenticatedStudentRegisterInternshipBbm325RouteImport.update({
     id: '/register-internship/bbm325',
     path: '/register-internship/bbm325',
-    getParentRoute: () => StudentRouteRoute,
+    getParentRoute: () => AuthenticatedStudentRouteRoute,
   } as any)
-const CoordinatorPendingApplicationsRegistrationIdRoute =
-  CoordinatorPendingApplicationsRegistrationIdRouteImport.update({
+const AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute =
+  AuthenticatedCoordinatorPendingApplicationsRegistrationIdRouteImport.update({
     id: '/pending-applications/$registrationId',
     path: '/pending-applications/$registrationId',
-    getParentRoute: () => CoordinatorRouteRoute,
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
-const AdvisorCommitmentsCommitmentIdRoute =
-  AdvisorCommitmentsCommitmentIdRouteImport.update({
+const AuthenticatedAdvisorCommitmentsCommitmentIdRoute =
+  AuthenticatedAdvisorCommitmentsCommitmentIdRouteImport.update({
     id: '/commitments/$commitmentId',
     path: '/commitments/$commitmentId',
-    getParentRoute: () => AdvisorRouteRoute,
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/advisor': typeof AdvisorRouteRouteWithChildren
+  '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
-  '/coordinator': typeof CoordinatorRouteRouteWithChildren
-  '/student': typeof StudentRouteRouteWithChildren
+  '/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/advisor': typeof AuthenticatedAdvisorRouteRouteWithChildren
+  '/coordinator': typeof AuthenticatedCoordinatorRouteRouteWithChildren
+  '/student': typeof AuthenticatedStudentRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
-  '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
-  '/supervisor/verify': typeof SupervisorVerifyRoute
-  '/advisor/': typeof AdvisorIndexRoute
-  '/coordinator/': typeof CoordinatorIndexRoute
-  '/student/': typeof StudentIndexRoute
-  '/advisor/commitments/$commitmentId': typeof AdvisorCommitmentsCommitmentIdRoute
-  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
-  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
-  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
-  '/advisor/commitments/': typeof AdvisorCommitmentsIndexRoute
-  '/coordinator/pending-applications/': typeof CoordinatorPendingApplicationsIndexRoute
-  '/student/register-internship/': typeof StudentRegisterInternshipIndexRoute
+  '/student/my-internships': typeof AuthenticatedStudentMyInternshipsRoute
+  '/supervisor/evaluate': typeof AuthenticatedSupervisorEvaluateRoute
+  '/supervisor/verify': typeof AuthenticatedSupervisorVerifyRoute
+  '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/advisor/': typeof AuthenticatedAdvisorIndexRoute
+  '/coordinator/': typeof AuthenticatedCoordinatorIndexRoute
+  '/student/': typeof AuthenticatedStudentIndexRoute
+  '/advisor/commitments/$commitmentId': typeof AuthenticatedAdvisorCommitmentsCommitmentIdRoute
+  '/coordinator/pending-applications/$registrationId': typeof AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute
+  '/student/register-internship/bbm325': typeof AuthenticatedStudentRegisterInternshipBbm325Route
+  '/student/register-internship/bbm425': typeof AuthenticatedStudentRegisterInternshipBbm425Route
+  '/advisor/commitments/': typeof AuthenticatedAdvisorCommitmentsIndexRoute
+  '/coordinator/pending-applications/': typeof AuthenticatedCoordinatorPendingApplicationsIndexRoute
+  '/student/register-internship/': typeof AuthenticatedStudentRegisterInternshipIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/auth': typeof AuthRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
-  '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
-  '/supervisor/verify': typeof SupervisorVerifyRoute
-  '/advisor': typeof AdvisorIndexRoute
-  '/coordinator': typeof CoordinatorIndexRoute
-  '/student': typeof StudentIndexRoute
-  '/advisor/commitments/$commitmentId': typeof AdvisorCommitmentsCommitmentIdRoute
-  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
-  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
-  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
-  '/advisor/commitments': typeof AdvisorCommitmentsIndexRoute
-  '/coordinator/pending-applications': typeof CoordinatorPendingApplicationsIndexRoute
-  '/student/register-internship': typeof StudentRegisterInternshipIndexRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/student/my-internships': typeof AuthenticatedStudentMyInternshipsRoute
+  '/supervisor/evaluate': typeof AuthenticatedSupervisorEvaluateRoute
+  '/supervisor/verify': typeof AuthenticatedSupervisorVerifyRoute
+  '/admin': typeof AuthenticatedAdminIndexRoute
+  '/advisor': typeof AuthenticatedAdvisorIndexRoute
+  '/coordinator': typeof AuthenticatedCoordinatorIndexRoute
+  '/student': typeof AuthenticatedStudentIndexRoute
+  '/advisor/commitments/$commitmentId': typeof AuthenticatedAdvisorCommitmentsCommitmentIdRoute
+  '/coordinator/pending-applications/$registrationId': typeof AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute
+  '/student/register-internship/bbm325': typeof AuthenticatedStudentRegisterInternshipBbm325Route
+  '/student/register-internship/bbm425': typeof AuthenticatedStudentRegisterInternshipBbm425Route
+  '/advisor/commitments': typeof AuthenticatedAdvisorCommitmentsIndexRoute
+  '/coordinator/pending-applications': typeof AuthenticatedCoordinatorPendingApplicationsIndexRoute
+  '/student/register-internship': typeof AuthenticatedStudentRegisterInternshipIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/advisor': typeof AdvisorRouteRouteWithChildren
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRouteRouteWithChildren
-  '/coordinator': typeof CoordinatorRouteRouteWithChildren
-  '/student': typeof StudentRouteRouteWithChildren
+  '/_authenticated/admin': typeof AuthenticatedAdminRouteRouteWithChildren
+  '/_authenticated/advisor': typeof AuthenticatedAdvisorRouteRouteWithChildren
+  '/_authenticated/coordinator': typeof AuthenticatedCoordinatorRouteRouteWithChildren
+  '/_authenticated/student': typeof AuthenticatedStudentRouteRouteWithChildren
   '/auth/login': typeof AuthLoginRoute
   '/auth/register': typeof AuthRegisterRoute
-  '/student/my-internships': typeof StudentMyInternshipsRoute
-  '/supervisor/evaluate': typeof SupervisorEvaluateRoute
-  '/supervisor/verify': typeof SupervisorVerifyRoute
-  '/advisor/': typeof AdvisorIndexRoute
-  '/coordinator/': typeof CoordinatorIndexRoute
-  '/student/': typeof StudentIndexRoute
-  '/advisor/commitments/$commitmentId': typeof AdvisorCommitmentsCommitmentIdRoute
-  '/coordinator/pending-applications/$registrationId': typeof CoordinatorPendingApplicationsRegistrationIdRoute
-  '/student/register-internship/bbm325': typeof StudentRegisterInternshipBbm325Route
-  '/student/register-internship/bbm425': typeof StudentRegisterInternshipBbm425Route
-  '/advisor/commitments/': typeof AdvisorCommitmentsIndexRoute
-  '/coordinator/pending-applications/': typeof CoordinatorPendingApplicationsIndexRoute
-  '/student/register-internship/': typeof StudentRegisterInternshipIndexRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/student/my-internships': typeof AuthenticatedStudentMyInternshipsRoute
+  '/_authenticated/supervisor/evaluate': typeof AuthenticatedSupervisorEvaluateRoute
+  '/_authenticated/supervisor/verify': typeof AuthenticatedSupervisorVerifyRoute
+  '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/advisor/': typeof AuthenticatedAdvisorIndexRoute
+  '/_authenticated/coordinator/': typeof AuthenticatedCoordinatorIndexRoute
+  '/_authenticated/student/': typeof AuthenticatedStudentIndexRoute
+  '/_authenticated/advisor/commitments/$commitmentId': typeof AuthenticatedAdvisorCommitmentsCommitmentIdRoute
+  '/_authenticated/coordinator/pending-applications/$registrationId': typeof AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute
+  '/_authenticated/student/register-internship/bbm325': typeof AuthenticatedStudentRegisterInternshipBbm325Route
+  '/_authenticated/student/register-internship/bbm425': typeof AuthenticatedStudentRegisterInternshipBbm425Route
+  '/_authenticated/advisor/commitments/': typeof AuthenticatedAdvisorCommitmentsIndexRoute
+  '/_authenticated/coordinator/pending-applications/': typeof AuthenticatedCoordinatorPendingApplicationsIndexRoute
+  '/_authenticated/student/register-internship/': typeof AuthenticatedStudentRegisterInternshipIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/advisor'
     | '/auth'
+    | '/admin'
+    | '/advisor'
     | '/coordinator'
     | '/student'
     | '/auth/login'
@@ -214,6 +248,7 @@ export interface FileRouteTypes {
     | '/student/my-internships'
     | '/supervisor/evaluate'
     | '/supervisor/verify'
+    | '/admin/'
     | '/advisor/'
     | '/coordinator/'
     | '/student/'
@@ -226,13 +261,14 @@ export interface FileRouteTypes {
     | '/student/register-internship/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
     | '/auth'
     | '/auth/login'
     | '/auth/register'
+    | '/'
     | '/student/my-internships'
     | '/supervisor/evaluate'
     | '/supervisor/verify'
+    | '/admin'
     | '/advisor'
     | '/coordinator'
     | '/student'
@@ -245,54 +281,38 @@ export interface FileRouteTypes {
     | '/student/register-internship'
   id:
     | '__root__'
-    | '/'
-    | '/advisor'
+    | '/_authenticated'
     | '/auth'
-    | '/coordinator'
-    | '/student'
+    | '/_authenticated/admin'
+    | '/_authenticated/advisor'
+    | '/_authenticated/coordinator'
+    | '/_authenticated/student'
     | '/auth/login'
     | '/auth/register'
-    | '/student/my-internships'
-    | '/supervisor/evaluate'
-    | '/supervisor/verify'
-    | '/advisor/'
-    | '/coordinator/'
-    | '/student/'
-    | '/advisor/commitments/$commitmentId'
-    | '/coordinator/pending-applications/$registrationId'
-    | '/student/register-internship/bbm325'
-    | '/student/register-internship/bbm425'
-    | '/advisor/commitments/'
-    | '/coordinator/pending-applications/'
-    | '/student/register-internship/'
+    | '/_authenticated/'
+    | '/_authenticated/student/my-internships'
+    | '/_authenticated/supervisor/evaluate'
+    | '/_authenticated/supervisor/verify'
+    | '/_authenticated/admin/'
+    | '/_authenticated/advisor/'
+    | '/_authenticated/coordinator/'
+    | '/_authenticated/student/'
+    | '/_authenticated/advisor/commitments/$commitmentId'
+    | '/_authenticated/coordinator/pending-applications/$registrationId'
+    | '/_authenticated/student/register-internship/bbm325'
+    | '/_authenticated/student/register-internship/bbm425'
+    | '/_authenticated/advisor/commitments/'
+    | '/_authenticated/coordinator/pending-applications/'
+    | '/_authenticated/student/register-internship/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AdvisorRouteRoute: typeof AdvisorRouteRouteWithChildren
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
-  CoordinatorRouteRoute: typeof CoordinatorRouteRouteWithChildren
-  StudentRouteRoute: typeof StudentRouteRouteWithChildren
-  SupervisorEvaluateRoute: typeof SupervisorEvaluateRoute
-  SupervisorVerifyRoute: typeof SupervisorVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/student': {
-      id: '/student'
-      path: '/student'
-      fullPath: '/student'
-      preLoaderRoute: typeof StudentRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/coordinator': {
-      id: '/coordinator'
-      path: '/coordinator'
-      fullPath: '/coordinator'
-      preLoaderRoute: typeof CoordinatorRouteRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -300,61 +320,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/advisor': {
-      id: '/advisor'
-      path: '/advisor'
-      fullPath: '/advisor'
-      preLoaderRoute: typeof AdvisorRouteRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/student/': {
-      id: '/student/'
-      path: '/'
-      fullPath: '/student/'
-      preLoaderRoute: typeof StudentIndexRouteImport
-      parentRoute: typeof StudentRouteRoute
-    }
-    '/coordinator/': {
-      id: '/coordinator/'
-      path: '/'
-      fullPath: '/coordinator/'
-      preLoaderRoute: typeof CoordinatorIndexRouteImport
-      parentRoute: typeof CoordinatorRouteRoute
-    }
-    '/advisor/': {
-      id: '/advisor/'
-      path: '/'
-      fullPath: '/advisor/'
-      preLoaderRoute: typeof AdvisorIndexRouteImport
-      parentRoute: typeof AdvisorRouteRoute
-    }
-    '/supervisor/verify': {
-      id: '/supervisor/verify'
-      path: '/supervisor/verify'
-      fullPath: '/supervisor/verify'
-      preLoaderRoute: typeof SupervisorVerifyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/supervisor/evaluate': {
-      id: '/supervisor/evaluate'
-      path: '/supervisor/evaluate'
-      fullPath: '/supervisor/evaluate'
-      preLoaderRoute: typeof SupervisorEvaluateRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/student/my-internships': {
-      id: '/student/my-internships'
-      path: '/my-internships'
-      fullPath: '/student/my-internships'
-      preLoaderRoute: typeof StudentMyInternshipsRouteImport
-      parentRoute: typeof StudentRouteRoute
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/auth/register': {
       id: '/auth/register'
@@ -370,73 +348,238 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthLoginRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/student/register-internship/': {
-      id: '/student/register-internship/'
+    '/_authenticated/student': {
+      id: '/_authenticated/student'
+      path: '/student'
+      fullPath: '/student'
+      preLoaderRoute: typeof AuthenticatedStudentRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/coordinator': {
+      id: '/_authenticated/coordinator'
+      path: '/coordinator'
+      fullPath: '/coordinator'
+      preLoaderRoute: typeof AuthenticatedCoordinatorRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/advisor': {
+      id: '/_authenticated/advisor'
+      path: '/advisor'
+      fullPath: '/advisor'
+      preLoaderRoute: typeof AuthenticatedAdvisorRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/student/': {
+      id: '/_authenticated/student/'
+      path: '/'
+      fullPath: '/student/'
+      preLoaderRoute: typeof AuthenticatedStudentIndexRouteImport
+      parentRoute: typeof AuthenticatedStudentRouteRoute
+    }
+    '/_authenticated/coordinator/': {
+      id: '/_authenticated/coordinator/'
+      path: '/'
+      fullPath: '/coordinator/'
+      preLoaderRoute: typeof AuthenticatedCoordinatorIndexRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/advisor/': {
+      id: '/_authenticated/advisor/'
+      path: '/'
+      fullPath: '/advisor/'
+      preLoaderRoute: typeof AuthenticatedAdvisorIndexRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
+    }
+    '/_authenticated/admin/': {
+      id: '/_authenticated/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/supervisor/verify': {
+      id: '/_authenticated/supervisor/verify'
+      path: '/supervisor/verify'
+      fullPath: '/supervisor/verify'
+      preLoaderRoute: typeof AuthenticatedSupervisorVerifyRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/supervisor/evaluate': {
+      id: '/_authenticated/supervisor/evaluate'
+      path: '/supervisor/evaluate'
+      fullPath: '/supervisor/evaluate'
+      preLoaderRoute: typeof AuthenticatedSupervisorEvaluateRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/student/my-internships': {
+      id: '/_authenticated/student/my-internships'
+      path: '/my-internships'
+      fullPath: '/student/my-internships'
+      preLoaderRoute: typeof AuthenticatedStudentMyInternshipsRouteImport
+      parentRoute: typeof AuthenticatedStudentRouteRoute
+    }
+    '/_authenticated/student/register-internship/': {
+      id: '/_authenticated/student/register-internship/'
       path: '/register-internship'
       fullPath: '/student/register-internship/'
-      preLoaderRoute: typeof StudentRegisterInternshipIndexRouteImport
-      parentRoute: typeof StudentRouteRoute
+      preLoaderRoute: typeof AuthenticatedStudentRegisterInternshipIndexRouteImport
+      parentRoute: typeof AuthenticatedStudentRouteRoute
     }
-    '/coordinator/pending-applications/': {
-      id: '/coordinator/pending-applications/'
+    '/_authenticated/coordinator/pending-applications/': {
+      id: '/_authenticated/coordinator/pending-applications/'
       path: '/pending-applications'
       fullPath: '/coordinator/pending-applications/'
-      preLoaderRoute: typeof CoordinatorPendingApplicationsIndexRouteImport
-      parentRoute: typeof CoordinatorRouteRoute
+      preLoaderRoute: typeof AuthenticatedCoordinatorPendingApplicationsIndexRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
-    '/advisor/commitments/': {
-      id: '/advisor/commitments/'
+    '/_authenticated/advisor/commitments/': {
+      id: '/_authenticated/advisor/commitments/'
       path: '/commitments'
       fullPath: '/advisor/commitments/'
-      preLoaderRoute: typeof AdvisorCommitmentsIndexRouteImport
-      parentRoute: typeof AdvisorRouteRoute
+      preLoaderRoute: typeof AuthenticatedAdvisorCommitmentsIndexRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
     }
-    '/student/register-internship/bbm425': {
-      id: '/student/register-internship/bbm425'
+    '/_authenticated/student/register-internship/bbm425': {
+      id: '/_authenticated/student/register-internship/bbm425'
       path: '/register-internship/bbm425'
       fullPath: '/student/register-internship/bbm425'
-      preLoaderRoute: typeof StudentRegisterInternshipBbm425RouteImport
-      parentRoute: typeof StudentRouteRoute
+      preLoaderRoute: typeof AuthenticatedStudentRegisterInternshipBbm425RouteImport
+      parentRoute: typeof AuthenticatedStudentRouteRoute
     }
-    '/student/register-internship/bbm325': {
-      id: '/student/register-internship/bbm325'
+    '/_authenticated/student/register-internship/bbm325': {
+      id: '/_authenticated/student/register-internship/bbm325'
       path: '/register-internship/bbm325'
       fullPath: '/student/register-internship/bbm325'
-      preLoaderRoute: typeof StudentRegisterInternshipBbm325RouteImport
-      parentRoute: typeof StudentRouteRoute
+      preLoaderRoute: typeof AuthenticatedStudentRegisterInternshipBbm325RouteImport
+      parentRoute: typeof AuthenticatedStudentRouteRoute
     }
-    '/coordinator/pending-applications/$registrationId': {
-      id: '/coordinator/pending-applications/$registrationId'
+    '/_authenticated/coordinator/pending-applications/$registrationId': {
+      id: '/_authenticated/coordinator/pending-applications/$registrationId'
       path: '/pending-applications/$registrationId'
       fullPath: '/coordinator/pending-applications/$registrationId'
-      preLoaderRoute: typeof CoordinatorPendingApplicationsRegistrationIdRouteImport
-      parentRoute: typeof CoordinatorRouteRoute
+      preLoaderRoute: typeof AuthenticatedCoordinatorPendingApplicationsRegistrationIdRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
-    '/advisor/commitments/$commitmentId': {
-      id: '/advisor/commitments/$commitmentId'
+    '/_authenticated/advisor/commitments/$commitmentId': {
+      id: '/_authenticated/advisor/commitments/$commitmentId'
       path: '/commitments/$commitmentId'
       fullPath: '/advisor/commitments/$commitmentId'
-      preLoaderRoute: typeof AdvisorCommitmentsCommitmentIdRouteImport
-      parentRoute: typeof AdvisorRouteRoute
+      preLoaderRoute: typeof AuthenticatedAdvisorCommitmentsCommitmentIdRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
     }
   }
 }
 
-interface AdvisorRouteRouteChildren {
-  AdvisorIndexRoute: typeof AdvisorIndexRoute
-  AdvisorCommitmentsCommitmentIdRoute: typeof AdvisorCommitmentsCommitmentIdRoute
-  AdvisorCommitmentsIndexRoute: typeof AdvisorCommitmentsIndexRoute
+interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
-const AdvisorRouteRouteChildren: AdvisorRouteRouteChildren = {
-  AdvisorIndexRoute: AdvisorIndexRoute,
-  AdvisorCommitmentsCommitmentIdRoute: AdvisorCommitmentsCommitmentIdRoute,
-  AdvisorCommitmentsIndexRoute: AdvisorCommitmentsIndexRoute,
+const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
+  {
+    AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
+  }
+
+const AuthenticatedAdminRouteRouteWithChildren =
+  AuthenticatedAdminRouteRoute._addFileChildren(
+    AuthenticatedAdminRouteRouteChildren,
+  )
+
+interface AuthenticatedAdvisorRouteRouteChildren {
+  AuthenticatedAdvisorIndexRoute: typeof AuthenticatedAdvisorIndexRoute
+  AuthenticatedAdvisorCommitmentsCommitmentIdRoute: typeof AuthenticatedAdvisorCommitmentsCommitmentIdRoute
+  AuthenticatedAdvisorCommitmentsIndexRoute: typeof AuthenticatedAdvisorCommitmentsIndexRoute
 }
 
-const AdvisorRouteRouteWithChildren = AdvisorRouteRoute._addFileChildren(
-  AdvisorRouteRouteChildren,
-)
+const AuthenticatedAdvisorRouteRouteChildren: AuthenticatedAdvisorRouteRouteChildren =
+  {
+    AuthenticatedAdvisorIndexRoute: AuthenticatedAdvisorIndexRoute,
+    AuthenticatedAdvisorCommitmentsCommitmentIdRoute:
+      AuthenticatedAdvisorCommitmentsCommitmentIdRoute,
+    AuthenticatedAdvisorCommitmentsIndexRoute:
+      AuthenticatedAdvisorCommitmentsIndexRoute,
+  }
+
+const AuthenticatedAdvisorRouteRouteWithChildren =
+  AuthenticatedAdvisorRouteRoute._addFileChildren(
+    AuthenticatedAdvisorRouteRouteChildren,
+  )
+
+interface AuthenticatedCoordinatorRouteRouteChildren {
+  AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
+  AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute: typeof AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute
+  AuthenticatedCoordinatorPendingApplicationsIndexRoute: typeof AuthenticatedCoordinatorPendingApplicationsIndexRoute
+}
+
+const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteRouteChildren =
+  {
+    AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
+    AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute:
+      AuthenticatedCoordinatorPendingApplicationsRegistrationIdRoute,
+    AuthenticatedCoordinatorPendingApplicationsIndexRoute:
+      AuthenticatedCoordinatorPendingApplicationsIndexRoute,
+  }
+
+const AuthenticatedCoordinatorRouteRouteWithChildren =
+  AuthenticatedCoordinatorRouteRoute._addFileChildren(
+    AuthenticatedCoordinatorRouteRouteChildren,
+  )
+
+interface AuthenticatedStudentRouteRouteChildren {
+  AuthenticatedStudentMyInternshipsRoute: typeof AuthenticatedStudentMyInternshipsRoute
+  AuthenticatedStudentIndexRoute: typeof AuthenticatedStudentIndexRoute
+  AuthenticatedStudentRegisterInternshipBbm325Route: typeof AuthenticatedStudentRegisterInternshipBbm325Route
+  AuthenticatedStudentRegisterInternshipBbm425Route: typeof AuthenticatedStudentRegisterInternshipBbm425Route
+  AuthenticatedStudentRegisterInternshipIndexRoute: typeof AuthenticatedStudentRegisterInternshipIndexRoute
+}
+
+const AuthenticatedStudentRouteRouteChildren: AuthenticatedStudentRouteRouteChildren =
+  {
+    AuthenticatedStudentMyInternshipsRoute:
+      AuthenticatedStudentMyInternshipsRoute,
+    AuthenticatedStudentIndexRoute: AuthenticatedStudentIndexRoute,
+    AuthenticatedStudentRegisterInternshipBbm325Route:
+      AuthenticatedStudentRegisterInternshipBbm325Route,
+    AuthenticatedStudentRegisterInternshipBbm425Route:
+      AuthenticatedStudentRegisterInternshipBbm425Route,
+    AuthenticatedStudentRegisterInternshipIndexRoute:
+      AuthenticatedStudentRegisterInternshipIndexRoute,
+  }
+
+const AuthenticatedStudentRouteRouteWithChildren =
+  AuthenticatedStudentRouteRoute._addFileChildren(
+    AuthenticatedStudentRouteRouteChildren,
+  )
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRouteRoute: typeof AuthenticatedAdminRouteRouteWithChildren
+  AuthenticatedAdvisorRouteRoute: typeof AuthenticatedAdvisorRouteRouteWithChildren
+  AuthenticatedCoordinatorRouteRoute: typeof AuthenticatedCoordinatorRouteRouteWithChildren
+  AuthenticatedStudentRouteRoute: typeof AuthenticatedStudentRouteRouteWithChildren
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedSupervisorEvaluateRoute: typeof AuthenticatedSupervisorEvaluateRoute
+  AuthenticatedSupervisorVerifyRoute: typeof AuthenticatedSupervisorVerifyRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRouteRoute: AuthenticatedAdminRouteRouteWithChildren,
+  AuthenticatedAdvisorRouteRoute: AuthenticatedAdvisorRouteRouteWithChildren,
+  AuthenticatedCoordinatorRouteRoute:
+    AuthenticatedCoordinatorRouteRouteWithChildren,
+  AuthenticatedStudentRouteRoute: AuthenticatedStudentRouteRouteWithChildren,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedSupervisorEvaluateRoute: AuthenticatedSupervisorEvaluateRoute,
+  AuthenticatedSupervisorVerifyRoute: AuthenticatedSupervisorVerifyRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
 
 interface AuthRouteRouteChildren {
   AuthLoginRoute: typeof AuthLoginRoute
@@ -452,51 +595,9 @@ const AuthRouteRouteWithChildren = AuthRouteRoute._addFileChildren(
   AuthRouteRouteChildren,
 )
 
-interface CoordinatorRouteRouteChildren {
-  CoordinatorIndexRoute: typeof CoordinatorIndexRoute
-  CoordinatorPendingApplicationsRegistrationIdRoute: typeof CoordinatorPendingApplicationsRegistrationIdRoute
-  CoordinatorPendingApplicationsIndexRoute: typeof CoordinatorPendingApplicationsIndexRoute
-}
-
-const CoordinatorRouteRouteChildren: CoordinatorRouteRouteChildren = {
-  CoordinatorIndexRoute: CoordinatorIndexRoute,
-  CoordinatorPendingApplicationsRegistrationIdRoute:
-    CoordinatorPendingApplicationsRegistrationIdRoute,
-  CoordinatorPendingApplicationsIndexRoute:
-    CoordinatorPendingApplicationsIndexRoute,
-}
-
-const CoordinatorRouteRouteWithChildren =
-  CoordinatorRouteRoute._addFileChildren(CoordinatorRouteRouteChildren)
-
-interface StudentRouteRouteChildren {
-  StudentMyInternshipsRoute: typeof StudentMyInternshipsRoute
-  StudentIndexRoute: typeof StudentIndexRoute
-  StudentRegisterInternshipBbm325Route: typeof StudentRegisterInternshipBbm325Route
-  StudentRegisterInternshipBbm425Route: typeof StudentRegisterInternshipBbm425Route
-  StudentRegisterInternshipIndexRoute: typeof StudentRegisterInternshipIndexRoute
-}
-
-const StudentRouteRouteChildren: StudentRouteRouteChildren = {
-  StudentMyInternshipsRoute: StudentMyInternshipsRoute,
-  StudentIndexRoute: StudentIndexRoute,
-  StudentRegisterInternshipBbm325Route: StudentRegisterInternshipBbm325Route,
-  StudentRegisterInternshipBbm425Route: StudentRegisterInternshipBbm425Route,
-  StudentRegisterInternshipIndexRoute: StudentRegisterInternshipIndexRoute,
-}
-
-const StudentRouteRouteWithChildren = StudentRouteRoute._addFileChildren(
-  StudentRouteRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AdvisorRouteRoute: AdvisorRouteRouteWithChildren,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRouteRoute: AuthRouteRouteWithChildren,
-  CoordinatorRouteRoute: CoordinatorRouteRouteWithChildren,
-  StudentRouteRoute: StudentRouteRouteWithChildren,
-  SupervisorEvaluateRoute: SupervisorEvaluateRoute,
-  SupervisorVerifyRoute: SupervisorVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

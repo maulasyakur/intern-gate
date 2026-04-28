@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card"
 import { createFileRoute, Link } from "@tanstack/react-router"
 
-export const Route = createFileRoute("/student/register-internship/")({
+export const Route = createFileRoute("/_authenticated/student/register-internship/")({
   component: RouteComponent,
 })
 

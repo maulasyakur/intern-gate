@@ -12,7 +12,7 @@ import { toast } from "sonner"
 import Logo from "@/components/logo"
 import { ThemeToggle } from "@/components/theme-toggle"
 
-export const Route = createFileRoute("/supervisor/evaluate")({
+export const Route = createFileRoute("/_authenticated/supervisor/evaluate")({
   validateSearch: (search) => ({
     token: String(search.token ?? ""),
   }),
@@ -208,7 +208,6 @@ function SupervisorEvaluatePage() {
           <div className="text-sm text-muted-foreground">Hacettepe University · CS Department</div>
         </div>
       </div>
-
       <Card className="w-full max-w-2xl">
         {stage === "otp" && (
           <>
@@ -256,7 +255,7 @@ function SupervisorEvaluatePage() {
             <Separator />
             <CardContent className="pt-5 space-y-6">
               <div className="grid grid-cols-2 gap-3">
-                <InfoRow label="Student" value={`${details.studentFirstName} ${details.studentLastName}`} />
+                <InfoRow label="Student" value={"${details.studentFirstName} ${details.studentLastName}"} />
                 <InfoRow label="Company" value={details.companyName} />
                 <InfoRow label="Start Date" value={details.startDate} />
                 <InfoRow label="End Date" value={details.endDate} />

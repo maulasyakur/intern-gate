@@ -7,11 +7,10 @@ import {
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
 import { ModeToggle } from "@/components/mode-toggle"
 
-export const Route = createFileRoute("/student")({
+export const Route = createFileRoute("/_authenticated/student")({
   component: RouteComponent,
   beforeLoad: ({ context }) => {
-    // Redirect if already authenticated
-    if (!context.auth.isAuthenticated) {
+    if (context.auth?.role !== "STUDENT") {
       throw redirect({ to: "/auth/login" })
     }
   },

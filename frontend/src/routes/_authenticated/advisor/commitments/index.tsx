@@ -19,7 +19,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { advisorApi, type AdvisorCommitment } from "@/features/advisor-api"
 import { toast } from "sonner"
 
-export const Route = createFileRoute("/advisor/commitments/")({
+export const Route = createFileRoute("/_authenticated/advisor/commitments/")({
   component: CommitmentsPage,
 })
 
