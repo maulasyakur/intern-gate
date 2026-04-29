@@ -7,6 +7,8 @@ const BACKEND_URL =
 
 export const $api = createClient<paths>({ baseUrl: BACKEND_URL })
 
+let refreshPromise: Promise<string> | null = null
+
 const middleware: Middleware = {
   async onRequest({ request, schemaPath }) {
     if (schemaPath === '/api/v1/auth/refresh-token') return request
@@ -18,19 +20,23 @@ const middleware: Middleware = {
     } = useAuthStore.getState()
 
     if (!accessToken) {
-      const authClient = createClient<paths>({ baseUrl: BACKEND_URL })
-      const { data: authRes, error } = await authClient.POST(
-        '/api/v1/auth/refresh-token',
-        {
-          body: { refreshToken: refreshToken },
-        }
-      )
-      if (error || !authRes?.accessToken) {
-        throw new Error('Unauthorized')
+      if (!refreshPromise) {
+        const authClient = createClient<paths>({ baseUrl: BACKEND_URL })
+        refreshPromise = authClient
+          .POST('/api/v1/auth/refresh-token', { body: { refreshToken } })
+          .then(({ data: authRes, error }) => {
+            refreshPromise = null
+            if (error || !authRes?.accessToken) throw new Error('Unauthorized')
+            setAccessToken(authRes.accessToken)
+            return authRes.accessToken
+          })
+          .catch((e) => {
+            refreshPromise = null
+            throw e
+          })
       }
-
-      setAccessToken(authRes.accessToken)
-      request.headers.set('Authorization', `Bearer ${authRes.accessToken}`)
+      const newToken = await refreshPromise
+      request.headers.set('Authorization', `Bearer ${newToken}`)
     } else {
       request.headers.set('Authorization', `Bearer ${accessToken}`)
     }

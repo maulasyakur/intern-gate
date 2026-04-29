@@ -22,9 +22,6 @@ export function ApproveRegistration() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [feedback, setFeedback] = useState('')
-  const [action, setAction] = useState<'approve' | 'reject' | 'revision' | null>(
-    null
-  )
 
   const { data: registrations, isLoading } = useQuery({
     queryKey: ['pending-registrations'],
@@ -105,16 +102,6 @@ export function ApproveRegistration() {
   }
 
   const display = mapRegistrationToDisplay(registration)
-
-  const handleAction = () => {
-    if (action === 'approve') {
-      approveMutation.mutate()
-    } else if (action === 'reject') {
-      rejectMutation.mutate(feedback)
-    } else if (action === 'revision') {
-      revisionMutation.mutate(feedback)
-    }
-  }
 
   const isPending =
     approveMutation.isPending ||
@@ -290,10 +277,7 @@ export function ApproveRegistration() {
               <div className='space-y-2'>
                 <Button
                   className='w-full'
-                  onClick={() => {
-                    setAction('approve')
-                    handleAction()
-                  }}
+                  onClick={() => approveMutation.mutate()}
                   disabled={isPending}
                 >
                   <CheckCircle2 className='h-4 w-4 mr-2' />
@@ -304,12 +288,11 @@ export function ApproveRegistration() {
                   variant='outline'
                   className='w-full'
                   onClick={() => {
-                    setAction('revision')
                     if (!feedback) {
                       toast.error('Please add comments for revision')
                       return
                     }
-                    handleAction()
+                    revisionMutation.mutate(feedback)
                   }}
                   disabled={isPending}
                 >
@@ -321,12 +304,11 @@ export function ApproveRegistration() {
                   variant='destructive'
                   className='w-full'
                   onClick={() => {
-                    setAction('reject')
                     if (!feedback) {
                       toast.error('Please add comments for rejection')
                       return
                     }
-                    handleAction()
+                    rejectMutation.mutate(feedback)
                   }}
                   disabled={isPending}
                 >

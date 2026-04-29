@@ -96,7 +96,7 @@ export function UserAuthForm({
 
       if (response?.mustChangePassword) {
         toast.success(`Welcome back! Please change your password.`)
-        navigate({ to: '/forgot-password', replace: true })
+        navigate({ to: '/change-password', replace: true })
       } else {
         toast.success(`Welcome back, ${data.email}!`)
         navigate({ to: targetPath, replace: true })
