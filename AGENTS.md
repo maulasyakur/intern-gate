@@ -1,55 +1,40 @@
-# InternGate — Agent Instructions
+# InternGate — AGENTS.md
 
-Quick commands for daily dev:
+Quick commands:
 
 ```bash
-# Frontend (runs on localhost:3000)
-cd frontend
-npm run dev          # Start dev server
-npm run typecheck   # Verify types (passes)
-npm run lint       # Has pre-existing warnings (not blocking)
+# Frontend (port 3000)
+cd frontend && npm run dev
 
-# Backend (runs on localhost:8080)
-cd backend
-docker compose up db mailpit
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
+# Backend (port 8080)
+cd backend && docker compose up db mailpit
+./mvnw spring-boot:run "-Dspring-boot.run.profiles=local"
 ```
 
-## What's Built
+## Important Notes
 
-| Feature | Frontend Route | Notes |
-|---|---|---|
-| Login/Register | `/auth/login`, `/auth/register` | |
-| Student internships | `/student/my-internships` | |
-| Coordinator review | `/coordinator/pending-applications` | |
-| Supervisor verify | `/supervisor/verify?token=<uuid>` | Public — no auth |
-| Supervisor evaluate | `/supervisor/evaluate?token=<uuid>` | Public — no auth |
+- **Lint warnings are pre-existing** — ignore `react-refresh/only-export-components` errors.
+- **`npm run build` fails** — pre-existing error in `nav-user.tsx`. Use `npm run lint` instead.
+- **Students have no password** — they use university SSO. `mustChangePassword` only applies to COORDINATOR, ADVISOR, ADMIN.
+- **Public supervisor routes** — `/supervisor/verify` and `/supervisor/evaluate` use token + OTP (no JWT).
 
 ## Key Conventions
 
 - **TanStack Router**: File-based routing in `routes/`. Create route files, never edit `routeTree.gen.ts`.
-- **shadcn/ui**: Components in `components/ui/`. Add new ones via `npx shadcn@latest add <name>`, not manual edits.
-- **API layer**: Feature modules in `features/*-api.ts`. Use shared `api` instance from `@/lib/api`.
-- **Styling**: Tailwind CSS 4. Use shadcn components for consistency; avoid custom CSS.
-
-## Important Notes
-
-- **Lint warnings are pre-existing**: The `react-refresh/only-export-components` errors exist across many files — don't waste time fixing them.
-- **`npm run build` fails**: Pre-existing error in `nav-user.tsx` (missing import). Use `npm run typecheck` instead.
-- **Fast refresh**: Works despite lint warnings — safe to use `npm run dev`.
-- **Students have no password**: They use university SSO. `mustChangePassword` only applies to COORDINATOR, ADVISOR, ADMIN.
-- **Public supervisor routes**: Both `/supervisor/verify` and `/supervisor/evaluate` are auth-free. They use token + OTP flow.
+- **shadcn/ui**: Add new components via `npx shadcn@latest add <name>`.
+- **API layer**: Feature modules in `features/*-api.ts`. Use `$api` from `@/lib/api`.
+- **Styling**: Tailwind CSS 4. Use shadcn components; avoid custom CSS.
 
 ## Seeded Test Accounts
 
 | Email | Password | Role |
 |---|---|---|
-| vance@cs.hacettepe.edu.tr | VanceNeverDates! | COORDINATOR |
+| vance@cs.hacettepe.edu.tr | VanceNeverDies! | COORDINATOR (mustChangePassword: true) |
 | g-freeman@cs.hacettepe.edu.tr | Crowbar1998! | STUDENT (has ACTIVE internship) |
 
 Full list in `backend/CLAUDE.md`.
 
-## Where to Find Things
+## Where Things Are
 
 - Backend: `backend/src/main/java/com/indefatigables/interngate/`
 - Frontend: `frontend/src/`
