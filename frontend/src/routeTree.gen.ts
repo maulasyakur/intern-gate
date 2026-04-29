@@ -49,6 +49,7 @@ import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_auth
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedStudentRegisterIndexRouteImport } from './routes/_authenticated/student/register/index'
 import { Route as AuthenticatedStudentRegisterSuccessRouteImport } from './routes/_authenticated/student/register/success'
+import { Route as AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRouteImport } from './routes/_authenticated/coordinator/finalize-registration/$internshipId'
 import { Route as AuthenticatedCoordinatorApproveRegistrationInternshipIdRouteImport } from './routes/_authenticated/coordinator/approve-registration/$internshipId'
 import { Route as AuthenticatedAdvisorReviewCommitmentCommitmentIdRouteImport } from './routes/_authenticated/advisor/review-commitment/$commitmentId'
 
@@ -273,6 +274,12 @@ const AuthenticatedStudentRegisterSuccessRoute =
     path: '/register/success',
     getParentRoute: () => AuthenticatedStudentRouteRoute,
   } as any)
+const AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute =
+  AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRouteImport.update({
+    id: '/finalize-registration/$internshipId',
+    path: '/finalize-registration/$internshipId',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
 const AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute =
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRouteImport.update({
     id: '/approve-registration/$internshipId',
@@ -326,6 +333,7 @@ export interface FileRoutesByFullPath {
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
   '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
+  '/coordinator/finalize-registration/$internshipId': typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
   '/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/student/register/': typeof AuthenticatedStudentRegisterIndexRoute
 }
@@ -364,6 +372,7 @@ export interface FileRoutesByTo {
   '/supervisor/verify': typeof SupervisorVerifyIndexRoute
   '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
+  '/coordinator/finalize-registration/$internshipId': typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
   '/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/student/register': typeof AuthenticatedStudentRegisterIndexRoute
 }
@@ -409,6 +418,7 @@ export interface FileRoutesById {
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
   '/_authenticated/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/_authenticated/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
+  '/_authenticated/coordinator/finalize-registration/$internshipId': typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
   '/_authenticated/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/_authenticated/student/register/': typeof AuthenticatedStudentRegisterIndexRoute
 }
@@ -454,6 +464,7 @@ export interface FileRouteTypes {
     | '/supervisor/verify/'
     | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
+    | '/coordinator/finalize-registration/$internshipId'
     | '/student/register/success'
     | '/student/register/'
   fileRoutesByTo: FileRoutesByTo
@@ -492,6 +503,7 @@ export interface FileRouteTypes {
     | '/supervisor/verify'
     | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
+    | '/coordinator/finalize-registration/$internshipId'
     | '/student/register/success'
     | '/student/register'
   id:
@@ -536,6 +548,7 @@ export interface FileRouteTypes {
     | '/supervisor/verify/'
     | '/_authenticated/advisor/review-commitment/$commitmentId'
     | '/_authenticated/coordinator/approve-registration/$internshipId'
+    | '/_authenticated/coordinator/finalize-registration/$internshipId'
     | '/_authenticated/student/register/success'
     | '/_authenticated/student/register/'
   fileRoutesById: FileRoutesById
@@ -840,6 +853,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudentRegisterSuccessRouteImport
       parentRoute: typeof AuthenticatedStudentRouteRoute
     }
+    '/_authenticated/coordinator/finalize-registration/$internshipId': {
+      id: '/_authenticated/coordinator/finalize-registration/$internshipId'
+      path: '/finalize-registration/$internshipId'
+      fullPath: '/coordinator/finalize-registration/$internshipId'
+      preLoaderRoute: typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
     '/_authenticated/coordinator/approve-registration/$internshipId': {
       id: '/_authenticated/coordinator/approve-registration/$internshipId'
       path: '/approve-registration/$internshipId'
@@ -891,6 +911,7 @@ const AuthenticatedAdvisorRouteRouteWithChildren =
 interface AuthenticatedCoordinatorRouteRouteChildren {
   AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
+  AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
 }
 
 const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteRouteChildren =
@@ -898,6 +919,8 @@ const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteR
     AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
     AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute:
       AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute,
+    AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute:
+      AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute,
   }
 
 const AuthenticatedCoordinatorRouteRouteWithChildren =

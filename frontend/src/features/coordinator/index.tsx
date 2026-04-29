@@ -28,9 +28,11 @@ import { useQuery } from '@tanstack/react-query'
 import { $api } from '@/lib/api'
 import { differenceInDays, parseISO, format } from 'date-fns'
 import type { components } from '@/types/api-typegen'
+import { useEvaluatedRegistrations } from './hooks-finalize'
 
 type InternshipRegistrationResponseDTO =
   components['schemas']['InternshipRegistrationResponseDTO']
+type FinalizationResponseDTO = components['schemas']['FinalizationResponseDTO']
 
 type RegistrationDisplay = {
   id: number
@@ -57,6 +59,32 @@ export function mapRegistrationToDisplay(
     course: app.internshipType!,
     duration: `${durationDays} days`,
     submittedDate: format(parseISO(app.createdAt!), 'dd MMM yyyy'),
+  }
+}
+
+type EvaluatedDisplay = {
+  id: number
+  studentName: string
+  company: string
+  course: string
+  evaluatedDate: string
+  finalGrade: number | undefined
+  status: string
+}
+
+function mapEvaluatedToDisplay(
+  app: FinalizationResponseDTO
+): EvaluatedDisplay {
+  return {
+    id: app.registrationId!,
+    studentName: `${app.studentFirstName || ''} ${app.studentLastName || ''}`.trim(),
+    company: app.companyName || '',
+    course: app.internshipType || '',
+    evaluatedDate: app.evaluationSubmittedAt
+      ? format(new Date(app.evaluationSubmittedAt), 'dd MMM yyyy')
+      : 'N/A',
+    finalGrade: app.finalGrade,
+    status: app.status || '',
   }
 }
 
@@ -140,29 +168,74 @@ function RegistrationRow({
         className='cursor-pointer hover:bg-muted/50'
         onClick={() => onReview(registration.id)}
       >
+        <TableCell>
+          <div className='flex items-center gap-3'>
+            <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
+              {registration.studentName
+                .split(' ')
+                .map((n) => n[0])
+                .join('')}
+            </div>
+            <div>
+              <div className='text-sm font-medium'>{registration.studentName}</div>
+              <div className='text-xs text-muted-foreground'>{registration.studentId}</div>
+            </div>
+          </div>
+        </TableCell>
+        <TableCell className='text-sm'>{registration.company}</TableCell>
+        <TableCell>
+          <Badge variant='secondary'>{registration.course}</Badge>
+        </TableCell>
+        <TableCell className='text-sm text-muted-foreground'>{registration.duration}</TableCell>
+        <TableCell className='text-sm text-muted-foreground'>{registration.submittedDate}</TableCell>
+        <TableCell>
+          <Button size='sm' onClick={(e) => { e.stopPropagation(); onReview(registration.id) }}>
+            Review
+          </Button>
+        </TableCell>
+      </TableRow>
+  )
+}
+
+function EvaluatedRow({
+  evaluated,
+  onFinalize,
+}: {
+  evaluated: EvaluatedDisplay
+  onFinalize: (id: number) => void
+}) {
+  return (
+    <TableRow
+      className='cursor-pointer hover:bg-muted/50'
+      onClick={() => onFinalize(evaluated.id)}
+    >
       <TableCell>
         <div className='flex items-center gap-3'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
-            {registration.studentName
+          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-600 dark:bg-green-950'>
+            {evaluated.studentName
               .split(' ')
               .map((n) => n[0])
               .join('')}
           </div>
           <div>
-            <div className='text-sm font-medium'>{registration.studentName}</div>
-            <div className='text-xs text-muted-foreground'>{registration.studentId}</div>
+            <div className='text-sm font-medium'>{evaluated.studentName}</div>
           </div>
         </div>
       </TableCell>
-      <TableCell className='text-sm'>{registration.company}</TableCell>
+      <TableCell className='text-sm'>{evaluated.company}</TableCell>
       <TableCell>
-        <Badge variant='secondary'>{registration.course}</Badge>
+        <Badge variant='secondary'>{evaluated.course}</Badge>
       </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>{registration.duration}</TableCell>
-      <TableCell className='text-sm text-muted-foreground'>{registration.submittedDate}</TableCell>
+      <TableCell className='text-sm text-muted-foreground'>{evaluated.evaluatedDate}</TableCell>
+      <TableCell className='text-sm text-muted-foreground'>
+        {evaluated.finalGrade ?? 'N/A'}
+      </TableCell>
       <TableCell>
-        <Button size='sm' onClick={(e) => { e.stopPropagation(); onReview(registration.id) }}>
-          Review
+        <Badge variant='secondary'>{evaluated.status}</Badge>
+      </TableCell>
+      <TableCell>
+        <Button size='sm' onClick={(e) => { e.stopPropagation(); onFinalize(evaluated.id) }}>
+          Finalize
         </Button>
       </TableCell>
     </TableRow>
@@ -183,12 +256,23 @@ export function CoordinatorDashboard() {
     },
   })
 
+  const { data: evaluatedData, isLoading: isEvaluatedLoading, isError: isEvaluatedError, refetch: refetchEvaluated } = useEvaluatedRegistrations()
+
   const displayData = (registrations ?? []).map(mapRegistrationToDisplay)
+  const evaluatedDisplay = (evaluatedData ?? []).map(mapEvaluatedToDisplay)
 
   const filteredRegistrations =
     activeFilter === 'all'
       ? displayData
       : displayData.filter((app) => app.course === activeFilter)
+
+  const isLoadingAny = isLoading || isEvaluatedLoading
+  const isErrorAny = isError || isEvaluatedError
+
+  const refetchAll = () => {
+    refetch()
+    refetchEvaluated()
+  }
 
   return (
     <>
@@ -215,15 +299,15 @@ export function CoordinatorDashboard() {
           color='amber'
         />
         <StatCard
-          label='Active Internships'
-          value={0}
-          sub='Currently in progress'
+          label='Evaluated'
+          value={evaluatedDisplay.length}
+          sub='Ready for finalization'
           color='blue'
         />
         <StatCard
-          label='Completed This Term'
+          label='Completed'
           value={0}
-          sub='Successful finalized'
+          sub='Finalized internships'
           color='green'
         />
       </div>
@@ -281,7 +365,6 @@ export function CoordinatorDashboard() {
                     <SkeletonRow />
                     <SkeletonRow />
                     <SkeletonRow />
-                    <SkeletonRow />
                   </>
                 )}
                 {isError && (
@@ -324,17 +407,70 @@ export function CoordinatorDashboard() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className='max-w-full overflow-auto'>
           <CardHeader>
-            <CardTitle>Awaiting Supervisor Confirmation</CardTitle>
+            <CardTitle>Evaluated Internships</CardTitle>
             <CardDescription>
-              Tokens sent, awaiting supervisor acceptance
+              Internships with supervisor evaluation submitted, ready for finalization
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <p className='text-sm text-muted-foreground py-8 text-center'>
-              No awaiting supervisor registraions
-            </p>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Company</TableHead>
+                  <TableHead>Course</TableHead>
+                  <TableHead>Evaluated Date</TableHead>
+                  <TableHead>Grade</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead></TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {isEvaluatedLoading && (
+                  <>
+                    <SkeletonRow />
+                    <SkeletonRow />
+                  </>
+                )}
+                {isEvaluatedError && (
+                  <TableRow>
+                    <TableCell colSpan={7} className='py-8 text-center'>
+                      <div className='space-y-2'>
+                        <p className='text-sm text-muted-foreground'>
+                          Failed to load evaluated internships
+                        </p>
+                        <Button size='sm' variant='outline' onClick={() => refetchEvaluated()}>
+                          Retry
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+                {!isEvaluatedLoading &&
+                  !isEvaluatedError &&
+                  evaluatedDisplay.map((ev) => (
+                    <EvaluatedRow
+                      key={ev.id}
+                      evaluated={ev}
+                      onFinalize={(id) => navigate({ to: '/coordinator/finalize-registration/$internshipId', params: { internshipId: String(id) } })}
+                    />
+                  ))}
+                {!isEvaluatedLoading &&
+                  !isEvaluatedError &&
+                  evaluatedDisplay.length === 0 && (
+                    <TableRow>
+                      <TableCell
+                        colSpan={7}
+                        className='py-8 text-center text-muted-foreground'
+                      >
+                        No evaluated internships found
+                      </TableCell>
+                    </TableRow>
+                  )}
+              </TableBody>
+            </Table>
           </CardContent>
         </Card>
       </div>
