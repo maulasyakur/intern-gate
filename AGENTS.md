@@ -23,22 +23,33 @@ cd frontend && npm run dev
 | Backend API | http://localhost:8080/api/v1 |
 | Mailpit (email UI) | http://localhost:8025 |
 
-## UC Status
+## Use Cases (UC)
 
 | UC | Description | Backend | Frontend |
-|----|-------------|---------|----------|
+|----|------------|---------|---------|
 | UC01 | Login, register, change password | ✓ | ✓ |
 | UC02 | Student submits internship application | ✓ | ✓ |
 | UC03 | Coordinator reviews and approves/rejects | ✓ | ✓ |
 | UC04 | Supervisor confirms via token + OTP | ✓ | ✓ |
-| UC05 | Student uploads internship report PDF | ✓ | placeholder (needs wiring) |
-| UC06 | Supervisor submits evaluation | ✓ | placeholder (needs wiring) |
-| UC07 | Coordinator finalizes internship | ✓ | not started |
+| UC05 | Student uploads internship report PDF | ✓ | ✓ (at /student/report) |
+| UC06 | Supervisor submits evaluation | ✓ | partially done |
+| UC07 | Coordinator finalizes internship | not started | not started |
 | UC08 | Advisor approves multidisciplinary commitment | ✓ | not started |
-| UC09 | Track internship status and history | partial | partial |
+| UC09 | Track internship status and history | ✓ | ✓ (at /student/history) |
 | UC12 | FAQ and announcements | not started | not started |
-| UC13 | Password reset + mustChangePassword enforcement | not started | not started |
+| UC13 | Password reset + mustChangePassword | not started | not started |
 | UC14 | View and edit profile | not started | not started |
+
+## Key API Endpoints
+
+| Endpoint | Method | Auth | Description |
+|----------|-------|------|-------------|
+| `/api/v1/registrations/my` | GET | STUDENT | List student's registrations |
+| `/api/v1/reports` | POST | STUDENT | Upload report (multipart) |
+| `/api/v1/reports/my` | GET | STUDENT | List uploaded reports |
+| `/api/v1/registrations/pending` | GET | COORDINATOR | List pending registrations |
+| `/api/v1/supervisor/validate` | GET | Public | Validate supervisor token |
+| `/api/v1/supervisor/confirm` | POST | Public | Supervisor confirms internship |
 
 ## Seeded Test Accounts
 
@@ -47,7 +58,7 @@ cd frontend && npm run dev
 | vance@cs.hacettepe.edu.tr | VanceNeverDies! | COORDINATOR | mustChangePassword=true |
 | g-freeman@cs.hacettepe.edu.tr | Crowbar1998! | STUDENT | academicYear=3, has ACTIVE internship |
 | 2ndyear@cs.hacettepe.edu.tr | 2ndYear! | STUDENT | academicYear=2 |
-| 3rdyear@cs.hacettepe.edu.tr | 3rdYear! | STUDENT | academicYear=3, has advisor assigned |
+| 3rdyear@cs.hacettepe.edu.tr | 3rdYear! | STUDENT | academicYear=3 |
 | firstyear@cs.hacettepe.edu.tr | Test1234! | STUDENT | academicYear=1, blocked from UC02 |
 | iroh@cs.hacettepe.edu.tr | JasmineTea88! | ADVISOR | mustChangePassword=true |
 | gman@cs.hacettepe.edu.tr | GMAN2004! | ADMIN | mustChangePassword=true |
@@ -56,11 +67,10 @@ cd frontend && npm run dev
 
 - **Public routes**: `/api/v1/auth/**` and `/api/v1/supervisor/**` — no JWT needed.
 - **Supervisor portal**: token + OTP flow, no login. Uses separate unauthenticated API client (`supervisor-api.ts`).
-- **mustChangePassword**: COORDINATOR, ADVISOR, ADMIN accounts have this flag on first login. Frontend must redirect to change-password before allowing access. Students are excluded (university SSO).
-- **Refresh token rotation**: backend rotates refresh tokens on every use. Frontend must use single-flight pattern for concurrent 401s or sessions break.
-- **DB enum constraints**: adding new `InternshipRegistrationStatus` values requires a manual `ALTER TABLE` constraint update — `ddl-auto=update` does not handle this. See `backend/CLAUDE.md`.
+- **mustChangePassword**: COORDINATOR, ADVISOR, ADMIN accounts have this flag on first login.
+- **DB enum constraints**: adding new `InternshipRegistrationStatus` values requires manual `ALTER TABLE`. See `backend/CLAUDE.md`.
 
-## More Detail
+## See Also
 
-- Backend conventions, entities, endpoints: `backend/CLAUDE.md`
-- Frontend conventions, architecture, known issues: `frontend/CLAUDE.md` (Claude Code) / `frontend/AGENTS.md` (other agents)
+- `backend/CLAUDE.md` — Backend conventions, entities, endpoints
+- `frontend/AGENTS.md` — Frontend dev commands, architecture, patterns
