@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
-import { FileText, AlertCircle, CheckCircle } from 'lucide-react'
+import { FileText, CheckCircle, AlertCircle } from 'lucide-react'
 import { toast } from 'sonner'
 import { FileUpload } from '@/components/file-upload'
 import {
@@ -10,11 +10,10 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { getActiveRegistration, uploadReport } from '@/features/report-api'
+import { Button } from '@/components/ui/button'
+import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
-import {
-  getActiveRegistration,
-  uploadReport,
-} from '@/features/report-api'
 
 function formatDate(dateStr: string) {
   try {
@@ -26,6 +25,7 @@ function formatDate(dateStr: string) {
 
 export function Report() {
   const queryClient = useQueryClient()
+  const [file, setFile] = useState<File | null>(null)
 
   const { data: registration, isLoading } = useQuery({
     queryKey: ['active-registration'],
@@ -48,8 +48,8 @@ export function Report() {
     },
   })
 
-  const handleUpload = (file: File) => {
-    if (!registration) return
+  const handleUpload = () => {
+    if (!registration || !file) return
     uploadMutation.mutate({ id: registration.id, file })
   }
 
@@ -89,8 +89,8 @@ export function Report() {
               </h2>
               <p className='mt-2 text-sm text-muted-foreground'>
                 Your internship report has been uploaded. The coordinator will
-                review it shortly. You will receive an email once the evaluation is
-                ready.
+                review it shortly. You will receive an email once the evaluation
+                is ready.
               </p>
             </div>
           </CardContent>
@@ -112,7 +112,7 @@ export function Report() {
         </div>
 
         <Card>
-          <CardContent className='pt-6'>
+          <CardContent>
             <Alert variant='default' className='bg-muted/50'>
               <AlertCircle className='h-4 w-4' />
               <div className='text-sm'>
@@ -127,10 +127,6 @@ export function Report() {
     )
   }
 
-  const handleFileChange = (file: File | null) => {
-    if (file) handleUpload(file)
-  }
-
   return (
     <>
       <div className='mb-4 flex items-center justify-between space-y-2'>
@@ -143,7 +139,7 @@ export function Report() {
       </div>
 
       <div className='grid gap-4 lg:grid-cols-3'>
-        <div className='lg:col-span-2 space-y-4'>
+        <div className='space-y-4 lg:col-span-2'>
           <Card>
             <CardHeader className='pb-2'>
               <div className='flex items-center gap-3'>
@@ -154,7 +150,7 @@ export function Report() {
                   <CardTitle className='text-base'>Upload Report</CardTitle>
                   <CardDescription>
                     Upload your internship report for{' '}
-                    {registration.internshipType ?? 'BBM325'}
+                    {registration?.internshipType ?? 'BBM325'}
                   </CardDescription>
                 </div>
               </div>
@@ -163,9 +159,17 @@ export function Report() {
               <FileUpload
                 accept='application/pdf'
                 maxSizeLabel='Max 10 MB'
-                onChange={handleFileChange}
                 disabled={uploadMutation.isPending}
+                value={file}
+                onChange={setFile}
               />
+              <Button
+                disabled={!file || uploadMutation.isPending}
+                className='w-full'
+                onClick={handleUpload}
+              >
+                Submit Report
+              </Button>
 
               {uploadMutation.isPending && (
                 <div className='text-sm text-muted-foreground'>
@@ -213,20 +217,21 @@ export function Report() {
             </CardHeader>
             <CardContent className='space-y-3'>
               <div>
-                <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                <div className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
                   Company
                 </div>
                 <div className='text-sm font-medium'>
-                  {registration.companyName}
+                  {registration?.companyName}
                 </div>
               </div>
               <div>
-                <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                <div className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
                   Period
                 </div>
                 <div className='text-sm font-medium'>
-                  {formatDate(registration.startDate)} –{' '}
-                  {formatDate(registration.endDate)}
+                  {registration?.startDate &&
+                    formatDate(registration.startDate)}{' '}
+                  – {registration?.endDate && formatDate(registration.endDate)}
                 </div>
               </div>
             </CardContent>
