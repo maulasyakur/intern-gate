@@ -33,6 +33,9 @@ public class User {
     private String email;
 
     @Column(nullable = true)
+    private String phoneNumber;
+
+    @Column(nullable = true)
     private String password;
 
     @Enumerated(EnumType.STRING)
