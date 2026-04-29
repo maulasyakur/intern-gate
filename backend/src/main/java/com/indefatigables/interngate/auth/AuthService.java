@@ -1,5 +1,6 @@
 package com.indefatigables.interngate.auth;
 
+import com.indefatigables.interngate.mail.EmailService;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
 import com.indefatigables.interngate.user.User;
@@ -20,17 +21,23 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+    private final EmailService emailService;
 
     public AuthService(
             UserRepository userRepository,
             RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            PasswordResetTokenRepository passwordResetTokenRepository,
+            EmailService emailService
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.passwordResetTokenRepository = passwordResetTokenRepository;
+        this.emailService = emailService;
     }
 
     @Transactional
@@ -124,6 +131,55 @@ public class AuthService {
         user.setMustChangePassword(false);
         userRepository.save(user);
     }
+
+    @Transactional
+    public void forgotPassword(ForgotPasswordRequest request) {
+        userRepository.findByEmail(request.email()).ifPresent(user -> {
+
+            // skip students (UC13 requirement)
+            if (user.getRole() == Role.STUDENT) return;
+
+            // delete existing token for user
+            passwordResetTokenRepository.deleteByUser(user);
+
+            PasswordResetToken token = new PasswordResetToken();
+            token.setToken(java.util.UUID.randomUUID().toString());
+            token.setUser(user);
+            token.setExpiresAt(java.time.LocalDateTime.now().plusHours(1));
+            token.setUsed(false);
+
+            passwordResetTokenRepository.save(token);
+
+            emailService.sendPasswordResetLink(user.getEmail(), token.getToken());
+        });
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordRequest request) {
+        PasswordResetToken token = passwordResetTokenRepository.findByToken(request.token())
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid token"));
+
+        if (token.isUsed()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token already used");
+        }
+
+        if (token.getExpiresAt().isBefore(java.time.LocalDateTime.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Token expired");
+        }
+
+        String newPassword = request.newPassword();
+        if (newPassword.length() < 8 || !newPassword.matches(".*[A-Z].*") || !newPassword.matches(".*\\d.*")) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password does not meet requirements");
+        }
+
+        User user = token.getUser();
+        user.setPassword(passwordEncoder.encode(newPassword));
+        user.setMustChangePassword(false);
+        userRepository.save(user);
+
+        token.setUsed(true);
+        passwordResetTokenRepository.save(token);
+}
 
     public User findByEmail(String email) {
         return userRepository.findByEmail(email)
