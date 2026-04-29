@@ -271,6 +271,20 @@ All endpoints require JWT + ADVISOR role.
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
+### UC07 — Coordinator Finalizes Internship ✓ (backend)
+
+`FinalizationService` + `FinalizationController` in `internship/finalization/`.
+All endpoints require JWT + COORDINATOR role.
+
+| Method | Endpoint                                  | Description                                                                                      |
+| ------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/registrations/evaluated`         | List all EVALUATION_SUBMITTED registrations                                                      |
+| GET    | `/api/v1/registrations/{id}/documents`    | Full registration + linked report + supervisor evaluation in one response                        |
+| GET    | `/api/v1/registrations/{id}/report-document` | Serve the report PDF inline (Content-Disposition: inline)                                     |
+| PUT    | `/api/v1/registrations/{id}/finalize`     | `{outcome: "SUCCESSFUL"\|"UNSUCCESSFUL", feedback?}` → sets final status, emails student        |
+
+Only registrations in `EVALUATION_SUBMITTED` status can be finalized. Feedback is required when outcome is `UNSUCCESSFUL`.
+
 ## Package Structure
 
 Root package: `com.indefatigables.interngate`
@@ -298,6 +312,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `internship/evaluation/`   | Done        | UC06 supervisor evaluation                                                      |
 | `mail/`                    | Done        | EmailService — HTML email sending for all UCs                                   |
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
+| `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
 | `semester/`                | Not started | UC10 semester config                                                            |
 | `notification/`            | Not started | UC15 notifications                                                              |

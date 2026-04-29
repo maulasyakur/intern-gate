@@ -83,7 +83,7 @@ will be shown for the first time at Demo 2.
 |------|---------------------------------------------------------|---------------|------------------------------|-------------|
 | UC04 | Supervisor confirms internship via token + OTP          | Ufuk          | `token/`                     | Done ✓      |
 | UC06 | Supervisor submits evaluation documents                 | Joshua        | `internship/evaluation/`     | Done ✓      |
-| UC07 | Coordinator reviews and finalizes internship            | Taha          | `internship/finalization/`   | Not started |
+| UC07 | Coordinator reviews and finalizes internship            | Taha          | `internship/finalization/`   | Backend Done ✓ |
 | UC08 | Academic advisor approves multidisciplinary commitment  | Ufuk          | `advisor/`                  | Done ✓     |
 | UC09 | Track internship status and history                     | Tameem        | `internship/registration/` (extend) | Near done |
 | UC12 | FAQ and announcements                                   | Tameem        | `faq/`                       | Not started |
