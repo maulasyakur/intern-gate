@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { FileText, AlertCircle, CheckCircle } from 'lucide-react'
 import { toast } from 'sonner'
@@ -11,7 +11,10 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Alert } from '@/components/ui/alert'
-import { getActiveRegistration, uploadReport, type Registration } from '@/features/report-api'
+import {
+  getActiveRegistration,
+  uploadReport,
+} from '@/features/report-api'
 
 function formatDate(dateStr: string) {
   try {
@@ -22,42 +25,35 @@ function formatDate(dateStr: string) {
 }
 
 export function Report() {
-  const [loading, setLoading] = useState(true)
-  const [registration, setRegistration] = useState<Registration | null>(null)
-  const [file, setFile] = useState<File | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [success, setSuccess] = useState(false)
+  const queryClient = useQueryClient()
 
-  useEffect(() => {
-    getActiveRegistration()
-      .then((reg) => {
-        setRegistration(reg)
-        setLoading(false)
-      })
-      .catch(() => setLoading(false))
-  }, [])
+  const { data: registration, isLoading } = useQuery({
+    queryKey: ['active-registration'],
+    queryFn: getActiveRegistration,
+  })
 
-  const handleUpload = async () => {
-    if (!file || !registration) return
+  const uploadMutation = useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) =>
+      uploadReport(id, file),
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success('Report uploaded successfully!')
+        queryClient.invalidateQueries({ queryKey: ['active-registration'] })
+      } else {
+        toast.error(result.error ?? 'Failed to upload report')
+      }
+    },
+    onError: () => {
+      toast.error('Failed to upload report')
+    },
+  })
 
-    setUploading(true)
-    const result = await uploadReport(registration.id, file)
-    setUploading(false)
-
-    if (result.success) {
-      setSuccess(true)
-      toast.success('Report uploaded successfully!')
-    } else {
-      toast.error(result.error ?? 'Failed to upload report')
-    }
+  const handleUpload = (file: File) => {
+    if (!registration) return
+    uploadMutation.mutate({ id: registration.id, file })
   }
 
-  const handleFileChange = (newFile: File | null) => {
-    setFile(newFile)
-    setSuccess(false)
-  }
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className='mb-4 flex items-center justify-between space-y-2'>
         <div>
@@ -70,7 +66,7 @@ export function Report() {
     )
   }
 
-  if (success) {
+  if (uploadMutation.isSuccess) {
     return (
       <>
         <div className='mb-4 flex items-center justify-between space-y-2'>
@@ -92,8 +88,9 @@ export function Report() {
                 Report Submitted Successfully!
               </h2>
               <p className='mt-2 text-sm text-muted-foreground'>
-                Your internship report has been uploaded. The coordinator will review
-                it shortly. You will receive an email once the evaluation is ready.
+                Your internship report has been uploaded. The coordinator will
+                review it shortly. You will receive an email once the evaluation is
+                ready.
               </p>
             </div>
           </CardContent>
@@ -119,15 +116,19 @@ export function Report() {
             <Alert variant='default' className='bg-muted/50'>
               <AlertCircle className='h-4 w-4' />
               <div className='text-sm'>
-                You don't have an active internship to submit a report for. Please
-                complete your internship registration and receive supervisor
-                confirmation first.
+                You don't have an active internship to submit a report for.
+                Please complete your internship registration and receive
+                supervisor confirmation first.
               </div>
             </Alert>
           </CardContent>
         </Card>
       </>
     )
+  }
+
+  const handleFileChange = (file: File | null) => {
+    if (file) handleUpload(file)
   }
 
   return (
@@ -152,7 +153,8 @@ export function Report() {
                 <div>
                   <CardTitle className='text-base'>Upload Report</CardTitle>
                   <CardDescription>
-                    Upload your internship report for {registration.internshipType ?? 'BBM325'}
+                    Upload your internship report for{' '}
+                    {registration.internshipType ?? 'BBM325'}
                   </CardDescription>
                 </div>
               </div>
@@ -161,20 +163,13 @@ export function Report() {
               <FileUpload
                 accept='application/pdf'
                 maxSizeLabel='Max 10 MB'
-                value={file}
                 onChange={handleFileChange}
-                disabled={uploading}
+                disabled={uploadMutation.isPending}
               />
 
-              {file && (
-                <div className='flex justify-end'>
-                  <button
-                    onClick={handleUpload}
-                    disabled={uploading}
-                    className='inline-flex items-center justify-center gap-2 rounded-md bg-purple-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-purple-700 disabled:opacity-50'
-                  >
-                    {uploading ? 'Uploading...' : 'Submit Report'}
-                  </button>
+              {uploadMutation.isPending && (
+                <div className='text-sm text-muted-foreground'>
+                  Uploading...
                 </div>
               )}
             </CardContent>
@@ -197,7 +192,9 @@ export function Report() {
             <CardContent>
               <div className='rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30'>
                 <div className='text-2xl font-bold text-amber-600'>—</div>
-                <div className='text-sm text-muted-foreground'>Check course syllabus</div>
+                <div className='text-sm text-muted-foreground'>
+                  Check course syllabus
+                </div>
               </div>
             </CardContent>
           </Card>
@@ -228,7 +225,8 @@ export function Report() {
                   Period
                 </div>
                 <div className='text-sm font-medium'>
-                  {formatDate(registration.startDate)} – {formatDate(registration.endDate)}
+                  {formatDate(registration.startDate)} –{' '}
+                  {formatDate(registration.endDate)}
                 </div>
               </div>
             </CardContent>

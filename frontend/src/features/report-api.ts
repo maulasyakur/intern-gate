@@ -1,4 +1,4 @@
-import { useAuthStore } from '@/stores/auth-store'
+import { $api } from '@/lib/api'
 
 export interface Registration {
   id: number
@@ -11,54 +11,29 @@ export interface Registration {
   internshipType?: string
 }
 
-function getAccessToken(): string {
-  return useAuthStore.getState().auth?.accessToken ?? ''
-}
-
 export async function getActiveRegistration(): Promise<Registration | null> {
-  const accessToken = getAccessToken()
-  if (!accessToken) return null
+  const { data, error } = await $api.GET('/api/v1/registrations/my')
+  if (error || !data) return null
 
-  const res = await fetch('http://localhost:8080/api/v1/registrations/my', {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  })
-  if (!res.ok) return null
-  const data = (await res.json()) as Registration[]
-  return data.find((r) => r.status === 'ACTIVE') ?? null
+  const registrations = data as Registration[]
+  return registrations.find((r) => r.status === 'ACTIVE') ?? null
 }
 
 export async function uploadReport(
   registrationId: number,
   file: File
 ): Promise<{ success: boolean; error?: string }> {
-  const accessToken = getAccessToken()
-  if (!accessToken) {
-    return { success: false, error: 'Not authenticated' }
-  }
-
   const formData = new FormData()
   formData.append('file', file)
 
-  const res = await fetch(
-    `http://localhost:8080/api/v1/reports?registrationId=${registrationId}`,
-    {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-      },
-      body: formData,
-    }
-  )
+  const { error } = await $api.POST('/api/v1/reports', {
+    body: formData as unknown as { file: string },
+    params: { query: { registrationId } },
+  })
 
-  if (!res.ok) {
-    try {
-      const err = (await res.json()) as { message?: string }
-      return { success: false, error: err.message ?? 'Upload failed' }
-    } catch {
-      return { success: false, error: 'Upload failed' }
-    }
+  if (error) {
+    const msg = (error as { message?: string })?.message ?? 'Failed to upload report'
+    return { success: false, error: msg }
   }
 
   return { success: true }
