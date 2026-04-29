@@ -271,6 +271,20 @@ All endpoints require JWT + ADVISOR role.
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
+### UC07 — Coordinator Finalizes Internship ✓ (backend)
+
+`FinalizationService` + `FinalizationController` in `internship/finalization/`.
+All endpoints require JWT + COORDINATOR role.
+
+| Method | Endpoint                                  | Description                                                                                      |
+| ------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| GET    | `/api/v1/registrations/evaluated`         | List all EVALUATION_SUBMITTED registrations                                                      |
+| GET    | `/api/v1/registrations/{id}/documents`    | Full registration + linked report + supervisor evaluation in one response                        |
+| GET    | `/api/v1/registrations/{id}/report-document` | Serve the report PDF inline (Content-Disposition: inline)                                     |
+| PUT    | `/api/v1/registrations/{id}/finalize`     | `{outcome: "SUCCESSFUL"\|"UNSUCCESSFUL", feedback?}` → sets final status, emails student        |
+
+Only registrations in `EVALUATION_SUBMITTED` status can be finalized. Feedback is required when outcome is `UNSUCCESSFUL`.
+
 ## Package Structure
 
 Root package: `com.indefatigables.interngate`
@@ -298,6 +312,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `internship/evaluation/`   | Done        | UC06 supervisor evaluation                                                      |
 | `mail/`                    | Done        | EmailService — HTML email sending for all UCs                                   |
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
+| `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
 | `semester/`                | Not started | UC10 semester config                                                            |
 | `notification/`            | Not started | UC15 notifications                                                              |
@@ -393,6 +408,13 @@ docker compose up --build
 - **No dashboard for coordinator** — `GET /registrations/pending` only returns PENDING status. A full dashboard endpoint returning all registrations across all statuses is needed for UC10.
 - **No profile endpoints** — UC14 (view/edit profile) has no backend implementation yet.
 - **Student duplicate internship check is incomplete** — the `existsByStudentIdAndCompanyNameIgnoreCase` check only prevents the same company name, but doesn't handle cases where a student already has an active/approved internship at a different company for the same period.
+
+### MR32 (UC07) — post-merge items
+
+- **`test.http` in source tree** — `internship/finalization/test.http` committed inside `src/main/java/`. Move to `docs/http/` or delete.
+- **Primitive int fields on `FinalizationResponseDTO`** — `discipline`, `workEffort`, `relations`, `comprehension`, `completionSpeed`, `teamWork`, `programmingLevel`, `finalGrade` are primitive `int`. When evaluation is null (defensive `orElse(null)` in `buildResponseDTO`), they serialize as `0` — indistinguishable from a real score of 0. Change to `Integer` wrappers.
+- **`getReportDocument` missing `@Transactional(readOnly = true)`** — the other read methods in `FinalizationService` have it; this one doesn't. Add for consistency.
+- **`FileSystemResource` no existence check in `getReportDocument`** — if file was deleted from disk after path was stored in DB, Spring throws a generic 500. Add `if (!resource.exists()) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Report file not found on disk")` before returning.
 
 ## Commit Message Format
 
