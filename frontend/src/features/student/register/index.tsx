@@ -109,17 +109,46 @@ export default function RegisterInternship() {
         return
       }
 
-      console.log('Uploaded files (mockup):', {
-        commitmentDocument: commitmentDoc?.name,
-        petitionDocument: petitionDoc?.name,
-        declarationDocument: declarationDoc?.name,
-      })
+      const registrationId = response?.id
+
+      if (!registrationId) {
+        toast.error('Registration submitted but no ID returned')
+        setIsLoading(false)
+        return
+      }
+
+      if (selectedCourse === 'BBM425' && isMultidisciplinary && commitmentDoc) {
+        const formData = new FormData()
+        formData.append('commitmentDocument', commitmentDoc)
+
+        const { error: uploadError } = await $api.POST(
+          '/api/v1/registrations/{id}/commitment-document',
+          {
+            params: { path: { id: Number(registrationId) } },
+            body: formData as unknown as { commitmentDocument: string },
+          }
+        )
+
+        if (uploadError) {
+          toast.error(
+            `Commitment document upload failed: ${
+              (uploadError as { message?: string }).message || 'Unknown error'
+            }`
+          )
+          setIsLoading(false)
+          return
+        }
+      }
+
+      // TODO: Add petition/declaration uploads when backend endpoints are available
+      // - Petition document: POST /api/v1/registrations/{id}/petition-document
+      // - Declaration document: POST /api/v1/registrations/{id}/declaration-document
 
       toast.success('Application submitted successfully!')
       navigate({
         to: '/student/register/success',
         search: {
-          registrationId: Number(response?.id) || 0,
+          registrationId: Number(registrationId),
           course: selectedCourse,
           companyName: response?.companyName || 'N/A',
           status: response?.status || 'PENDING',
