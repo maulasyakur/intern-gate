@@ -1,9 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute } from '@tanstack/react-router'
+import { AdminDashboard } from '@/features/admin'
 
-export const Route = createFileRoute("/_authenticated/admin/")({
-  component: RouteComponent,
+export const Route = createFileRoute('/_authenticated/admin/')({
+  component: AdminDashboard,
 })
-
-function RouteComponent() {
-  return <div>Hello "/_authenticated/admin/"!</div>
-}

@@ -1,39 +1,42 @@
-import axios from "axios"
-import { authApi, authUtils } from "@/features/auth/auth-api"
+import createClient, { type Middleware } from 'openapi-fetch'
+import type { paths } from '../types/api-typegen'
+import { useAuthStore } from '@/stores/auth-store'
 
-export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL,
-  headers: {
-    "Content-Type": "application/json",
-  },
-})
+const BACKEND_URL =
+  import.meta.env.VITE_BACKEND_URL || 'https://localhost:8080/'
 
-api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("accessToken")
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`
-  }
-  return config
-})
+export const $api = createClient<paths>({ baseUrl: BACKEND_URL })
 
-api.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config
+const middleware: Middleware = {
+  async onRequest({ request, schemaPath }) {
+    if (schemaPath === '/api/v1/auth/refresh-token') return request
+    if (schemaPath === '/api/v1/auth/login') return request
+    if (schemaPath === '/api/v1/auth/register') return request
 
-    if (error.response?.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true
+    const {
+      auth: { accessToken, refreshToken, setAccessToken },
+    } = useAuthStore.getState()
 
-      try {
-        const data = await authApi.refresh()
-        originalRequest.headers.Authorization = `Bearer ${data.accessToken}`
-        return api(originalRequest)
-      } catch {
-        authUtils.logout()
-        window.location.href = "/auth/login"
+    if (!accessToken) {
+      const authClient = createClient<paths>({ baseUrl: BACKEND_URL })
+      const { data: authRes, error } = await authClient.POST(
+        '/api/v1/auth/refresh-token',
+        {
+          body: { refreshToken: refreshToken },
+        }
+      )
+      if (error || !authRes?.accessToken) {
+        throw new Error('Unauthorized')
       }
+
+      setAccessToken(authRes.accessToken)
+      request.headers.set('Authorization', `Bearer ${authRes.accessToken}`)
+    } else {
+      request.headers.set('Authorization', `Bearer ${accessToken}`)
     }
 
-    return Promise.reject(error)
-  }
-)
+    return request
+  },
+}
+
+$api.use(middleware)

@@ -1,56 +1,22 @@
-import { AppSidebar } from "@/features/coordinator/app-sidebar"
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Separator } from "@/components/ui/separator"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
+import { useAuthStore } from '@/stores/auth-store'
 
-export const Route = createFileRoute("/_authenticated/coordinator")({
-  component: RouteComponent,
-  beforeLoad: ({ context }) => {
-    if (context.auth.role !== "COORDINATOR") {
-      throw redirect({ to: "/" })
+export const Route = createFileRoute('/_authenticated/coordinator')({
+  beforeLoad: async () => {
+    const { auth } = useAuthStore.getState()
+    const userRole = auth.user?.role[0]
+    if (userRole !== 'COORDINATOR') {
+      if (userRole === 'STUDENT') {
+        throw redirect({ to: '/student' })
+      } else if (userRole === 'ADVISOR') {
+        throw redirect({ to: '/advisor' })
+      } else if (userRole === 'ADMIN') {
+        throw redirect({ to: '/admin' })
+      } else {
+        throw redirect({ to: '/sign-in' })
+      }
     }
   },
+  component: AuthenticatedLayout,
 })
-
-function RouteComponent() {
-  return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mr-2 data-[orientation=vertical]:h-4"
-          />
-          <Breadcrumb>
-            <BreadcrumbList>
-              <BreadcrumbItem className="hidden md:block">
-                <BreadcrumbLink href="#">Build Your Application</BreadcrumbLink>
-              </BreadcrumbItem>
-              <BreadcrumbSeparator className="hidden md:block" />
-              <BreadcrumbItem>
-                <BreadcrumbPage>DashBoard</BreadcrumbPage>
-              </BreadcrumbItem>
-            </BreadcrumbList>
-          </Breadcrumb>
-        </header>
-        <main className="relative">
-          <Outlet />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
-  )
-}

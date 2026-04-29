@@ -1,35 +1,22 @@
-import { AppSidebar } from "@/features/student/app-sidebar"
-import {
-  SidebarInset,
-  SidebarProvider,
-  SidebarTrigger,
-} from "@/components/ui/sidebar"
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
-import { ModeToggle } from "@/components/mode-toggle"
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
+import { useAuthStore } from '@/stores/auth-store'
 
-export const Route = createFileRoute("/_authenticated/student")({
-  component: RouteComponent,
-  beforeLoad: ({ context }) => {
-    if (context.auth?.role !== "STUDENT") {
-      throw redirect({ to: "/auth/login" })
+export const Route = createFileRoute('/_authenticated/student')({
+  beforeLoad: async () => {
+    const { auth } = useAuthStore.getState()
+    const userRole = auth.user?.role[0]
+    if (userRole && userRole !== 'STUDENT') {
+      if (userRole === 'COORDINATOR') {
+        throw redirect({ to: '/coordinator' })
+      } else if (userRole === 'ADVISOR') {
+        throw redirect({ to: '/advisor' })
+      } else if (userRole === 'ADMIN') {
+        throw redirect({ to: '/admin' })
+      } else {
+        throw redirect({ to: '/sign-in' })
+      }
     }
   },
+  component: AuthenticatedLayout,
 })
-
-function RouteComponent() {
-  return (
-    <SidebarProvider>
-      <AppSidebar />
-      <SidebarInset>
-        <header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-          <SidebarTrigger variant="outline" className="max-md:scale-125" />
-          <div className="ml-auto" />
-          <ModeToggle />
-        </header>
-        <main className="relative">
-          <Outlet />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
-  )
-}
