@@ -205,7 +205,7 @@ src/
 2. **`mustChangePassword` redirect** — login sends users with this flag to `/forgot-password` (a mock placeholder). Should go to `/auth/change-password`. Coordinator account `vance@cs.hacettepe.edu.tr` has this flag — blocks UC03 demo.
 3. **Coordinator approve button** — `onClick` calls `setAction('approve')` then immediately `handleAction()`. State hasn't updated yet → action is `null` → approve silently does nothing.
 4. **`$api.DELETE` template literal** — `$api.DELETE(\`/api/v1/registrations/${id}\`)` bypasses type safety. Use `params.path` instead.
-5. **`AxiosError` in `main.tsx`** — openapi-fetch doesn't throw Axios errors, so the `QueryCache.onError` 401 handler never fires.
+5. **Multipart form data uploads** — openapi-fetch typegen generates wrong types (expects string, not File). Use `FormData` with type cast: `body: formData as unknown as { commitmentDocument: string }`. Field name must match backend `@RequestParam`.
 
 ## Commit Message Format
 

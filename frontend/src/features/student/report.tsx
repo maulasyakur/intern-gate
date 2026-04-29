@@ -1,5 +1,8 @@
-import { FileText, Info, Upload } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import { FileText, CheckCircle, AlertCircle } from 'lucide-react'
+import { toast } from 'sonner'
+import { FileUpload } from '@/components/file-upload'
 import {
   Card,
   CardContent,
@@ -7,18 +10,123 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { getActiveRegistration, uploadReport } from '@/features/report-api'
+import { Button } from '@/components/ui/button'
+import { useState } from 'react'
 import { Alert } from '@/components/ui/alert'
 
-const mockInternship = {
-  course: 'BBM325',
-  company: 'Tech Company A.Ş.',
-  startDate: '15/01/2025',
-  endDate: '15/06/2025',
-  workingDays: 90,
-  completedDays: 45,
+function formatDate(dateStr: string) {
+  try {
+    return format(new Date(dateStr), 'dd/MM/yyyy')
+  } catch {
+    return dateStr
+  }
 }
 
 export function Report() {
+  const queryClient = useQueryClient()
+  const [file, setFile] = useState<File | null>(null)
+
+  const { data: registration, isLoading } = useQuery({
+    queryKey: ['active-registration'],
+    queryFn: getActiveRegistration,
+  })
+
+  const uploadMutation = useMutation({
+    mutationFn: ({ id, file }: { id: number; file: File }) =>
+      uploadReport(id, file),
+    onSuccess: (result) => {
+      if (result.success) {
+        toast.success('Report uploaded successfully!')
+        queryClient.invalidateQueries({ queryKey: ['active-registration'] })
+      } else {
+        toast.error(result.error ?? 'Failed to upload report')
+      }
+    },
+    onError: () => {
+      toast.error('Failed to upload report')
+    },
+  })
+
+  const handleUpload = () => {
+    if (!registration || !file) return
+    uploadMutation.mutate({ id: registration.id, file })
+  }
+
+  if (isLoading) {
+    return (
+      <div className='mb-4 flex items-center justify-between space-y-2'>
+        <div>
+          <p className='text-sm text-muted-foreground'>Student Portal</p>
+          <h1 className='text-2xl font-bold tracking-tight'>
+            Submit Internship Report
+          </h1>
+        </div>
+      </div>
+    )
+  }
+
+  if (uploadMutation.isSuccess) {
+    return (
+      <>
+        <div className='mb-4 flex items-center justify-between space-y-2'>
+          <div>
+            <p className='text-sm text-muted-foreground'>Student Portal</p>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              Submit Internship Report
+            </h1>
+          </div>
+        </div>
+
+        <Card>
+          <CardContent className='pt-6'>
+            <div className='flex flex-col items-center justify-center py-8 text-center'>
+              <div className='flex h-16 w-16 items-center justify-center rounded-full bg-green-100 dark:bg-green-950'>
+                <CheckCircle className='h-8 w-8 text-green-600' />
+              </div>
+              <h2 className='mt-4 text-xl font-semibold'>
+                Report Submitted Successfully!
+              </h2>
+              <p className='mt-2 text-sm text-muted-foreground'>
+                Your internship report has been uploaded. The coordinator will
+                review it shortly. You will receive an email once the evaluation
+                is ready.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      </>
+    )
+  }
+
+  if (!registration) {
+    return (
+      <>
+        <div className='mb-4 flex items-center justify-between space-y-2'>
+          <div>
+            <p className='text-sm text-muted-foreground'>Student Portal</p>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              Submit Internship Report
+            </h1>
+          </div>
+        </div>
+
+        <Card>
+          <CardContent>
+            <Alert variant='default' className='bg-muted/50'>
+              <AlertCircle className='h-4 w-4' />
+              <div className='text-sm'>
+                You don't have an active internship to submit a report for.
+                Please complete your internship registration and receive
+                supervisor confirmation first.
+              </div>
+            </Alert>
+          </CardContent>
+        </Card>
+      </>
+    )
+  }
+
   return (
     <>
       <div className='mb-4 flex items-center justify-between space-y-2'>
@@ -31,7 +139,7 @@ export function Report() {
       </div>
 
       <div className='grid gap-4 lg:grid-cols-3'>
-        <div className='lg:col-span-2 space-y-4'>
+        <div className='space-y-4 lg:col-span-2'>
           <Card>
             <CardHeader className='pb-2'>
               <div className='flex items-center gap-3'>
@@ -39,34 +147,35 @@ export function Report() {
                   <FileText className='h-4 w-4 text-purple-600' />
                 </div>
                 <div>
-                  <CardTitle className='text-base'>Report Details</CardTitle>
+                  <CardTitle className='text-base'>Upload Report</CardTitle>
                   <CardDescription>
-                    Upload your internship report for {mockInternship.course}
+                    Upload your internship report for{' '}
+                    {registration?.internshipType ?? 'BBM325'}
                   </CardDescription>
                 </div>
               </div>
             </CardHeader>
             <CardContent className='space-y-4'>
-              <Alert variant='default' className='bg-muted/50'>
-                <Info className='h-4 w-4' />
-                <div className='text-sm'>
-                  <strong>Note:</strong> This is a placeholder for the report submission
-                  form. The full upload flow will be implemented next.
-                </div>
-              </Alert>
+              <FileUpload
+                accept='application/pdf'
+                maxSizeLabel='Max 10 MB'
+                disabled={uploadMutation.isPending}
+                value={file}
+                onChange={setFile}
+              />
+              <Button
+                disabled={!file || uploadMutation.isPending}
+                className='w-full'
+                onClick={handleUpload}
+              >
+                Submit Report
+              </Button>
 
-              <div className='rounded-lg border-2 border-dashed border-muted-foreground/25 p-8 text-center'>
-                <Upload className='mx-auto h-8 w-8 text-muted-foreground' />
-                <div className='mt-4 text-sm font-medium'>
-                  Drop your report here or click to browse
+              {uploadMutation.isPending && (
+                <div className='text-sm text-muted-foreground'>
+                  Uploading...
                 </div>
-                <div className='mt-1 text-xs text-muted-foreground'>
-                  PDF, DOC, DOCX up to 10MB
-                </div>
-                <Button variant='outline' className='mt-4'>
-                  Upload File
-                </Button>
-              </div>
+              )}
             </CardContent>
           </Card>
         </div>
@@ -86,10 +195,9 @@ export function Report() {
             </CardHeader>
             <CardContent>
               <div className='rounded-lg bg-amber-50 p-4 dark:bg-amber-950/30'>
-                <div className='text-2xl font-bold text-amber-600'>15</div>
-                <div className='text-sm text-muted-foreground'>days remaining</div>
-                <div className='mt-2 text-xs text-amber-700 dark:text-amber-400'>
-                  Due: 15/05/2025
+                <div className='text-2xl font-bold text-amber-600'>—</div>
+                <div className='text-sm text-muted-foreground'>
+                  Check course syllabus
                 </div>
               </div>
             </CardContent>
@@ -109,27 +217,21 @@ export function Report() {
             </CardHeader>
             <CardContent className='space-y-3'>
               <div>
-                <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                <div className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
                   Company
                 </div>
                 <div className='text-sm font-medium'>
-                  {mockInternship.company}
+                  {registration?.companyName}
                 </div>
               </div>
               <div>
-                <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
+                <div className='text-xs font-semibold tracking-wider text-muted-foreground uppercase'>
                   Period
                 </div>
                 <div className='text-sm font-medium'>
-                  {mockInternship.startDate} – {mockInternship.endDate}
-                </div>
-              </div>
-              <div>
-                <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-                  Days Completed
-                </div>
-                <div className='text-sm font-medium'>
-                  {mockInternship.completedDays} / {mockInternship.workingDays}
+                  {registration?.startDate &&
+                    formatDate(registration.startDate)}{' '}
+                  – {registration?.endDate && formatDate(registration.endDate)}
                 </div>
               </div>
             </CardContent>
