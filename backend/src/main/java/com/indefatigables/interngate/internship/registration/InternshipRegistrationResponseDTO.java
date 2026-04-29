@@ -23,6 +23,7 @@ public class InternshipRegistrationResponseDTO {
     private String coordinatorFeedback;
     private String supervisorFeedback;
     private String advisorFeedback;
+    private LocalDateTime evaluationSubmittedAt;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

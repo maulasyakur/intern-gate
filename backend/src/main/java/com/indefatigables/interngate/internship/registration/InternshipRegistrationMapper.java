@@ -20,6 +20,7 @@ public class InternshipRegistrationMapper {
                 .coordinatorFeedback(registration.getCoordinatorFeedback())
                 .supervisorFeedback(registration.getSupervisorFeedback())
                 .advisorFeedback(registration.getAdvisorFeedback())
+                .evaluationSubmittedAt(registration.getEvaluationSubmittedAt())
                 .createdAt(registration.getCreatedAt())
                 .updatedAt(registration.getUpdatedAt())
                 .build();

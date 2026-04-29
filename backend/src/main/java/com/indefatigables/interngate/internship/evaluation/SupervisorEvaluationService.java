@@ -113,9 +113,9 @@ public class SupervisorEvaluationService {
         tokenRepository.delete(tokenEntity);
 
         // 3. Update Status (Unblocking UC07)
-        registration.setStatus(InternshipRegistrationStatus.EVALUATION_SUBMITTED); // Ensure this transitions correctly in your ENUM logic
+        registration.setStatus(InternshipRegistrationStatus.EVALUATION_SUBMITTED);
+        registration.setEvaluationSubmittedAt(LocalDateTime.now());
 
-        // Recommendation: Update ENUM to include EVALUATION_SUBMITTED if needed
         registrationRepository.save(registration);
         notifyStakeholders(registration);
     }
