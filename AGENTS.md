@@ -48,6 +48,18 @@ cd frontend && npm run dev
 - Public routes (no JWT): `/api/v1/auth/**`, `/api/v1/supervisor/**`
 - Supervisor portal: uses separate `supervisorApi` client (no auth header)
 - openapi-fetch: Always use `params.path` for path params — never template literals
+- **Supervisor evaluation flow**: `validate` (GET, check token) → `verify` (POST, OTP) → `submit` (POST, evaluation data). Rating values: UI text maps to integers 1-5 (Poor=1, Needs Improvement=2, Satisfactory=3, Good=4, Excellent=5)
+
+## Shell Syntax (PowerShell)
+
+Bash tool uses PowerShell. Chain commands with `;` not `&&`:
+```powershell
+# Wrong
+cd dir && npm run lint
+
+# Correct
+cd dir; npm run lint
+```
 
 ## DB Migrations
 
@@ -72,12 +84,12 @@ ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_sta
 
 ```bash
 # Frontend
-npm run lint    # ESLint
-npm run format  # Prettier write
-npm run typegen # Regenerate API types from backend
+cd frontend; npm run lint    # ESLint (use ; not && in PowerShell)
+cd frontend; npm run format  # Prettier write
+cd frontend; npm run typegen # Regenerate API types from backend
 
 # Backend
-./mvnw clean package  # Build JAR
+cd backend; ./mvnw clean package  # Build JAR
 ```
 
 ## See Also

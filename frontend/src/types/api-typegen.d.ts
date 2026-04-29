@@ -52,6 +52,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registrations/{id}/finalize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["finalizeInternship"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registrations/{id}/approve": {
         parameters: {
             query?: never;
@@ -369,6 +385,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registrations/{id}/report-document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getReportDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registrations/{id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getRegistrationDocuments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registrations/pending": {
         parameters: {
             query?: never;
@@ -393,6 +441,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMyRegistrations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registrations/evaluated": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getEvaluatedRegistrations"];
         put?: never;
         post?: never;
         delete?: never;
@@ -471,7 +535,12 @@ export interface components {
     schemas: {
         ReviewRequest: {
             /** @enum {string} */
-            status: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED";
+            status: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED" | "FINALIZED_SUCCESSFUL" | "FINALIZED_UNSUCCESSFUL";
+            feedback?: string;
+        };
+        FinalizationRequestDTO: {
+            /** @enum {string} */
+            outcome: "SUCCESSFUL" | "UNSUCCESSFUL";
             feedback?: string;
         };
         AdvisorFeedbackRequest: {
@@ -493,7 +562,7 @@ export interface components {
             /** Format: date */
             endDate?: string;
             /** @enum {string} */
-            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED";
+            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED" | "FINALIZED_SUCCESSFUL" | "FINALIZED_UNSUCCESSFUL";
         };
         SupervisorRejectRequest: {
             token: string;
@@ -559,7 +628,7 @@ export interface components {
             /** Format: date */
             endDate?: string;
             /** @enum {string} */
-            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED";
+            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED" | "FINALIZED_SUCCESSFUL" | "FINALIZED_UNSUCCESSFUL";
             /** @enum {string} */
             internshipType?: "BBM325" | "BBM425";
             isMultidisciplinary?: boolean;
@@ -567,6 +636,8 @@ export interface components {
             coordinatorFeedback?: string;
             supervisorFeedback?: string;
             advisorFeedback?: string;
+            /** Format: date-time */
+            evaluationSubmittedAt?: string;
             /** Format: date-time */
             createdAt?: string;
             /** Format: date-time */
@@ -612,6 +683,52 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        FinalizationResponseDTO: {
+            /** Format: int64 */
+            registrationId?: number;
+            studentFirstName?: string;
+            studentLastName?: string;
+            studentEmail?: string;
+            companyName?: string;
+            companyAddress?: string;
+            /** Format: date */
+            startDate?: string;
+            /** Format: date */
+            endDate?: string;
+            status?: string;
+            internshipType?: string;
+            /** Format: date-time */
+            evaluationSubmittedAt?: string;
+            deadlineWarning?: boolean;
+            /** Format: int64 */
+            reportId?: number;
+            reportFileName?: string;
+            /** Format: date-time */
+            reportSubmittedAt?: string;
+            /** Format: int64 */
+            evaluationId?: number;
+            /** Format: int32 */
+            discipline?: number;
+            /** Format: int32 */
+            workEffort?: number;
+            /** Format: int32 */
+            relations?: number;
+            attendanceNote?: string;
+            /** Format: int32 */
+            comprehension?: number;
+            /** Format: int32 */
+            completionSpeed?: number;
+            /** Format: int32 */
+            teamWork?: number;
+            /** Format: int32 */
+            programmingLevel?: number;
+            engineeringRequirementMet?: boolean;
+            supervisorMajor?: string;
+            /** Format: int32 */
+            finalGrade?: number;
+            digitalSignature?: string;
+            successful?: boolean;
+        };
         AdvisorCommitmentResponseDTO: {
             /** Format: int64 */
             id?: number;
@@ -627,7 +744,7 @@ export interface components {
             isMultidisciplinary?: boolean;
             commitmentDocumentPath?: string;
             /** @enum {string} */
-            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED";
+            status?: "PENDING" | "APPROVED" | "REJECTED" | "REVISION_REQUIRED" | "AWAITING_SUPERVISOR" | "ACTIVE" | "SUPERVISOR_REJECTED" | "REPORT_SUBMITTED" | "EVALUATION_SUBMITTED" | "AWAITING_ADVISOR" | "ADVISOR_REJECTED" | "ADVISOR_REVISION_REQUIRED" | "FINALIZED_SUCCESSFUL" | "FINALIZED_UNSUCCESSFUL";
             advisorFeedback?: string;
             /** Format: date-time */
             createdAt?: string;
@@ -704,6 +821,30 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    finalizeInternship: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FinalizationRequestDTO"];
             };
         };
         responses: {
@@ -1152,6 +1293,50 @@ export interface operations {
             };
         };
     };
+    getReportDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": string;
+                };
+            };
+        };
+    };
+    getRegistrationDocuments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinalizationResponseDTO"];
+                };
+            };
+        };
+    };
     getPending: {
         parameters: {
             query?: never;
@@ -1188,6 +1373,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["InternshipRegistrationResponseDTO"][];
+                };
+            };
+        };
+    };
+    getEvaluatedRegistrations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["FinalizationResponseDTO"][];
                 };
             };
         };

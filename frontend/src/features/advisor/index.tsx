@@ -1,13 +1,11 @@
 import { useState } from 'react'
 import {
   Building2,
-  CalendarClock,
-  Check,
   CheckCircle2,
   Clock,
-  FileText,
-  X,
+  FileEdit,
 } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -17,70 +15,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import { Textarea } from '@/components/ui/textarea'
-
-type ApprovalStatus = 'pending' | 'approved' | 'rejected'
-
-const mockData = {
-  stats: {
-    pendingApprovals: 3,
-    approvedThisMonth: 12,
-    avgReviewTime: '2.5 days',
-    rejectionRate: '8%',
-  },
-  pendingApprovals: [
-    {
-      id: 1,
-      studentName: 'A*** Y***',
-      studentId: 'b21000001',
-      course: 'BBM325',
-      company: 'EvilCorp Inc',
-      position: 'Software Developer Intern',
-      submittedDate: '25 Apr 2026',
-      gpa: 3.2,
-      completedCredits: 120,
-    },
-    {
-      id: 2,
-      studentName: 'B*** K***',
-      studentId: 'b21000002',
-      course: 'BBM325',
-      company: 'Tech Solutions A.Ş',
-      position: 'Backend Developer',
-      submittedDate: '24 Apr 2026',
-      gpa: 3.5,
-      completedCredits: 135,
-    },
-    {
-      id: 3,
-      studentName: 'C*** M***',
-      studentId: 'b21000003',
-      course: 'BBM425',
-      company: 'Innovation Labs',
-      position: 'Full Stack Developer',
-      submittedDate: '23 Apr 2026',
-      gpa: 3.8,
-      completedCredits: 145,
-    },
-  ],
-  selectedApplication: {
-    studentName: 'A*** Y***',
-    studentId: 'b21000001',
-    department: 'Computer Engineering',
-    company: 'EvilCorp Inc',
-    position: 'Software Developer Intern',
-    course: 'BBM325',
-    startDate: '01 June 2026',
-    endDate: '31 July 2026',
-    duration: '60 days (42 working days)',
-    gpa: 3.2,
-    completedCredits: 120,
-    courses: ['BBM301', 'BBM302', 'BBM321', 'BBM341', 'BBM351'],
-    failedCourses: [],
-    internshipDescription:
-      'The student will work on company internal tools and participate in agile development processes.',
-  },
-}
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { Skeleton } from '@/components/ui/skeleton'
+import { usePendingCommitments, useRevisionCommitments } from './hooks'
+import { format } from 'date-fns'
+import type { AdvisorCommitmentResponseDTO } from './hooks'
 
 function StatCard({
   label,
@@ -89,15 +35,15 @@ function StatCard({
   color,
 }: {
   label: string
-  value: string | number
+  value: number
   sub: string
-  color: 'red' | 'blue' | 'green' | 'amber'
+  color: 'red' | 'amber' | 'blue' | 'green'
 }) {
   const colorClasses = {
     red: 'bg-red-100 dark:bg-red-950 text-red-600',
+    amber: 'bg-amber-100 dark:bg-amber-950 text-amber-600',
     blue: 'bg-blue-100 dark:bg-blue-950 text-blue-600',
     green: 'bg-green-100 dark:bg-green-950 text-green-600',
-    amber: 'bg-amber-100 dark:bg-amber-950 text-amber-600',
   }
 
   return (
@@ -108,9 +54,9 @@ function StatCard({
       <CardContent>
         <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
           {color === 'red' && <Clock className='h-4 w-4' />}
-          {color === 'blue' && <CheckCircle2 className='h-4 w-4' />}
-          {color === 'green' && <CalendarClock className='h-4 w-4' />}
-          {color === 'amber' && <Building2 className='h-4 w-4' />}
+          {color === 'amber' && <FileEdit className='h-4 w-4' />}
+          {color === 'blue' && <Building2 className='h-4 w-4' />}
+          {color === 'green' && <CheckCircle2 className='h-4 w-4' />}
         </div>
         <div className='mt-3 text-2xl font-bold'>{value}</div>
         <p className='text-xs text-muted-foreground'>{sub}</p>
@@ -119,184 +65,145 @@ function StatCard({
   )
 }
 
-function StatusBadge({ status }: { status: ApprovalStatus }) {
-  const statusConfig = {
-    pending: {
-      bg: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-      icon: <Clock className='h-3 w-3' />,
-      label: 'Pending',
-    },
-    approved: {
-      bg: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
-      icon: <Check className='h-3 w-3' />,
-      label: 'Approved',
-    },
-    rejected: {
-      bg: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-      icon: <X className='h-3 w-3' />,
-      label: 'Rejected',
-    },
+function SkeletonRow() {
+  return (
+    <TableRow>
+      <TableCell>
+        <div className='flex items-center gap-3'>
+          <Skeleton className='h-9 w-9 rounded-full' />
+          <div className='space-y-2'>
+            <Skeleton className='h-4 w-24' />
+            <Skeleton className='h-3 w-16' />
+          </div>
+        </div>
+      </TableCell>
+      <TableCell>
+        <Skeleton className='h-4 w-32' />
+      </TableCell>
+      <TableCell>
+        <Skeleton className='h-6 w-16' />
+      </TableCell>
+      <TableCell>
+        <Skeleton className='h-4 w-20' />
+      </TableCell>
+      <TableCell>
+        <Skeleton className='h-6 w-24' />
+      </TableCell>
+      <TableCell>
+        <Skeleton className='h-8 w-16' />
+      </TableCell>
+    </TableRow>
+  )
+}
+
+function CommitmentRow({
+  commitment,
+  onReview,
+}: {
+  commitment: AdvisorCommitmentResponseDTO
+  onReview: (id: number) => void
+}) {
+  const getStatusBadgeVariant = (status: string) => {
+    return status === 'AWAITING_ADVISOR' ? 'secondary' : 'outline'
   }
 
-  const config = statusConfig[status]
+  const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+      AWAITING_ADVISOR: 'Awaiting Advisor',
+      ADVISOR_REVISION_REQUIRED: 'Revision Required',
+    }
+    return labels[status] ?? status
+  }
+
+  const studentName = `${commitment.studentFirstName} ${commitment.studentLastName}`
 
   return (
-    <Badge className={config.bg}>
-      {config.icon}
-      {config.label}
-    </Badge>
-  )
-}
-
-function ApprovalRow({
-  approval,
-  onClick,
-}: {
-  approval: (typeof mockData.pendingApprovals)[0]
-  onClick: () => void
-}) {
-  return (
-    <div
-      className='grid grid-cols-5 items-center gap-4 border-b border-border/50 py-3 last:border-0 hover:bg-muted/50 cursor-pointer'
-      onClick={onClick}
+    <TableRow
+      className='cursor-pointer hover:bg-muted/50'
+      onClick={() => onReview(commitment.id!)}
     >
-      <div className='flex items-center gap-3'>
-        <div className='flex h-9 w-9 items-center justify-center rounded-full bg-blue-100 text-sm font-bold text-blue-600 dark:bg-blue-950'>
-          {approval.studentName
-            .split(' ')
-            .map((n) => n[0])
-            .join('')}
-        </div>
-        <div>
-          <div className='text-sm font-medium'>{approval.studentName}</div>
-          <div className='text-xs text-muted-foreground'>{approval.studentId}</div>
-        </div>
-      </div>
-      <div className='text-sm'>{approval.company}</div>
-      <Badge variant='secondary'>{approval.course}</Badge>
-      <div className='text-sm text-muted-foreground'>{approval.submittedDate}</div>
-      <StatusBadge status='pending' />
-    </div>
-  )
-}
-
-function ReviewCard({
-  application,
-  onClose,
-}: {
-  application: typeof mockData.selectedApplication
-  onClose: () => void
-}) {
-  return (
-    <Card>
-      <CardHeader>
-        <div className='flex items-center justify-between'>
-          <CardTitle>Application Review</CardTitle>
-          <Button variant='ghost' size='sm' onClick={onClose}>
-            Close
-          </Button>
-        </div>
-        <CardDescription>
-          Review and make a decision on the internship application
-        </CardDescription>
-      </CardHeader>
-      <CardContent className='space-y-6'>
-        <div className='flex items-center gap-4'>
-          <div className='flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 text-lg font-bold text-blue-600 dark:bg-blue-950'>
-            {application.studentName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
+      <TableCell>
+        <div className='flex items-center gap-3'>
+          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
+            {commitment.studentFirstName?.[0]}{commitment.studentLastName?.[0]}
           </div>
           <div>
-            <div className='text-lg font-semibold'>{application.studentName}</div>
-            <div className='text-sm text-muted-foreground'>
-              {application.studentId} · {application.department}
+            <div className='text-sm font-medium'>{studentName}</div>
+            <div className='text-xs text-muted-foreground'>
+              {commitment.studentEmail}
             </div>
           </div>
         </div>
-
-        <div className='grid grid-cols-2 gap-4 rounded-lg bg-muted p-4'>
-          <div>
-            <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-              Company
-            </div>
-            <div className='text-sm font-medium'>{application.company}</div>
-          </div>
-          <div>
-            <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-              Position
-            </div>
-            <div className='text-sm font-medium'>{application.position}</div>
-          </div>
-          <div>
-            <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-              GPA
-            </div>
-            <div className='text-sm font-medium'>{application.gpa}</div>
-          </div>
-          <div>
-            <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-              Credits
-            </div>
-            <div className='text-sm font-medium'>{application.completedCredits}</div>
-          </div>
-        </div>
-
-        <div>
-          <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2'>
-            Course History
-          </div>
-          <div className='flex flex-wrap gap-2'>
-            {application.courses.map((course) => (
-              <Badge key={course} variant='outline'>
-                {course}
-              </Badge>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2'>
-            Failed Courses
-          </div>
-          {application.failedCourses.length === 0 ? (
-            <div className='text-sm text-green-600'>None</div>
-          ) : (
-            <div className='flex flex-wrap gap-2'>
-              {application.failedCourses.map((course) => (
-                <Badge key={course} variant='destructive'>
-                  {course}
-                </Badge>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div>
-          <div className='text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2'>
-            Comments (Optional)
-          </div>
-          <Textarea placeholder='Add your comments about this application...' />
-        </div>
-
-        <div className='flex gap-3'>
-          <Button className='flex-1 gap-2'>
-            <CheckCircle2 className='h-4 w-4' />
-            Approve
-          </Button>
-          <Button variant='outline' className='flex-1 gap-2 text-red-600 hover:text-red-600'>
-            <X className='h-4 w-4' />
-            Reject
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+      </TableCell>
+      <TableCell className='text-sm'>{commitment.companyName}</TableCell>
+      <TableCell>
+        <Badge variant='secondary'>BBM425</Badge>
+        {commitment.isMultidisciplinary && (
+          <Badge variant='outline' className='ml-1 text-xs'>Multi</Badge>
+        )}
+      </TableCell>
+      <TableCell className='text-sm text-muted-foreground'>
+        {commitment.createdAt
+          ? format(new Date(commitment.createdAt), 'dd MMM yyyy')
+          : 'N/A'}
+      </TableCell>
+      <TableCell>
+        <Badge variant={getStatusBadgeVariant(commitment.status!)}>
+          {getStatusLabel(commitment.status!)}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        <Button
+          size='sm'
+          onClick={(e) => {
+            e.stopPropagation()
+            onReview(commitment.id!)
+          }}
+        >
+          Review
+        </Button>
+      </TableCell>
+    </TableRow>
   )
 }
 
 export function AdvisorDashboard() {
-  const [selectedApp, setSelectedApp] = useState<number | null>(null)
+  const navigate = useNavigate()
+  const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'revision'>('all')
+
+  const {
+    data: pendingCommitments,
+    isLoading: isPendingLoading,
+    isError: isPendingError,
+    refetch: refetchPending,
+  } = usePendingCommitments()
+
+  const {
+    data: revisionCommitments,
+    isLoading: isRevisionLoading,
+    isError: isRevisionError,
+    refetch: refetchRevision,
+  } = useRevisionCommitments()
+
+  const isLoading = isPendingLoading || isRevisionLoading
+  const isError = isPendingError || isRevisionError
+
+  const allCommitments = [
+    ...(pendingCommitments ?? []),
+    ...(revisionCommitments ?? []),
+  ]
+
+  const filteredCommitments =
+    activeFilter === 'all'
+      ? allCommitments
+      : activeFilter === 'pending'
+        ? pendingCommitments ?? []
+        : revisionCommitments ?? []
+
+  const refetch = () => {
+    refetchPending()
+    refetchRevision()
+  }
 
   return (
     <>
@@ -311,79 +218,129 @@ export function AdvisorDashboard() {
 
       <div className='mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
         <StatCard
-          label='Pending Approvals'
-          value={mockData.stats.pendingApprovals}
+          label='Pending'
+          value={pendingCommitments?.length ?? 0}
           sub='Awaiting your review'
           color='red'
         />
         <StatCard
-          label='Approved This Month'
-          value={mockData.stats.approvedThisMonth}
-          sub='Applications approved'
+          label='Revision Required'
+          value={revisionCommitments?.length ?? 0}
+          sub='Student resubmissions'
+          color='amber'
+        />
+        <StatCard
+          label='Total Commitments'
+          value={allCommitments.length}
+          sub='All active commitments'
           color='blue'
         />
         <StatCard
-          label='Avg Review Time'
-          value={mockData.stats.avgReviewTime}
-          sub='Time to review'
+          label='Processed'
+          value={0}
+          sub='Approved/rejected'
           color='green'
         />
-        <StatCard
-          label='Rejection Rate'
-          value={mockData.stats.rejectionRate}
-          sub='This semester'
-          color='amber'
-        />
       </div>
 
-      <div className='grid gap-4 lg:grid-cols-7'>
-        <div className='space-y-4 lg:col-span-4'>
-          <Card>
-            <CardHeader>
-              <CardTitle>Pending Approvals</CardTitle>
+      <Card className='max-w-full overflow-auto'>
+        <CardHeader>
+          <div className='flex items-center justify-between'>
+            <div>
+              <CardTitle>Commitments Awaiting Review</CardTitle>
               <CardDescription>
-                Applications awaiting your academic approval
+                Multidisciplinary commitments from students requiring your approval
               </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className='rounded-lg border'>
-                <div className='grid grid-cols-5 gap-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-                  <div>Student</div>
-                  <div>Company</div>
-                  <div>Course</div>
-                  <div>Submitted</div>
-                  <div>Status</div>
-                </div>
-                {mockData.pendingApprovals.map((approval) => (
-                  <ApprovalRow
-                    key={approval.id}
-                    approval={approval}
-                    onClick={() => setSelectedApp(approval.id)}
+            </div>
+            <div className='flex gap-2'>
+              <Button
+                size='sm'
+                variant={activeFilter === 'all' ? 'default' : 'outline'}
+                onClick={() => setActiveFilter('all')}
+              >
+                All ({allCommitments.length})
+              </Button>
+              <Button
+                size='sm'
+                variant={activeFilter === 'pending' ? 'default' : 'outline'}
+                onClick={() => setActiveFilter('pending')}
+              >
+                Pending ({pendingCommitments?.length ?? 0})
+              </Button>
+              <Button
+                size='sm'
+                variant={activeFilter === 'revision' ? 'default' : 'outline'}
+                onClick={() => setActiveFilter('revision')}
+              >
+                Revision ({revisionCommitments?.length ?? 0})
+              </Button>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Student</TableHead>
+                <TableHead>Company</TableHead>
+                <TableHead>Course</TableHead>
+                <TableHead>Submitted</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading && (
+                <>
+                  <SkeletonRow />
+                  <SkeletonRow />
+                  <SkeletonRow />
+                </>
+              )}
+              {isError && (
+                <TableRow>
+                  <TableCell colSpan={6} className='py-8 text-center'>
+                    <div className='space-y-2'>
+                      <p className='text-sm text-muted-foreground'>
+                        Failed to load commitments
+                      </p>
+                      <Button size='sm' variant='outline' onClick={() => refetch()}>
+                        Retry
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              )}
+              {!isLoading &&
+                !isError &&
+                filteredCommitments.map((commitment) => (
+                  <CommitmentRow
+                    key={commitment.id}
+                    commitment={commitment}
+                    onReview={(id) =>
+                      navigate({
+                        to: '/advisor/review-commitment/$commitmentId',
+                        params: { commitmentId: String(id) },
+                      })
+                    }
                   />
                 ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className='space-y-4 lg:col-span-3'>
-          {selectedApp ? (
-            <ReviewCard
-              application={mockData.selectedApplication}
-              onClose={() => setSelectedApp(null)}
-            />
-          ) : (
-            <Card>
-              <CardContent className='flex h-64 items-center justify-center'>
-                <div className='text-center text-muted-foreground'>
-                  <FileText className='mx-auto h-8 w-8 mb-2 opacity-50' />
-                  <p className='text-sm'>Select an application to review</p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
-        </div>
-      </div>
+              {!isLoading &&
+                !isError &&
+                filteredCommitments.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className='py-8 text-center text-muted-foreground'
+                    >
+                      No commitments found
+                    </TableCell>
+                  </TableRow>
+                )}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </>
   )
 }
