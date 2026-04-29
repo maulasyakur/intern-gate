@@ -13,7 +13,7 @@ interngate/
 └── docs/       # Use case specs (notion-use-cases.md)
 ```
 
-**See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for setup, conventions, and what's built.**
+**See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for setup, conventions, and what's built. `frontend/AGENTS.md` is a quick-reference for other AI agents (Copilot, Devin, etc.).**
 
 ## Implemented Use Cases
 
