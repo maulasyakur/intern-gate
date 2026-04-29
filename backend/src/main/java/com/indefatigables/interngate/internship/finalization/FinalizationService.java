@@ -78,7 +78,11 @@ public class FinalizationService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Report file path not found");
         }
 
-        return new FileSystemResource(Paths.get(report.getFilePath()));
+        FileSystemResource resource = new FileSystemResource(Paths.get(report.getFilePath()));
+        if (!resource.exists()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Report file not found on disk");
+        }
+        return resource;
     }
 
     /**

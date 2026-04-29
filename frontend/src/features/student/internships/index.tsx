@@ -264,7 +264,7 @@ export default function MyInternships() {
     if (!confirm('Are you sure you want to withdraw this application?')) return
 
     try {
-      await $api.DELETE(`/api/v1/registrations/${id}`)
+      await $api.DELETE('/api/v1/registrations/{id}', { params: { path: { id } } })
       setRegistrations((prev) => prev.filter((r) => r.id !== id))
       toast.success('Application withdrawn')
     } catch {

@@ -3,9 +3,11 @@ import type { paths } from '../types/api-typegen'
 import { useAuthStore } from '@/stores/auth-store'
 
 const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || 'https://localhost:8080/'
+  import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080/'
 
 export const $api = createClient<paths>({ baseUrl: BACKEND_URL })
+
+let refreshPromise: Promise<string> | null = null
 
 const middleware: Middleware = {
   async onRequest({ request, schemaPath }) {
@@ -18,19 +20,23 @@ const middleware: Middleware = {
     } = useAuthStore.getState()
 
     if (!accessToken) {
-      const authClient = createClient<paths>({ baseUrl: BACKEND_URL })
-      const { data: authRes, error } = await authClient.POST(
-        '/api/v1/auth/refresh-token',
-        {
-          body: { refreshToken: refreshToken },
-        }
-      )
-      if (error || !authRes?.accessToken) {
-        throw new Error('Unauthorized')
+      if (!refreshPromise) {
+        const authClient = createClient<paths>({ baseUrl: BACKEND_URL })
+        refreshPromise = authClient
+          .POST('/api/v1/auth/refresh-token', { body: { refreshToken } })
+          .then(({ data: authRes, error }) => {
+            refreshPromise = null
+            if (error || !authRes?.accessToken) throw new Error('Unauthorized')
+            setAccessToken(authRes.accessToken)
+            return authRes.accessToken
+          })
+          .catch((e) => {
+            refreshPromise = null
+            throw e
+          })
       }
-
-      setAccessToken(authRes.accessToken)
-      request.headers.set('Authorization', `Bearer ${authRes.accessToken}`)
+      const newToken = await refreshPromise
+      request.headers.set('Authorization', `Bearer ${newToken}`)
     } else {
       request.headers.set('Authorization', `Bearer ${accessToken}`)
     }

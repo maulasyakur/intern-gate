@@ -31,21 +31,21 @@ public class FinalizationResponseDTO {
 
     // Evaluation summary — Section A (General Behavior)
     private Long evaluationId;
-    private int discipline;
-    private int workEffort;
-    private int relations;
+    private Integer discipline;
+    private Integer workEffort;
+    private Integer relations;
     private String attendanceNote;
 
     // Section B (Performance)
-    private int comprehension;
-    private int completionSpeed;
-    private int teamWork;
-    private int programmingLevel;
+    private Integer comprehension;
+    private Integer completionSpeed;
+    private Integer teamWork;
+    private Integer programmingLevel;
 
     // Section C (Engineering Requirement & Results)
-    private boolean engineeringRequirementMet;
+    private Boolean engineeringRequirementMet;
     private String supervisorMajor;
-    private int finalGrade;
-    private boolean isSuccessful;
+    private Integer finalGrade;
+    private Boolean isSuccessful;
     private String digitalSignature;
 }

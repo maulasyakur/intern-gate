@@ -24,3 +24,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Github folder ignored, we are using GitLab anyways
+.github 
