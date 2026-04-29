@@ -131,6 +131,7 @@ function RatingGroup({
 }: {
   name: keyof EvaluationFormData
   label: string
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   control: any
 }) {
   return (
@@ -706,7 +707,7 @@ export function SupervisorEvaluation() {
                       <FormField
                         control={form.control}
                         name='digitalSignature'
-                        render={({ field }) => (
+                        render={({ field: _field }) => (
                           <FormItem>
                             <FormLabel>Digital Signature</FormLabel>
                             <FormControl>

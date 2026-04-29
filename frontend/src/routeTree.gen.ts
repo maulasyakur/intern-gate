@@ -50,6 +50,7 @@ import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenti
 import { Route as AuthenticatedStudentRegisterIndexRouteImport } from './routes/_authenticated/student/register/index'
 import { Route as AuthenticatedStudentRegisterSuccessRouteImport } from './routes/_authenticated/student/register/success'
 import { Route as AuthenticatedCoordinatorApproveRegistrationInternshipIdRouteImport } from './routes/_authenticated/coordinator/approve-registration/$internshipId'
+import { Route as AuthenticatedAdvisorReviewCommitmentCommitmentIdRouteImport } from './routes/_authenticated/advisor/review-commitment/$commitmentId'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -278,6 +279,12 @@ const AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute =
     path: '/approve-registration/$internshipId',
     getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
+const AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute =
+  AuthenticatedAdvisorReviewCommitmentCommitmentIdRouteImport.update({
+    id: '/review-commitment/$commitmentId',
+    path: '/review-commitment/$commitmentId',
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -317,6 +324,7 @@ export interface FileRoutesByFullPath {
   '/student/': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate/': typeof SupervisorEvaluateIndexRoute
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
+  '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   '/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/student/register/': typeof AuthenticatedStudentRegisterIndexRoute
@@ -354,6 +362,7 @@ export interface FileRoutesByTo {
   '/student': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate': typeof SupervisorEvaluateIndexRoute
   '/supervisor/verify': typeof SupervisorVerifyIndexRoute
+  '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   '/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/student/register': typeof AuthenticatedStudentRegisterIndexRoute
@@ -398,6 +407,7 @@ export interface FileRoutesById {
   '/_authenticated/student/': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate/': typeof SupervisorEvaluateIndexRoute
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
+  '/_authenticated/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/_authenticated/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   '/_authenticated/student/register/success': typeof AuthenticatedStudentRegisterSuccessRoute
   '/_authenticated/student/register/': typeof AuthenticatedStudentRegisterIndexRoute
@@ -442,6 +452,7 @@ export interface FileRouteTypes {
     | '/student/'
     | '/supervisor/evaluate/'
     | '/supervisor/verify/'
+    | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
     | '/student/register/success'
     | '/student/register/'
@@ -479,6 +490,7 @@ export interface FileRouteTypes {
     | '/student'
     | '/supervisor/evaluate'
     | '/supervisor/verify'
+    | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
     | '/student/register/success'
     | '/student/register'
@@ -522,6 +534,7 @@ export interface FileRouteTypes {
     | '/_authenticated/student/'
     | '/supervisor/evaluate/'
     | '/supervisor/verify/'
+    | '/_authenticated/advisor/review-commitment/$commitmentId'
     | '/_authenticated/coordinator/approve-registration/$internshipId'
     | '/_authenticated/student/register/success'
     | '/_authenticated/student/register/'
@@ -834,6 +847,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRouteImport
       parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
+    '/_authenticated/advisor/review-commitment/$commitmentId': {
+      id: '/_authenticated/advisor/review-commitment/$commitmentId'
+      path: '/review-commitment/$commitmentId'
+      fullPath: '/advisor/review-commitment/$commitmentId'
+      preLoaderRoute: typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
+    }
   }
 }
 
@@ -853,11 +873,14 @@ const AuthenticatedAdminRouteRouteWithChildren =
 
 interface AuthenticatedAdvisorRouteRouteChildren {
   AuthenticatedAdvisorIndexRoute: typeof AuthenticatedAdvisorIndexRoute
+  AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute: typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
 }
 
 const AuthenticatedAdvisorRouteRouteChildren: AuthenticatedAdvisorRouteRouteChildren =
   {
     AuthenticatedAdvisorIndexRoute: AuthenticatedAdvisorIndexRoute,
+    AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute:
+      AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute,
   }
 
 const AuthenticatedAdvisorRouteRouteWithChildren =
