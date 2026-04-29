@@ -9,18 +9,28 @@ import com.indefatigables.interngate.internship.report.InternshipReport;
 import com.indefatigables.interngate.internship.report.InternshipReportRepository;
 import com.indefatigables.interngate.mail.EmailService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class FinalizationService {
+
+    private static final Set<InternshipRegistrationStatus> DOCUMENT_VIEWABLE_STATUSES = Set.of(
+            InternshipRegistrationStatus.EVALUATION_SUBMITTED,
+            InternshipRegistrationStatus.FINALIZED_SUCCESSFUL,
+            InternshipRegistrationStatus.FINALIZED_UNSUCCESSFUL
+    );
 
     private final InternshipRegistrationRepository registrationRepository;
     private final InternshipReportRepository reportRepository;
@@ -49,12 +59,26 @@ public class FinalizationService {
         InternshipRegistration reg = registrationRepository.findById(registrationId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
 
-        if (reg.getStatus() != InternshipRegistrationStatus.EVALUATION_SUBMITTED) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Registration is not in EVALUATION_SUBMITTED status");
-        }
+        requireDocumentViewableStatus(reg);
 
         return buildResponseDTO(reg);
+    }
+
+    @Transactional(readOnly = true)
+    public Resource getReportDocument(Long registrationId) {
+        InternshipRegistration reg = registrationRepository.findById(registrationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Registration not found"));
+
+        requireDocumentViewableStatus(reg);
+
+        InternshipReport report = reportRepository.findByInternshipRegistrationId(registrationId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Report not found"));
+
+        if (report.getFilePath() == null || report.getFilePath().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Report file path not found");
+        }
+
+        return new FileSystemResource(Paths.get(report.getFilePath()));
     }
 
     /**
@@ -122,7 +146,6 @@ public class FinalizationService {
         if (report != null) {
             builder.reportId(report.getId())
                     .reportFileName(report.getOriginalFileName())
-                    .reportFilePath(report.getFilePath())
                     .reportSubmittedAt(report.getCreatedAt());
         }
 
@@ -156,6 +179,13 @@ public class FinalizationService {
         } else {
             emailService.sendFinalizationUnsuccessfulToStudent(
                     studentEmail, firstName, companyName, request.getFeedback());
+        }
+    }
+
+    private void requireDocumentViewableStatus(InternshipRegistration reg) {
+        if (!DOCUMENT_VIEWABLE_STATUSES.contains(reg.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Registration documents can only be viewed in EVALUATION_SUBMITTED, FINALIZED_SUCCESSFUL, or FINALIZED_UNSUCCESSFUL status");
         }
     }
 }

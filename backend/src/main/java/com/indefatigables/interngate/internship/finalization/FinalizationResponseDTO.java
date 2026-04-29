@@ -27,7 +27,6 @@ public class FinalizationResponseDTO {
     // Report info
     private Long reportId;
     private String reportFileName;
-    private String reportFilePath;
     private LocalDateTime reportSubmittedAt;
 
     // Evaluation summary — Section A (General Behavior)

@@ -2,6 +2,10 @@ package com.indefatigables.interngate.internship.finalization;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,6 +36,16 @@ public class FinalizationController {
     @PreAuthorize("hasRole('COORDINATOR')")
     public FinalizationResponseDTO getRegistrationDocuments(@PathVariable Long id) {
         return finalizationService.getRegistrationDocuments(id);
+    }
+
+    @GetMapping("/{id}/report-document")
+    @PreAuthorize("hasRole('COORDINATOR')")
+    public ResponseEntity<Resource> getReportDocument(@PathVariable Long id) {
+        Resource resource = finalizationService.getReportDocument(id);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(resource);
     }
 
     /**

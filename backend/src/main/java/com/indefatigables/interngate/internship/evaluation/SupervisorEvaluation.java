@@ -45,6 +45,7 @@ public class SupervisorEvaluation {
     private int finalGrade;
     private boolean isSuccessful;
 
+    @Lob
     @Column(columnDefinition = "TEXT")
     private String digitalSignature; // Base64 signature string
 
