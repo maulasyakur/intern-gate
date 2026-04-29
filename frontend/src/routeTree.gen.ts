@@ -34,6 +34,7 @@ import { Route as AuthenticatedCoordinatorIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdvisorIndexRouteImport } from './routes/_authenticated/advisor/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as SupervisorVerifySuccessRouteImport } from './routes/supervisor/verify/success'
+import { Route as SupervisorEvaluateSuccessRouteImport } from './routes/supervisor/evaluate/success'
 import { Route as AuthenticatedStudentSurveyRouteImport } from './routes/_authenticated/student/survey'
 import { Route as AuthenticatedStudentReportRouteImport } from './routes/_authenticated/student/report'
 import { Route as AuthenticatedStudentNotificationsRouteImport } from './routes/_authenticated/student/notifications'
@@ -182,6 +183,12 @@ const SupervisorVerifySuccessRoute = SupervisorVerifySuccessRouteImport.update({
   path: '/supervisor/verify/success',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupervisorEvaluateSuccessRoute =
+  SupervisorEvaluateSuccessRouteImport.update({
+    id: '/supervisor/evaluate/success',
+    path: '/supervisor/evaluate/success',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AuthenticatedStudentSurveyRoute =
   AuthenticatedStudentSurveyRouteImport.update({
     id: '/survey',
@@ -301,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/student/report': typeof AuthenticatedStudentReportRoute
   '/student/survey': typeof AuthenticatedStudentSurveyRoute
+  '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/advisor/': typeof AuthenticatedAdvisorIndexRoute
@@ -337,6 +345,7 @@ export interface FileRoutesByTo {
   '/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/student/report': typeof AuthenticatedStudentReportRoute
   '/student/survey': typeof AuthenticatedStudentSurveyRoute
+  '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/advisor': typeof AuthenticatedAdvisorIndexRoute
@@ -380,6 +389,7 @@ export interface FileRoutesById {
   '/_authenticated/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/_authenticated/student/report': typeof AuthenticatedStudentReportRoute
   '/_authenticated/student/survey': typeof AuthenticatedStudentSurveyRoute
+  '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/advisor/': typeof AuthenticatedAdvisorIndexRoute
@@ -423,6 +433,7 @@ export interface FileRouteTypes {
     | '/student/notifications'
     | '/student/report'
     | '/student/survey'
+    | '/supervisor/evaluate/success'
     | '/supervisor/verify/success'
     | '/admin/'
     | '/advisor/'
@@ -459,6 +470,7 @@ export interface FileRouteTypes {
     | '/student/notifications'
     | '/student/report'
     | '/student/survey'
+    | '/supervisor/evaluate/success'
     | '/supervisor/verify/success'
     | '/admin'
     | '/advisor'
@@ -501,6 +513,7 @@ export interface FileRouteTypes {
     | '/_authenticated/student/notifications'
     | '/_authenticated/student/report'
     | '/_authenticated/student/survey'
+    | '/supervisor/evaluate/success'
     | '/supervisor/verify/success'
     | '/_authenticated/admin/'
     | '/_authenticated/advisor/'
@@ -526,6 +539,7 @@ export interface RootRouteChildren {
   errors404Route: typeof errors404Route
   errors500Route: typeof errors500Route
   errors503Route: typeof errors503Route
+  SupervisorEvaluateSuccessRoute: typeof SupervisorEvaluateSuccessRoute
   SupervisorVerifySuccessRoute: typeof SupervisorVerifySuccessRoute
   SupervisorEvaluateIndexRoute: typeof SupervisorEvaluateIndexRoute
   SupervisorVerifyIndexRoute: typeof SupervisorVerifyIndexRoute
@@ -706,6 +720,13 @@ declare module '@tanstack/react-router' {
       path: '/supervisor/verify/success'
       fullPath: '/supervisor/verify/success'
       preLoaderRoute: typeof SupervisorVerifySuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/supervisor/evaluate/success': {
+      id: '/supervisor/evaluate/success'
+      path: '/supervisor/evaluate/success'
+      fullPath: '/supervisor/evaluate/success'
+      preLoaderRoute: typeof SupervisorEvaluateSuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/student/survey': {
@@ -955,6 +976,7 @@ const rootRouteChildren: RootRouteChildren = {
   errors404Route: errors404Route,
   errors500Route: errors500Route,
   errors503Route: errors503Route,
+  SupervisorEvaluateSuccessRoute: SupervisorEvaluateSuccessRoute,
   SupervisorVerifySuccessRoute: SupervisorVerifySuccessRoute,
   SupervisorEvaluateIndexRoute: SupervisorEvaluateIndexRoute,
   SupervisorVerifyIndexRoute: SupervisorVerifyIndexRoute,
