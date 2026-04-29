@@ -203,9 +203,13 @@ src/
 
 1. **Concurrent refresh stampede** — `lib/api.ts` middleware has no single-flight guard. Multiple simultaneous requests with no `accessToken` each fire an independent refresh → backend rotates tokens → all but first fail → broken session. Add a module-level `refreshPromise` variable.
 2. **`mustChangePassword` redirect** — login sends users with this flag to `/forgot-password` (a mock placeholder). Should go to `/auth/change-password`. Coordinator account `vance@cs.hacettepe.edu.tr` has this flag — blocks UC03 demo.
-3. **Coordinator approve button** — `onClick` calls `setAction('approve')` then immediately `handleAction()`. State hasn't updated yet → action is `null` → approve silently does nothing.
+3. **Coordinator approve button** — `onClick` calls `setAction('approve')` then immediately `handleAction()`. State hasn't updated yet → action is `null` → approve silently does nothing. *(Fixed in MR !37 for advisor/review-commitment and coordinator/finalize-registration.)*
 4. **`$api.DELETE` template literal** — `$api.DELETE(\`/api/v1/registrations/${id}\`)` bypasses type safety. Use `params.path` instead.
 5. **Multipart form data uploads** — openapi-fetch typegen generates wrong types (expects string, not File). Use `FormData` with type cast: `body: formData as unknown as { commitmentDocument: string }`. Field name must match backend `@RequestParam`.
+
+6. **PDF document view endpoints require auth, opened via `window.open`** — `review-commitment.tsx` opens `/api/v1/advisor/commitments/{id}/document` and `finalize-registration.tsx` opens `/api/v1/registrations/{id}/report-document` with `window.open()`, which sends no `Authorization` header → 401. Fix: fetch with `$api.GET`, get a blob URL, then open it. Affects UC08 advisor PDF view and UC07 report PDF view.
+7. **`hooks-finalize.ts` `useFinalizeInternship` is unused** — `finalize-registration.tsx` has its own inline `finalizeMutation` instead of consuming the hook. Remove the hook or use it.
+8. **`handleSignatureCapture` uses `prompt()`** — `features/supervisor/evaluation.tsx` captures digital signature via browser `prompt()`. Should use a canvas/signature-pad component for production.
 
 ## Commit Message Format
 

@@ -32,7 +32,6 @@ export function FinalizeRegistration() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [feedback, setFeedback] = useState('')
-  const [outcome, setOutcome] = useState<'SUCCESSFUL' | 'UNSUCCESSFUL' | null>(null)
 
   const { data: evaluatedRegistrations, isLoading: isEvaluatedLoading } = useQuery({
     queryKey: ['evaluated-registrations'],
@@ -74,20 +73,6 @@ export function FinalizeRegistration() {
   const registration = evaluatedRegistrations?.find(
     (r: FinalizationResponseDTO) => r.registrationId === Number(internshipId)
   )
-
-  const handleFinalize = () => {
-    if (!outcome) return
-
-    if (outcome === 'UNSUCCESSFUL' && !feedback) {
-      toast.error('Please add feedback for unsuccessful finalization')
-      return
-    }
-
-    finalizeMutation.mutate({
-      outcome,
-      feedback: feedback || undefined,
-    })
-  }
 
   const isPending = finalizeMutation.isPending
 
@@ -465,8 +450,14 @@ export function FinalizeRegistration() {
                 <Button
                   className='w-full'
                   onClick={() => {
-                    setOutcome('SUCCESSFUL')
-                    handleFinalize()
+                    if (outcome === 'UNSUCCESSFUL' && !feedback) {
+                      toast.error('Please add feedback for unsuccessful finalization')
+                      return
+                    }
+                    finalizeMutation.mutate({
+                      outcome: 'SUCCESSFUL',
+                      feedback: feedback || undefined,
+                    })
                   }}
                   disabled={isPending}
                 >
@@ -478,8 +469,14 @@ export function FinalizeRegistration() {
                   variant='destructive'
                   className='w-full'
                   onClick={() => {
-                    setOutcome('UNSUCCESSFUL')
-                    handleFinalize()
+                    if (!feedback) {
+                      toast.error('Please add feedback for unsuccessful finalization')
+                      return
+                    }
+                    finalizeMutation.mutate({
+                      outcome: 'UNSUCCESSFUL',
+                      feedback,
+                    })
                   }}
                   disabled={isPending}
                 >
