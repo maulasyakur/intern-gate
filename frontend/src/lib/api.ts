@@ -3,7 +3,7 @@ import type { paths } from '../types/api-typegen'
 import { useAuthStore } from '@/stores/auth-store'
 
 const BACKEND_URL =
-  import.meta.env.VITE_BACKEND_URL || 'https://localhost:8080/'
+  import.meta.env.VITE_BACKEND_URL || 'http://localhost:8080/'
 
 export const $api = createClient<paths>({ baseUrl: BACKEND_URL })
 
