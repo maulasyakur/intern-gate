@@ -132,6 +132,23 @@ public class EmailService {
         send(to, "Supervisor Rejected Internship — InternGate", "Dear Coordinator,", body);
     }
 
+    public void sendPasswordResetLink(String to, String resetToken) {
+      String resetUrl = "http://localhost:3000/auth/reset-password?token=" + resetToken;
+      String body = """
+            <p>A password reset was requested for your InternGate account.</p>
+            <p>Please click the button below to choose a new password. This link expires in 1 hour.</p>
+            <div style="text-align:center;margin:32px 0;">
+              <a href="%s" style="background:#5b52d6;color:#ffffff;text-decoration:none;padding:14px 32px;border-radius:8px;font-weight:600;font-size:15px;display:inline-block;">
+                Reset Password
+              </a>
+            </div>
+            <p style="color:#888;font-size:13px;">
+              If you did not request a password reset, you can safely ignore this email.
+            </p>
+            """.formatted(resetUrl);
+
+      send(to, "Password Reset Request — InternGate", "Hello,", body);
+    }
     private void send(String to, String subject, String greeting, String bodyHtml) {
         try {
             MimeMessage mime = mailSender.createMimeMessage();
