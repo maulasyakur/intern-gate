@@ -18,7 +18,9 @@ export function SignIn() {
         <CardHeader>
           <CardTitle className='text-lg tracking-tight'>Sign in</CardTitle>
           <CardDescription>
-            Enter your email and password below to log into your account <br />
+            Enter your emailllllllllllllllllllllllll and
+            passworddddddddddddddddddddddddddd below to log into your account{' '}
+            <br />
             Don't have an account?{' '}
             <Link
               to='/sign-up'
