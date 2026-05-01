@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import {
-  Building2,
-  CalendarClock,
-  CheckCircle2,
-  Clock,
-} from 'lucide-react'
+import { Building2, CalendarClock, CheckCircle2, Clock } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -72,12 +67,11 @@ type EvaluatedDisplay = {
   status: string
 }
 
-function mapEvaluatedToDisplay(
-  app: FinalizationResponseDTO
-): EvaluatedDisplay {
+function mapEvaluatedToDisplay(app: FinalizationResponseDTO): EvaluatedDisplay {
   return {
     id: app.registrationId!,
-    studentName: `${app.studentFirstName || ''} ${app.studentLastName || ''}`.trim(),
+    studentName:
+      `${app.studentFirstName || ''} ${app.studentLastName || ''}`.trim(),
     company: app.companyName || '',
     course: app.internshipType || '',
     evaluatedDate: app.evaluationSubmittedAt
@@ -164,36 +158,50 @@ function RegistrationRow({
   onReview: (id: number) => void
 }) {
   return (
-      <TableRow
-        className='cursor-pointer hover:bg-muted/50'
-        onClick={() => onReview(registration.id)}
-      >
-        <TableCell>
-          <div className='flex items-center gap-3'>
-            <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
-              {registration.studentName
-                .split(' ')
-                .map((n) => n[0])
-                .join('')}
+    <TableRow
+      className='cursor-pointer hover:bg-muted/50'
+      onClick={() => onReview(registration.id)}
+    >
+      <TableCell>
+        <div className='flex items-center gap-3'>
+          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
+            {registration.studentName
+              .split(' ')
+              .map((n) => n[0])
+              .join('')}
+          </div>
+          <div>
+            <div className='text-sm font-medium'>
+              {registration.studentName}
             </div>
-            <div>
-              <div className='text-sm font-medium'>{registration.studentName}</div>
-              <div className='text-xs text-muted-foreground'>{registration.studentId}</div>
+            <div className='text-xs text-muted-foreground'>
+              {registration.studentId}
             </div>
           </div>
-        </TableCell>
-        <TableCell className='text-sm'>{registration.company}</TableCell>
-        <TableCell>
-          <Badge variant='secondary'>{registration.course}</Badge>
-        </TableCell>
-        <TableCell className='text-sm text-muted-foreground'>{registration.duration}</TableCell>
-        <TableCell className='text-sm text-muted-foreground'>{registration.submittedDate}</TableCell>
-        <TableCell>
-          <Button size='sm' onClick={(e) => { e.stopPropagation(); onReview(registration.id) }}>
-            Review
-          </Button>
-        </TableCell>
-      </TableRow>
+        </div>
+      </TableCell>
+      <TableCell className='text-sm'>{registration.company}</TableCell>
+      <TableCell>
+        <Badge variant='secondary'>{registration.course}</Badge>
+      </TableCell>
+      <TableCell className='text-sm text-muted-foreground'>
+        {registration.duration}
+      </TableCell>
+      <TableCell className='text-sm text-muted-foreground'>
+        {registration.submittedDate}
+      </TableCell>
+      <TableCell>
+        <Button
+          size='sm'
+          onClick={(e) => {
+            e.stopPropagation()
+            onReview(registration.id)
+          }}
+        >
+          Review
+        </Button>
+      </TableCell>
+    </TableRow>
   )
 }
 
@@ -226,7 +234,9 @@ function EvaluatedRow({
       <TableCell>
         <Badge variant='secondary'>{evaluated.course}</Badge>
       </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>{evaluated.evaluatedDate}</TableCell>
+      <TableCell className='text-sm text-muted-foreground'>
+        {evaluated.evaluatedDate}
+      </TableCell>
       <TableCell className='text-sm text-muted-foreground'>
         {evaluated.finalGrade ?? 'N/A'}
       </TableCell>
@@ -234,7 +244,13 @@ function EvaluatedRow({
         <Badge variant='secondary'>{evaluated.status}</Badge>
       </TableCell>
       <TableCell>
-        <Button size='sm' onClick={(e) => { e.stopPropagation(); onFinalize(evaluated.id) }}>
+        <Button
+          size='sm'
+          onClick={(e) => {
+            e.stopPropagation()
+            onFinalize(evaluated.id)
+          }}
+        >
           Finalize
         </Button>
       </TableCell>
@@ -243,11 +259,17 @@ function EvaluatedRow({
 }
 
 export function CoordinatorDashboard() {
-  const [activeFilter, setActiveFilter] =
-    useState<'all' | 'BBM325' | 'BBM425'>('all')
+  const [activeFilter, setActiveFilter] = useState<'all' | 'BBM325' | 'BBM425'>(
+    'all'
+  )
   const navigate = useNavigate()
 
-  const { data: registrations, isLoading, isError, refetch } = useQuery({
+  const {
+    data: registrations,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
     queryKey: ['pending-registrations'],
     queryFn: async () => {
       const { data, error } = await $api.GET('/api/v1/registrations/pending')
@@ -256,7 +278,12 @@ export function CoordinatorDashboard() {
     },
   })
 
-  const { data: evaluatedData, isLoading: isEvaluatedLoading, isError: isEvaluatedError, refetch: refetchEvaluated } = useEvaluatedRegistrations()
+  const {
+    data: evaluatedData,
+    isLoading: isEvaluatedLoading,
+    isError: isEvaluatedError,
+    refetch: refetchEvaluated,
+  } = useEvaluatedRegistrations()
 
   const displayData = (registrations ?? []).map(mapRegistrationToDisplay)
   const evaluatedDisplay = (evaluatedData ?? []).map(mapEvaluatedToDisplay)
@@ -265,14 +292,6 @@ export function CoordinatorDashboard() {
     activeFilter === 'all'
       ? displayData
       : displayData.filter((app) => app.course === activeFilter)
-
-  const isLoadingAny = isLoading || isEvaluatedLoading
-  const isErrorAny = isError || isEvaluatedError
-
-  const refetchAll = () => {
-    refetch()
-    refetchEvaluated()
-  }
 
   return (
     <>
@@ -319,7 +338,8 @@ export function CoordinatorDashboard() {
               <div>
                 <CardTitle>Pending Registrations</CardTitle>
                 <CardDescription>
-                  Registrations submitted by students awaiting coordinator review
+                  Registrations submitted by students awaiting coordinator
+                  review
                 </CardDescription>
               </div>
               <div className='flex gap-2'>
@@ -374,7 +394,11 @@ export function CoordinatorDashboard() {
                         <p className='text-sm text-muted-foreground'>
                           Failed to load pending registrations
                         </p>
-                        <Button size='sm' variant='outline' onClick={() => refetch()}>
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() => refetch()}
+                        >
                           Retry
                         </Button>
                       </div>
@@ -387,7 +411,12 @@ export function CoordinatorDashboard() {
                     <RegistrationRow
                       key={reg.id}
                       registration={reg}
-                      onReview={(id) => navigate({ to: '/coordinator/approve-registration/$internshipId', params: { internshipId: String(id) } })}
+                      onReview={(id) =>
+                        navigate({
+                          to: '/coordinator/approve-registration/$internshipId',
+                          params: { internshipId: String(id) },
+                        })
+                      }
                     />
                   ))}
                 {!isLoading &&
@@ -411,7 +440,8 @@ export function CoordinatorDashboard() {
           <CardHeader>
             <CardTitle>Evaluated Internships</CardTitle>
             <CardDescription>
-              Internships with supervisor evaluation submitted, ready for finalization
+              Internships with supervisor evaluation submitted, ready for
+              finalization
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -441,7 +471,11 @@ export function CoordinatorDashboard() {
                         <p className='text-sm text-muted-foreground'>
                           Failed to load evaluated internships
                         </p>
-                        <Button size='sm' variant='outline' onClick={() => refetchEvaluated()}>
+                        <Button
+                          size='sm'
+                          variant='outline'
+                          onClick={() => refetchEvaluated()}
+                        >
                           Retry
                         </Button>
                       </div>
@@ -454,7 +488,12 @@ export function CoordinatorDashboard() {
                     <EvaluatedRow
                       key={ev.id}
                       evaluated={ev}
-                      onFinalize={(id) => navigate({ to: '/coordinator/finalize-registration/$internshipId', params: { internshipId: String(id) } })}
+                      onFinalize={(id) =>
+                        navigate({
+                          to: '/coordinator/finalize-registration/$internshipId',
+                          params: { internshipId: String(id) },
+                        })
+                      }
                     />
                   ))}
                 {!isEvaluatedLoading &&

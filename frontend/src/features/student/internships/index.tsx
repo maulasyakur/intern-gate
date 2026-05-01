@@ -249,7 +249,6 @@ export default function MyInternships() {
     async function fetchRegistrations() {
       try {
         const { data } = await $api.GET('/api/v1/registrations/my')
-        console.log(data)
         setRegistrations(data || [])
       } catch {
         toast.error('Failed to load registrations')
