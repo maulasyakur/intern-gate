@@ -91,10 +91,10 @@ Role redirects happen in `beforeLoad` hooks. `routes/index.tsx` handles role-bas
 | UC02 | `/_authenticated/student/register-internship/` | ✓ Done |
 | UC03 | `/_authenticated/coordinator/` | ✓ Done |
 | UC04 | `/supervisor/verify/` | ✓ Done |
-| UC05 | student my-internships page | placeholder — no API call |
-| UC06 | `/supervisor/evaluate/` | placeholder — mock data, not wired |
-| UC07 | coordinator dashboard | not started |
-| UC08 | `/_authenticated/advisor/` | not started |
+| UC05 | student my-internships page | ✓ Done |
+| UC06 | `/supervisor/evaluate/` | ✓ Done |
+| UC07 | coordinator dashboard | ✓ Done |
+| UC08 | `/_authenticated/advisor/` | ✓ Done |
 
 ## Critical Issues (Must Fix Before Demo)
 
