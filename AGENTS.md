@@ -31,10 +31,10 @@ cd frontend && npm run dev
 
 | Email | Password | Role | Notes |
 |-------|----------|------|-------|
-| vance@cs.hacettepe.edu.tr | VanceNeverDies! | COORDINATOR | mustChangePassword=true |
+| coordinator@cs.hacettepe.edu.tr | Coordinator123! | COORDINATOR | mustChangePassword=true |
 | g-freeman@cs.hacettepe.edu.tr | Crowbar1998! | STUDENT | academicYear=3, ACTIVE internship |
 | 3rdyear@cs.hacettepe.edu.tr | 3rdYear! | STUDENT | academicYear=3, for UC02/BBM425 |
-| iroh@cs.hacettepe.edu.tr | JasmineTea88! | ADVISOR | mustChangePassword=true |
+| advisor@cs.hacettepe.edu.tr | Advisor123! | ADVISOR | mustChangePassword=true |
 
 ## Critical Issues to Avoid
 

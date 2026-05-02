@@ -43,12 +43,12 @@ public class DataSeeder implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (userRepository.findByEmail("vance@cs.hacettepe.edu.tr").isEmpty()) {
+        if (userRepository.findByEmail("coordinator@cs.hacettepe.edu.tr").isEmpty()) {
             Coordinator coordinator = Coordinator.builder()
-                .firstName("Eli")
-                .lastName("Vance")
-                .email("vance@cs.hacettepe.edu.tr")
-                .password(passwordEncoder.encode("VanceNeverDies!"))
+                .firstName("Coordinator")
+                .lastName("Account")
+                .email("coordinator@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("Coordinator123!"))
                 .role(Role.COORDINATOR)
                 .mustChangePassword(true)
                 .build();
@@ -121,12 +121,12 @@ public class DataSeeder implements ApplicationRunner {
             System.out.println("[DataSeeder] Seeded first-year student account.");
         }
 
-        if (userRepository.findByEmail("iroh@cs.hacettepe.edu.tr").isEmpty()) {
+        if (userRepository.findByEmail("advisor@cs.hacettepe.edu.tr").isEmpty()) {
             Advisor advisor = Advisor.builder()
-                .firstName("Uncle")
-                .lastName("Iroh")
-                .email("iroh@cs.hacettepe.edu.tr")
-                .password(passwordEncoder.encode("JasmineTea88!"))
+                .firstName("Advisor")
+                .lastName("Account")
+                .email("advisor@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("Advisor123!"))
                 .role(Role.ADVISOR)
                 .mustChangePassword(true)
                 .build();
@@ -135,12 +135,12 @@ public class DataSeeder implements ApplicationRunner {
             System.out.println("[DataSeeder] Seeded default advisor account.");
         }
 
-        if (userRepository.findByEmail("gman@cs.hacettepe.edu.tr").isEmpty()) {
+        if (userRepository.findByEmail("admin@cs.hacettepe.edu.tr").isEmpty()) {
             Admin admin = Admin.builder()
-                .firstName("The")
-                .lastName("GMan")
-                .email("gman@cs.hacettepe.edu.tr")
-                .password(passwordEncoder.encode("GMAN2004!"))
+                .firstName("Admin")
+                .lastName("Account")
+                .email("admin@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("Admin123!"))
                 .role(Role.ADMIN)
                 .mustChangePassword(true)
                 .build();
@@ -166,7 +166,7 @@ public class DataSeeder implements ApplicationRunner {
             }
         });
 
-        advisorRepository.findByEmail("iroh@cs.hacettepe.edu.tr").ifPresent(iroh -> {
+        advisorRepository.findByEmail("advisor@cs.hacettepe.edu.tr").ifPresent(iroh -> {
             for (String studentEmail : List.of("g-freeman@cs.hacettepe.edu.tr", "3rdyear@cs.hacettepe.edu.tr")) {
                 studentRepository.findByEmail(studentEmail).ifPresent(student -> {
                     if (student.getAdvisor() == null) {

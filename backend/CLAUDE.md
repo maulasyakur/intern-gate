@@ -30,7 +30,7 @@ spring.mail.host=localhost
 jwt.secret=interngate-dev-jwt-secret-key-2026!!
 
 # Coordinator email for notifications (matches seeded account)
-interngate.coordinator.email=vance@cs.hacettepe.edu.tr
+interngate.coordinator.email=coordinator@cs.hacettepe.edu.tr
 ```
 
 Hardcode the DB credentials from your `.env` here — Maven does not read `.env` automatically like Docker Compose does.
@@ -79,7 +79,7 @@ Login as coordinator:
 ```bash
 curl -X POST http://localhost:8080/api/v1/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"email":"vance@cs.hacettepe.edu.tr","password":"VanceNeverDies!"}'
+  -d '{"email":"coordinator@cs.hacettepe.edu.tr","password":"Coordinator123!"}'
 ```
 
 Both return `{"token":"eyJ...","role":"...","mustChangePassword":...}`. Use the token on protected endpoints:
@@ -95,13 +95,13 @@ Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: fal
 
 | Role        | Email                           | Password          | Notes                                                                      |
 | ----------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------- |
-| COORDINATOR | `vance@cs.hacettepe.edu.tr`     | `VanceNeverDies!` | mustChangePassword=true                                                    |
+| COORDINATOR | `coordinator@cs.hacettepe.edu.tr` | `Coordinator123!` | mustChangePassword=true                                                    |
 | STUDENT     | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!`    | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
 | STUDENT     | `2ndyear@cs.hacettepe.edu.tr`   | `2ndYear!`        | academicYear=2                                                             |
 | STUDENT     | `3rdyear@cs.hacettepe.edu.tr`   | `3rdYear!`        | academicYear=3                                                             |
 | STUDENT     | `firstyear@cs.hacettepe.edu.tr` | `Test1234!`       | academicYear=1, mustChangePassword=true, blocked from UC02                 |
-| ADVISOR     | `iroh@cs.hacettepe.edu.tr`      | `JasmineTea88!`   | mustChangePassword=true                                                    |
-| ADMIN       | `gman@cs.hacettepe.edu.tr`      | `GMAN2004!`       | mustChangePassword=true                                                    |
+| ADVISOR     | `advisor@cs.hacettepe.edu.tr`   | `Advisor123!`     | mustChangePassword=true                                                    |
+| ADMIN       | `admin@cs.hacettepe.edu.tr`     | `Admin123!`       | mustChangePassword=true                                                    |
 
 Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 

@@ -99,7 +99,7 @@ Role redirects happen in `beforeLoad` hooks. `routes/index.tsx` handles role-bas
 ## Critical Issues (Must Fix Before Demo)
 
 1. **Concurrent refresh stampede** — `lib/api.ts` has no single-flight guard. Multiple parallel requests with no `accessToken` all try to refresh independently → backend rotates tokens → all but first fail → session breaks. Add module-level `refreshPromise`.
-2. **`mustChangePassword` wrong redirect** — login sends flagged users to `/forgot-password` (mock, does nothing). Should go to `/auth/change-password`. Coordinator account `vance@cs.hacettepe.edu.tr` is blocked by this.
+2. **`mustChangePassword` wrong redirect** — login sends flagged users to `/forgot-password` (mock, does nothing). Should go to `/auth/change-password`. Coordinator account `coordinator@cs.hacettepe.edu.tr` is blocked by this.
 3. **Coordinator approve button dead** — `onClick` calls `setAction('approve')` then `handleAction()` synchronously. State not yet updated → action is `null` → mutation never fires.
 4. **Multipart file upload** — openapi-fetch typegen generates wrong types for FormData. Cast required: `body: formData as unknown as { commitmentDocument: string }`. Field name must match backend `@RequestParam`.
 
