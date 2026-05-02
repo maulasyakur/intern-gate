@@ -272,11 +272,15 @@ export function ReviewCommitment() {
             </CardHeader>
             <CardContent>
               <Button
-                onClick={() => {
-                  window.open(
-                    `/api/v1/advisor/commitments/${commitment.id}/document`,
-                    '_blank'
+                onClick={async () => {
+                  const { data } = await $api.GET(
+                    '/api/v1/advisor/commitments/{id}/document',
+                    { params: { path: { id: commitment.id! } }, parseAs: 'blob' }
                   )
+                  if (data) {
+                    const url = URL.createObjectURL(data as Blob)
+                    window.open(url, '_blank')
+                  }
                 }}
               >
                 <FileText className='h-4 w-4 mr-2' />
