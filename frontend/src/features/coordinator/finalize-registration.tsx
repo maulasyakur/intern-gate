@@ -263,11 +263,15 @@ export function FinalizeRegistration() {
                     </div>
                   </div>
                   <Button
-                    onClick={() => {
-                      window.open(
-                        `/api/v1/registrations/${documents.registrationId}/report-document`,
-                        '_blank'
+                    onClick={async () => {
+                      const { data } = await $api.GET(
+                        '/api/v1/registrations/{id}/report-document',
+                        { params: { path: { id: documents.registrationId! } }, parseAs: 'blob' }
                       )
+                      if (data) {
+                        const url = URL.createObjectURL(data as Blob)
+                        window.open(url, '_blank')
+                      }
                     }}
                   >
                     <FileText className='h-4 w-4 mr-2' />
@@ -450,10 +454,6 @@ export function FinalizeRegistration() {
                 <Button
                   className='w-full'
                   onClick={() => {
-                    if (outcome === 'UNSUCCESSFUL' && !feedback) {
-                      toast.error('Please add feedback for unsuccessful finalization')
-                      return
-                    }
                     finalizeMutation.mutate({
                       outcome: 'SUCCESSFUL',
                       feedback: feedback || undefined,
