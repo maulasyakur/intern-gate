@@ -134,13 +134,51 @@
                         </configuration>
                     </execution>
                     <execution>
-                        <id>generate-internship</id>
+                        <id>generate-internship-evaluation</id>
                         <phase>process-classes</phase>
                         <goals><goal>generate</goal></goals>
                         <configuration>
-                            <outputFilename>internship-diagram.puml</outputFilename>
+                            <outputFilename>internship-evaluation-diagram.puml</outputFilename>
                             <scanPackages>
-                                <scanPackage>com.indefatigables.interngate.internship</scanPackage>
+                                <scanPackage>com.indefatigables.interngate.internship.evaluation</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-internship-finalization</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>internship-finalization-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.internship.finalization</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-internship-registration</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>internship-registration-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.internship.registration</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                            <hideFields>true</hideFields>
+                            <hideMethods>true</hideMethods>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-internship-report</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>internship-report-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.internship.report</scanPackage>
                             </scanPackages>
                             <outputDirectory>${project.basedir}/diagrams</outputDirectory>
                         </configuration>

@@ -1,0 +1,249 @@
+@startuml
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistration {
+	{field} +advisorFeedback : String
+	{field} +commitmentDocumentPath : String
+	{field} +companyAddress : String
+	{field} +companyName : String
+	{field} +coordinatorFeedback : String
+	{field} +createdAt : java.time.LocalDateTime
+	{field} +endDate : java.time.LocalDate
+	{field} +evaluationSubmittedAt : java.time.LocalDateTime
+	{field} +id : Long
+	{field} +isMultidisciplinary : Boolean
+	{field} +startDate : java.time.LocalDate
+	{field} +student : com.indefatigables.interngate.user.Student
+	{field} +supervisorEmail : String
+	{field} +supervisorFeedback : String
+	{field} +updatedAt : java.time.LocalDateTime
+	{method}  {static} -$default$status () : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder {
+	{field} -advisorFeedback : String
+	{field} -commitmentDocumentPath : String
+	{field} -companyAddress : String
+	{field} -companyName : String
+	{field} -coordinatorFeedback : String
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -endDate : java.time.LocalDate
+	{field} -evaluationSubmittedAt : java.time.LocalDateTime
+	{field} -id : Long
+	{field} -isMultidisciplinary : Boolean
+	{field} -startDate : java.time.LocalDate
+	{field} -status$set : boolean
+	{field} -student : com.indefatigables.interngate.user.Student
+	{field} -supervisorEmail : String
+	{field} -supervisorFeedback : String
+	{field} -updatedAt : java.time.LocalDateTime
+	{method} +advisorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +build () : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{method} +commitmentDocumentPath ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +companyAddress ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +companyName ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +coordinatorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +endDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +evaluationSubmittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +internshipType ( paramInternshipType1 : com.indefatigables.interngate.internship.registration.InternshipType ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +isMultidisciplinary ( paramBoolean1 : Boolean ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +startDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +status ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +student ( paramStudent1 : com.indefatigables.interngate.user.Student ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +supervisorEmail ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +supervisorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+	{method} +toString () : String
+	{method} +updatedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationController {
+	{method} +approve ( paramLong1 : Long ) : void
+	{method} +getMyRegistrations ( paramString1 : String ) : java.util.List
+	{method} +getPending () : java.util.List
+	{method} +reject ( paramLong1 : Long , paramReviewRequest2 : com.indefatigables.interngate.internship.registration.ReviewRequest ) : void
+	{method} +resubmitCommitmentDocument ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} +revision ( paramLong1 : Long , paramReviewRequest2 : com.indefatigables.interngate.internship.registration.ReviewRequest ) : void
+	{method} +submitRegistration ( paramString1 : String , paramInternshipRegistrationRequestDTO2 : com.indefatigables.interngate.internship.registration.InternshipRegistrationRequestDTO ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO
+	{method} +uploadCommitmentDocument ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} +withdrawRegistration ( paramString1 : String , paramLong2 : Long ) : void
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationMapper {
+	{method}  {static} +toResponseDTO ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO
+}
+
+
+interface com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository {
+	{method}  {abstract} +existsByStudentIdAndCompanyNameIgnoreCase ( paramLong1 : Long , paramString2 : String ) : boolean
+	{method}  {abstract} +findByIdAndStudent ( paramLong1 : Long , paramStudent2 : com.indefatigables.interngate.user.Student ) : java.util.Optional
+	{method}  {abstract} +findByStatus ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus ) : java.util.List
+	{method}  {abstract} +findByStatusAndStudentAdvisorEmail ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus , paramString2 : String ) : java.util.List
+	{method}  {abstract} +findByStudent ( paramStudent1 : com.indefatigables.interngate.user.Student ) : java.util.List
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationRequestDTO {
+	{field} +companyAddress : String
+	{field} +companyName : String
+	{field} +endDate : java.time.LocalDate
+	{field} +isMultidisciplinary : Boolean
+	{field} +startDate : java.time.LocalDate
+	{field} +supervisorEmail : String
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO {
+	{field} +advisorFeedback : String
+	{field} +commitmentDocumentPath : String
+	{field} +companyAddress : String
+	{field} +companyName : String
+	{field} +coordinatorFeedback : String
+	{field} +createdAt : java.time.LocalDateTime
+	{field} +endDate : java.time.LocalDate
+	{field} +evaluationSubmittedAt : java.time.LocalDateTime
+	{field} +id : Long
+	{field} +isMultidisciplinary : Boolean
+	{field} +startDate : java.time.LocalDate
+	{field} +supervisorEmail : String
+	{field} +supervisorFeedback : String
+	{field} +updatedAt : java.time.LocalDateTime
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder {
+	{field} -advisorFeedback : String
+	{field} -commitmentDocumentPath : String
+	{field} -companyAddress : String
+	{field} -companyName : String
+	{field} -coordinatorFeedback : String
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -endDate : java.time.LocalDate
+	{field} -evaluationSubmittedAt : java.time.LocalDateTime
+	{field} -id : Long
+	{field} -isMultidisciplinary : Boolean
+	{field} -startDate : java.time.LocalDate
+	{field} -supervisorEmail : String
+	{field} -supervisorFeedback : String
+	{field} -updatedAt : java.time.LocalDateTime
+	{method} +advisorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +build () : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO
+	{method} +commitmentDocumentPath ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +companyAddress ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +companyName ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +coordinatorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +endDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +evaluationSubmittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +internshipType ( paramInternshipType1 : com.indefatigables.interngate.internship.registration.InternshipType ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +isMultidisciplinary ( paramBoolean1 : Boolean ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +startDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +status ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +supervisorEmail ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +supervisorFeedback ( paramString1 : String ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+	{method} +toString () : String
+	{method} +updatedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder
+}
+
+
+class com.indefatigables.interngate.internship.registration.InternshipRegistrationService {
+	{field} {static} -MAX_FILE_SIZE : long
+	{field} {static} -PUBLIC_HOLIDAYS : java.util.Set
+	{field} {static} -SECURE_RANDOM : java.security.SecureRandom
+	{field} -commitmentUploadDir : String
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
+	{field} -expiryMinutes : int
+	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
+	{field} -supervisorTokenRepository : com.indefatigables.interngate.token.SupervisorTokenRepository
+	{method} +approve ( paramLong1 : Long ) : void
+	{method} -countWorkingDays ( paramLocalDate1 : java.time.LocalDate , paramLocalDate2 : java.time.LocalDate ) : long
+	{method} +getMyRegistrations ( paramString1 : String ) : java.util.List
+	{method} +getPendingRegistrations () : java.util.List
+	{method} -getStudentByEmail ( paramString1 : String ) : com.indefatigables.interngate.user.Student
+	{method} -isWorkingDay ( paramLocalDate1 : java.time.LocalDate ) : boolean
+	{method} +reject ( paramLong1 : Long , paramString2 : String ) : void
+	{method} +requestRevision ( paramLong1 : Long , paramString2 : String ) : void
+	{method} +resubmitCommitmentDocument ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} -saveCommitmentFileToDisk ( paramMultipartFile1 : org.springframework.web.multipart.MultipartFile , paramLong2 : Long , paramLong3 : Long ) : String
+	{method} +submitRegistration ( paramString1 : String , paramInternshipRegistrationRequestDTO2 : com.indefatigables.interngate.internship.registration.InternshipRegistrationRequestDTO ) : com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO
+	{method} +triggerSupervisorFlow ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : void
+	{method} +uploadCommitmentDocument ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} -validateCommitmentFile ( paramMultipartFile1 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} -validateCompanyDuplicate ( paramStudent1 : com.indefatigables.interngate.user.Student , paramString2 : String ) : void
+	{method} -validateDates ( paramLocalDate1 : java.time.LocalDate , paramLocalDate2 : java.time.LocalDate ) : void
+	{method} -validateMinimumWorkingDays ( paramLocalDate1 : java.time.LocalDate , paramLocalDate2 : java.time.LocalDate ) : void
+	{method} -validateStudentEligibility ( paramStudent1 : com.indefatigables.interngate.user.Student ) : void
+	{method} +withdrawRegistration ( paramString1 : String , paramLong2 : Long ) : void
+}
+
+
+enum com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus {
+	{field} +ACTIVE
+	{field} +ADVISOR_REJECTED
+	{field} +ADVISOR_REVISION_REQUIRED
+	{field} +APPROVED
+	{field} +AWAITING_ADVISOR
+	{field} +AWAITING_SUPERVISOR
+	{field} +EVALUATION_SUBMITTED
+	{field} +FINALIZED_SUCCESSFUL
+	{field} +FINALIZED_UNSUCCESSFUL
+	{field} +PENDING
+	{field} +REJECTED
+	{field} +REPORT_SUBMITTED
+	{field} +REVISION_REQUIRED
+	{field} +SUPERVISOR_REJECTED
+}
+
+
+enum com.indefatigables.interngate.internship.registration.InternshipType {
+	{field} +BBM325
+	{field} +BBM425
+}
+
+
+class com.indefatigables.interngate.internship.registration.ReviewRequest {
+	{field} -feedback : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +feedback () : String
+	{method} +hashCode () : int
+	{method} +status () : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus
+	{method} +toString () : String
+}
+
+
+
+
+com.indefatigables.interngate.internship.registration.InternshipRegistration -->  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
+com.indefatigables.interngate.internship.registration.InternshipRegistration -->  com.indefatigables.interngate.internship.registration.InternshipType : internshipType
+com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder -->  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status$value
+com.indefatigables.interngate.internship.registration.InternshipRegistration$InternshipRegistrationBuilder -->  com.indefatigables.interngate.internship.registration.InternshipType : internshipType
+com.indefatigables.interngate.internship.registration.InternshipRegistrationController *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationService : internshipRegistrationService
+com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO -->  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
+com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO -->  com.indefatigables.interngate.internship.registration.InternshipType : internshipType
+com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder -->  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
+com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder -->  com.indefatigables.interngate.internship.registration.InternshipType : internshipType
+com.indefatigables.interngate.internship.registration.InternshipRegistrationService *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository : internshipRegistrationRepository
+com.indefatigables.interngate.internship.registration.ReviewRequest *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
+
+hide fields
+hide methods
+
+@enduml
