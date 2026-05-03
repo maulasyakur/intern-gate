@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.indefatigables</groupId>
 	<artifactId>interngate</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.0.5-SNAPSHOT</version>
 	<name/>
 	<description/>
 	<url/>
@@ -117,30 +117,60 @@
 	<build>
 		<plugins>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<annotationProcessorPaths>
-						<path>
-							<groupId>org.projectlombok</groupId>
-							<artifactId>lombok</artifactId>
-						</path>
-					</annotationProcessorPaths>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>org.springframework.boot</groupId>
-				<artifactId>spring-boot-maven-plugin</artifactId>
-				<configuration>
-					<excludes>
-						<exclude>
-							<groupId>org.projectlombok</groupId>
-							<artifactId>lombok</artifactId>
-						</exclude>
-					</excludes>
-				</configuration>
-			</plugin>
+                <groupId>de.elnarion.maven</groupId>
+                <artifactId>plantuml-generator-maven-plugin</artifactId>
+                <version>2.3.0</version>
+                <executions>
+                    <execution>
+                        <id>generate-auth</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>auth-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.auth</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-internship</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>internship-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.internship</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-user</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>user-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.user</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>generate-token</id>
+                        <phase>process-classes</phase>
+                        <goals><goal>generate</goal></goals>
+                        <configuration>
+                            <outputFilename>token-diagram.puml</outputFilename>
+                            <scanPackages>
+                                <scanPackage>com.indefatigables.interngate.token</scanPackage>
+                            </scanPackages>
+                            <outputDirectory>${project.basedir}/diagrams</outputDirectory>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
 		</plugins>
 	</build>
-
 </project>

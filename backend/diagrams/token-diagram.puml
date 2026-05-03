@@ -1,0 +1,125 @@
+@startuml
+
+class com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO {
+	{field} +companyAddress : String
+	{field} +companyName : String
+	{field} +endDate : java.time.LocalDate
+	{field} +id : Long
+	{field} +startDate : java.time.LocalDate
+	{field} +status : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus
+	{field} +studentFirstName : String
+	{field} +studentLastName : String
+	{method}  {static} +builder () : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder {
+	{field} -companyAddress : String
+	{field} -companyName : String
+	{field} -endDate : java.time.LocalDate
+	{field} -id : Long
+	{field} -startDate : java.time.LocalDate
+	{field} -status : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus
+	{field} -studentFirstName : String
+	{field} -studentLastName : String
+	{method} +build () : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO
+	{method} +companyAddress ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +companyName ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +endDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +startDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +status ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +studentFirstName ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +studentLastName ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO$SupervisorRegistrationDetailsDTOBuilder
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.token.SupervisorRejectRequest {
+	{field} +feedback : String
+	{field} +otp : String
+	{field} +token : String
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.token.SupervisorToken {
+	{field} +accessToken : String
+	{field} +expiresAt : java.time.LocalDateTime
+	{field} +id : Long
+	{field} +registration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} +verificationCode : String
+	{method}  {static} +builder () : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder {
+	{field} -accessToken : String
+	{field} -expiresAt : java.time.LocalDateTime
+	{field} -id : Long
+	{field} -registration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} -verificationCode : String
+	{method} +accessToken ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+	{method} +build () : com.indefatigables.interngate.token.SupervisorToken
+	{method} +expiresAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+	{method} +registration ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+	{method} +toString () : String
+	{method} +verificationCode ( paramString1 : String ) : com.indefatigables.interngate.token.SupervisorToken$SupervisorTokenBuilder
+}
+
+
+class com.indefatigables.interngate.token.SupervisorTokenController {
+	{method} +confirm ( paramSupervisorVerifyRequest1 : com.indefatigables.interngate.token.SupervisorVerifyRequest ) : org.springframework.http.ResponseEntity
+	{method} +reject ( paramSupervisorRejectRequest1 : com.indefatigables.interngate.token.SupervisorRejectRequest ) : org.springframework.http.ResponseEntity
+	{method} +validate ( paramString1 : String ) : org.springframework.http.ResponseEntity
+	{method} +verify ( paramSupervisorVerifyRequest1 : com.indefatigables.interngate.token.SupervisorVerifyRequest ) : org.springframework.http.ResponseEntity
+}
+
+
+interface com.indefatigables.interngate.token.SupervisorTokenRepository {
+	{method}  {abstract} +findByAccessToken ( paramString1 : String ) : java.util.Optional
+}
+
+
+class com.indefatigables.interngate.token.SupervisorTokenService {
+	{field} -coordinatorEmail : String
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
+	{field} -internshipRegistrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
+	{method} +confirm ( paramString1 : String , paramString2 : String ) : void
+	{method} -findValidToken ( paramString1 : String , paramString2 : String ) : com.indefatigables.interngate.token.SupervisorToken
+	{method} +reject ( paramString1 : String , paramString2 : String , paramString3 : String ) : void
+	{method} -toDetailsDTO ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO
+	{method} +validateToken ( paramString1 : String ) : void
+	{method} +verify ( paramString1 : String , paramString2 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO
+}
+
+
+class com.indefatigables.interngate.token.SupervisorVerifyRequest {
+	{field} +otp : String
+	{field} +token : String
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+
+
+com.indefatigables.interngate.token.SupervisorTokenController *--  com.indefatigables.interngate.token.SupervisorTokenService : supervisorTokenService
+com.indefatigables.interngate.token.SupervisorTokenService *--  com.indefatigables.interngate.token.SupervisorTokenRepository : supervisorTokenRepository
+
+
+@enduml
