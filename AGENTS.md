@@ -26,6 +26,7 @@ cd frontend; npm run dev
 ## Shell (PowerShell)
 
 Chain commands with `;` not `&&`:
+
 ```powershell
 cd frontend; npm run lint    # ✓
 cd frontend && npm run lint  # ✗ fails in PS 5.1
@@ -33,16 +34,16 @@ cd frontend && npm run lint  # ✗ fails in PS 5.1
 
 ## Commands
 
-| Task | Command |
-|------|---------|
-| Frontend dev | `cd frontend; npm run dev` |
-| Lint | `cd frontend; npm run lint` |
-| Format | `cd frontend; npm run format` |
-| Type check | `cd frontend; npx tsc -b --noEmit` |
-| API typegen | `cd frontend; npm run typegen` (from backend at localhost:8080) |
-| Backend build | `cd backend; ./mvnw clean package` |
-| Backend tests | `cd backend; ./mvnw test` |
-| DB reset | `docker compose down -v; docker compose up db mailpit` |
+| Task          | Command                                                         |
+| ------------- | --------------------------------------------------------------- |
+| Frontend dev  | `cd frontend; npm run dev`                                      |
+| Lint          | `cd frontend; npm run lint`                                     |
+| Format        | `cd frontend; npm run format`                                   |
+| Type check    | `cd frontend; npx tsc -b --noEmit`                              |
+| API typegen   | `cd frontend; npm run typegen` (from backend at localhost:8080) |
+| Backend build | `cd backend; ./mvnw clean package`                              |
+| Backend tests | `cd backend; ./mvnw test`                                       |
+| DB reset      | `docker compose down -v; docker compose up db mailpit`          |
 
 ## Key Architecture
 
@@ -79,15 +80,76 @@ cd frontend && npm run lint  # ✗ fails in PS 5.1
 
 ## Seeded Accounts
 
-| Email | Password | Role | Notes |
-|-------|----------|------|-------|
-| coordinator@cs.hacettepe.edu.tr | Coordinator123! | COORDINATOR | mustChangePassword=true |
-| g-freeman@cs.hacettepe.edu.tr | Crowbar1998! | STUDENT | year=3, ACTIVE internship |
-| 3rdyear@cs.hacettepe.edu.tr | 3rdYear! | STUDENT | year=3 |
-| advisor@cs.hacettepe.edu.tr | Advisor123! | ADVISOR | mustChangePassword=true |
-| admin@cs.hacettepe.edu.tr | Admin123! | ADMIN | mustChangePassword=true |
+| Email                           | Password        | Role        | Notes                     |
+| ------------------------------- | --------------- | ----------- | ------------------------- |
+| coordinator@cs.hacettepe.edu.tr | Coordinator123! | COORDINATOR | mustChangePassword=true   |
+| g-freeman@cs.hacettepe.edu.tr   | Crowbar1998!    | STUDENT     | year=3, ACTIVE internship |
+| 3rdyear@cs.hacettepe.edu.tr     | 3rdYear!        | STUDENT     | year=3                    |
+| advisor@cs.hacettepe.edu.tr     | Advisor123!     | ADVISOR     | mustChangePassword=true   |
 
-Full table (including `firstyear`, `2ndyear`) in `backend/CLAUDE.md`.
+## Critical Issues to Avoid
+
+1. **UC02 file upload**: The backend expects multipart field `commitmentDocument` (not `file`). Use `FormData` and cast to bypass openapi-fetch typegen: `body: formData as unknown as { commitmentDocument: string }`
+2. **mustChangePassword redirect**: Login currently redirects to wrong page. Use `/auth/change-password` not `/forgot-password`
+3. **Coordinator approve button dead**: `setAction` is async — use `useEffect` or pass callback directly
+4. **Refresh stampede**: `lib/api.ts` has no single-flight guard for concurrent token refreshes — parallel requests will fail
+
+## API Patterns
+
+- Public routes (no JWT): `/api/v1/auth/**`, `/api/v1/supervisor/**`
+- Supervisor portal: uses separate `supervisorApi` client (no auth header)
+- openapi-fetch: Always use `params.path` for path params — never template literals
+- **Supervisor evaluation flow**: `validate` (GET, check token) → `verify` (POST, OTP) → `submit` (POST, evaluation data). Rating values: UI text maps to integers 1-5 (Poor=1, Needs Improvement=2, Satisfactory=3, Good=4, Excellent=5)
+
+## Shell Syntax (PowerShell)
+
+Bash tool uses PowerShell. Chain commands with `;` not `&&`:
+
+```powershell
+# Wrong
+cd dir && npm run lint
+
+# Correct
+cd dir; npm run lint
+```
+
+## DB Migrations
+
+When adding new `InternshipRegistrationStatus` values, run manual ALTER (Hibernate doesn't update check constraints):
+
+```sql
+ALTER TABLE internship_registrations DROP CONSTRAINT internship_registrations_status_check;
+ALTER TABLE internship_registrations ADD CONSTRAINT internship_registrations_status_check
+  CHECK (status::text = ANY (ARRAY['PENDING','APPROVED','REJECTED','REVISION_REQUIRED','AWAITING_SUPERVISOR','ACTIVE','SUPERVISOR_REJECTED','REPORT_SUBMITTED','EVALUATION_SUBMITTED','FINALIZED_SUCCESSFUL','FINALIZED_UNSUCCESSFUL','AWAITING_ADVISOR','ADVISOR_REJECTED','ADVISOR_REVISION_REQUIRED']::text[]));
+```
+
+## UC Status
+
+| UC        | Status      |
+| --------- | ----------- |
+| UC01-UC06 | Done        |
+| UC07      | Done        |
+| UC08      | Done        |
+| UC09      | Done        |
+| UC10      | Not started |
+| UC11      | Not started |
+| UC12      | Not started |
+| UC13      | Not started |
+| UC14      | Not started |
+| UC15      | Not started |
+| UC16      | Not started |
+
+## Commands
+
+```bash
+# Frontend
+cd frontend; npm run lint    # ESLint (use ; not && in PowerShell)
+cd frontend; npm run format  # Prettier write
+cd frontend; npm run typegen # Regenerate API types from backend
+
+# Backend
+cd backend; ./mvnw clean package  # Build JAR
+```
 
 ## See Also
 
