@@ -80,12 +80,17 @@ cd frontend && npm run lint  # ✗ fails in PS 5.1
 
 ## Seeded Accounts
 
-| Email                           | Password        | Role        | Notes                     |
-| ------------------------------- | --------------- | ----------- | ------------------------- |
-| coordinator@cs.hacettepe.edu.tr | Coordinator123! | COORDINATOR | mustChangePassword=true   |
-| g-freeman@cs.hacettepe.edu.tr   | Crowbar1998!    | STUDENT     | year=3, ACTIVE internship |
-| 3rdyear@cs.hacettepe.edu.tr     | 3rdYear!        | STUDENT     | year=3                    |
-| advisor@cs.hacettepe.edu.tr     | Advisor123!     | ADVISOR     | mustChangePassword=true   |
+| Role        | Email                           | Password        | Notes                                                                      |
+| ----------- | ------------------------------- | --------------- | -------------------------------------------------------------------------- |
+| COORDINATOR | coordinator@cs.hacettepe.edu.tr | Coordinator123! | mustChangePassword=true                                                    |
+| STUDENT     | g-freeman@cs.hacettepe.edu.tr   | Crowbar1998!    | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
+| STUDENT     | 2ndyear@cs.hacettepe.edu.tr     | 2ndYear!        | academicYear=2                                                             |
+| STUDENT     | 3rdyear@cs.hacettepe.edu.tr     | 3rdYear!        | academicYear=3                                                             |
+| STUDENT     | firstyear@cs.hacettepe.edu.tr   | Test1234!       | academicYear=1, mustChangePassword=true, blocked from UC02                 |
+| ADVISOR     | advisor@cs.hacettepe.edu.tr     | Advisor123!     | mustChangePassword=true                                                    |
+| ADMIN       | admin@cs.hacettepe.edu.tr       | Admin123!       | mustChangePassword=true                                                    |
+
+Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 
 ## Critical Issues to Avoid
 
