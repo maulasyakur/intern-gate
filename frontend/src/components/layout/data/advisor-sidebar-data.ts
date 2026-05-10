@@ -1,6 +1,5 @@
-import { LayoutDashboard, Calendar, Newspaper } from 'lucide-react'
+import { LayoutDashboard, Calendar, Newspaper, HelpCircle } from 'lucide-react'
 import { type SidebarData } from '../types'
-import { QuestionMarkCircledIcon } from '@radix-ui/react-icons'
 
 export const advisorSidebarData: SidebarData = {
   navGroups: [
@@ -29,8 +28,8 @@ export const advisorSidebarData: SidebarData = {
       items: [
         {
           title: 'Help & Guidelines',
-          icon: QuestionMarkCircledIcon,
-          url: '/advisor/help-guidelines',
+          icon: HelpCircle,
+          url: '/coordinator/faq',
         },
       ],
     },

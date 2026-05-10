@@ -48,7 +48,7 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
-import { Route as AuthenticatedCoordinatorDeadlinesRouteImport } from './routes/_authenticated/coordinator/deadlines'
+import { Route as AuthenticatedCoordinatorFaqRouteImport } from './routes/_authenticated/coordinator/faq'
 import { Route as AuthenticatedStudentRegisterIndexRouteImport } from './routes/_authenticated/student/register/index'
 import { Route as AuthenticatedStudentRegisterSuccessRouteImport } from './routes/_authenticated/student/register/success'
 import { Route as AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRouteImport } from './routes/_authenticated/coordinator/finalize-registration/$internshipId'
@@ -269,10 +269,10 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedCoordinatorDeadlinesRoute =
-  AuthenticatedCoordinatorDeadlinesRouteImport.update({
-    id: '/deadlines',
-    path: '/deadlines',
+const AuthenticatedCoordinatorFaqRoute =
+  AuthenticatedCoordinatorFaqRouteImport.update({
+    id: '/faq',
+    path: '/faq',
     getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
 const AuthenticatedStudentRegisterIndexRoute =
@@ -324,7 +324,7 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
-  '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
+  '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -365,7 +365,7 @@ export interface FileRoutesByTo {
   '/500': typeof errors500Route
   '/503': typeof errors503Route
   '/': typeof AuthenticatedIndexRoute
-  '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
+  '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -413,7 +413,7 @@ export interface FileRoutesById {
   '/(errors)/500': typeof errors500Route
   '/(errors)/503': typeof errors503Route
   '/_authenticated/': typeof AuthenticatedIndexRoute
-  '/_authenticated/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
+  '/_authenticated/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -461,7 +461,7 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
-    | '/coordinator/deadlines'
+    | '/coordinator/faq'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -502,7 +502,7 @@ export interface FileRouteTypes {
     | '/500'
     | '/503'
     | '/'
-    | '/coordinator/deadlines'
+    | '/coordinator/faq'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -549,7 +549,7 @@ export interface FileRouteTypes {
     | '/(errors)/500'
     | '/(errors)/503'
     | '/_authenticated/'
-    | '/_authenticated/coordinator/deadlines'
+    | '/_authenticated/coordinator/faq'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -872,11 +872,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/coordinator/deadlines': {
-      id: '/_authenticated/coordinator/deadlines'
-      path: '/deadlines'
-      fullPath: '/coordinator/deadlines'
-      preLoaderRoute: typeof AuthenticatedCoordinatorDeadlinesRouteImport
+    '/_authenticated/coordinator/faq': {
+      id: '/_authenticated/coordinator/faq'
+      path: '/faq'
+      fullPath: '/coordinator/faq'
+      preLoaderRoute: typeof AuthenticatedCoordinatorFaqRouteImport
       parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
     '/_authenticated/student/register/': {
@@ -949,7 +949,7 @@ const AuthenticatedAdvisorRouteRouteWithChildren =
   )
 
 interface AuthenticatedCoordinatorRouteRouteChildren {
-  AuthenticatedCoordinatorDeadlinesRoute: typeof AuthenticatedCoordinatorDeadlinesRoute
+  AuthenticatedCoordinatorFaqRoute: typeof AuthenticatedCoordinatorFaqRoute
   AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
@@ -957,8 +957,7 @@ interface AuthenticatedCoordinatorRouteRouteChildren {
 
 const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteRouteChildren =
   {
-    AuthenticatedCoordinatorDeadlinesRoute:
-      AuthenticatedCoordinatorDeadlinesRoute,
+    AuthenticatedCoordinatorFaqRoute: AuthenticatedCoordinatorFaqRoute,
     AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
     AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute:
       AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute,

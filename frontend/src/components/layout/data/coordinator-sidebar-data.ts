@@ -72,11 +72,11 @@ export const coordinatorSidebarData: SidebarData = {
           icon: TrendingUp,
           url: '/coordinator/statistics',
         },
-        {
-          title: 'Announcements',
-          icon: PlusSquare,
-          url: '/coordinator/announcements',
-        },
+{
+            title: 'FAQ & Announcements',
+            icon: PlusSquare,
+            url: '/coordinator/faq',
+          },
       ],
     },
   ],

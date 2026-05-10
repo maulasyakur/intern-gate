@@ -4,10 +4,10 @@ import {
   UserRound,
   File,
   Wrench,
+  HelpCircle,
   LucideMessageSquareWarning,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
-import { QuestionMarkCircledIcon } from '@radix-ui/react-icons'
 
 export const adminSidebarData: SidebarData = {
   navGroups: [
@@ -56,8 +56,8 @@ export const adminSidebarData: SidebarData = {
         },
         {
           title: 'Help & Support',
-          icon: QuestionMarkCircledIcon,
-          url: '/admin/help-support',
+          icon: HelpCircle,
+          url: '/coordinator/faq',
         },
       ],
     },
