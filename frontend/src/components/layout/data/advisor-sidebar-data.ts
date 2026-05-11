@@ -1,4 +1,4 @@
-import { LayoutDashboard, Calendar, Newspaper, HelpCircle } from 'lucide-react'
+import { LayoutDashboard, Calendar, Newspaper } from 'lucide-react'
 import { type SidebarData } from '../types'
 
 export const advisorSidebarData: SidebarData = {
@@ -20,16 +20,6 @@ export const advisorSidebarData: SidebarData = {
           title: 'Approval History',
           icon: Calendar,
           url: '/advisor/approval-history',
-        },
-      ],
-    },
-    {
-      title: 'Support',
-      items: [
-        {
-          title: 'Help & Guidelines',
-          icon: HelpCircle,
-          url: '/coordinator/faq',
         },
       ],
     },

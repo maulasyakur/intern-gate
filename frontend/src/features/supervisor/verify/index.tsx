@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, X } from 'lucide-react'
+import { Check, X, HelpCircle, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -49,6 +49,65 @@ interface RegistrationDetails {
 const otpSchema = z.object({
   otp: z.string().min(6, 'Please enter the 6-digit code.').max(6),
 })
+
+type VerifyFaqItem = {
+  id: string
+  question: string
+  answer: string
+}
+
+const verifyFaqItems: VerifyFaqItem[] = [
+  {
+    id: '1',
+    question: 'How long is this link valid?',
+    answer:
+      'This verification link is valid for 72 hours (3 days) from the time the email was sent. After this period, the link will expire and you will need to contact the internship coordinator.',
+  },
+  {
+    id: '2',
+    question: 'What happens if I accept the supervision?',
+    answer:
+      'By accepting, you confirm that you are willing to supervise this student at your organization. The student and coordinator will be notified, and the internship status will be updated to "Active". You will later receive a second link to submit a final evaluation report.',
+  },
+  {
+    id: '3',
+    question: 'What happens if I reject the application?',
+    answer:
+      'If you reject the supervision, you must provide a reason. The student will be notified and the coordinator will review the rejection. You cannot undo this action once submitted.',
+  },
+  {
+    id: '4',
+    question: 'Can I edit my decision after submitting?',
+    answer:
+      'No, once your decision is submitted it cannot be changed. Please review all student details carefully before confirming or rejecting.',
+  },
+  {
+    id: '5',
+    question: 'Who should I contact for issues?',
+    answer:
+      'Contact the internship coordinator at coordinator@cs.hacettepe.edu.tr for any technical problems or questions about this verification process.',
+  },
+]
+
+function VerifyFaqItem({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className='border-b border-border/50 last:border-0'>
+      <button
+        type='button'
+        onClick={() => setIsOpen(!isOpen)}
+        className='flex w-full items-center justify-between py-3 text-left text-sm font-medium hover:text-foreground/80'
+      >
+        <span>{question}</span>
+        <ChevronDown
+          className={`h-4 w-4 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {isOpen && <div className='pb-3 text-sm text-muted-foreground'>{answer}</div>}
+    </div>
+  )
+}
 
 export function SupervisorVerify() {
   const navigate = useNavigate()
@@ -496,16 +555,21 @@ export function SupervisorVerify() {
               </Card>
 
               <Card>
-                <CardHeader>
-                  <CardTitle>Need Help?</CardTitle>
+                <CardHeader className='pb-2'>
+                  <div className='flex items-center gap-3'>
+                    <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-950'>
+                      <HelpCircle className='h-4 w-4 text-purple-600' />
+                    </div>
+                    <div>
+                      <CardTitle className='text-sm'>Help & FAQ</CardTitle>
+                      <CardDescription>Common questions about the verification process</CardDescription>
+                    </div>
+                  </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="text-sm text-muted-foreground">
-                    <p className="mb-2">
-                      Questions about this process? Contact the internship
-                      coordinator or visit the Help Centre.
-                    </p>
-                  </div>
+                  {verifyFaqItems.map((item) => (
+                    <VerifyFaqItem key={item.id} question={item.question} answer={item.answer} />
+                  ))}
                 </CardContent>
               </Card>
             </div>

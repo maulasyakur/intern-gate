@@ -4,8 +4,6 @@ import {
   UserRound,
   File,
   Wrench,
-  HelpCircle,
-  LucideMessageSquareWarning,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -51,13 +49,8 @@ export const adminSidebarData: SidebarData = {
       items: [
         {
           title: 'System Settings',
-          icon: LucideMessageSquareWarning,
+          icon: Wrench,
           url: '/admin/system-settings',
-        },
-        {
-          title: 'Help & Support',
-          icon: HelpCircle,
-          url: '/coordinator/faq',
         },
       ],
     },

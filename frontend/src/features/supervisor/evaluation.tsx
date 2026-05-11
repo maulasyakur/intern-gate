@@ -3,7 +3,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, FileText, Upload, Loader2 } from 'lucide-react'
+import { Check, FileText, Upload, Loader2, HelpCircle, ChevronDown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -75,6 +75,65 @@ const evaluationSchema = z.object({
 })
 
 type EvaluationFormData = z.infer<typeof evaluationSchema>
+
+type SupervisorFaqItem = {
+  id: string
+  question: string
+  answer: string
+}
+
+const supervisorFaqItems: SupervisorFaqItem[] = [
+  {
+    id: '1',
+    question: 'What is the evaluation deadline?',
+    answer:
+      'You must submit the evaluation within 7 days of receiving the email. After this period, the evaluation link will expire.',
+  },
+  {
+    id: '2',
+    question: 'What grades are considered passing?',
+    answer:
+      'A final grade of 60 or above is considered passing. Grades below 60 will mark the internship as unsuccessful.',
+  },
+  {
+    id: '3',
+    question: 'How do I access the student report?',
+    answer:
+      'The student report will be available on the system once submitted by the student. You can review it before completing this evaluation.',
+  },
+  {
+    id: '4',
+    question: 'Can I edit my evaluation after submission?',
+    answer:
+      'No, once submitted the evaluation cannot be edited. Please review all sections carefully before clicking submit.',
+  },
+  {
+    id: '5',
+    question: 'Who should I contact for technical issues?',
+    answer:
+      'Contact the internship coordinator at coordinator@cs.hacettepe.edu.tr for any technical problems with the evaluation system.',
+  },
+]
+
+function SupervisorFaqItem({ question, answer }: { question: string; answer: string }) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <div className='border-b border-border/50 last:border-0'>
+      <button
+        type='button'
+        onClick={() => setIsOpen(!isOpen)}
+        className='flex w-full items-center justify-between py-3 text-left text-sm font-medium hover:text-foreground/80'
+      >
+        <span>{question}</span>
+        <ChevronDown
+          className={`h-4 w-4 flex-shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+        />
+      </button>
+      {isOpen && <div className='pb-3 text-sm text-muted-foreground'>{answer}</div>}
+    </div>
+  )
+}
 
 function StepTracker({
   steps,
@@ -183,6 +242,7 @@ export function SupervisorEvaluation() {
   const [details, setDetails] = useState<RegistrationDetails | null>(null)
   const [otp, setOtp] = useState('')
   const [signatureDataUrl, setSignatureDataUrl] = useState<string>('')
+  const [showFaq, setShowFaq] = useState(false)
 
   const form = useForm<EvaluationFormData>({
     resolver: zodResolver(evaluationSchema),
@@ -469,6 +529,42 @@ export function SupervisorEvaluation() {
                 </div>
                 <div className='text-sm font-medium'>{details.status}</div>
               </div>
+            </div>
+
+            <div className='mb-6 rounded-lg border'>
+              <button
+                type='button'
+                onClick={() => setShowFaq(!showFaq)}
+                className='flex w-full items-center justify-between p-4 text-left'
+              >
+                <div className='flex items-center gap-3'>
+                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-950'>
+                    <HelpCircle className='h-4 w-4 text-purple-600' />
+                  </div>
+                  <div>
+                    <div className='text-sm font-medium'>Help & FAQ</div>
+                    <div className='text-xs text-muted-foreground'>
+                      Common questions about the evaluation process
+                    </div>
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 transition-transform ${showFaq ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {showFaq && (
+                <div className='border-t px-4 pb-4 pt-2'>
+                  <div className='space-y-0'>
+                    {supervisorFaqItems.map((item) => (
+                      <SupervisorFaqItem
+                        key={item.id}
+                        question={item.question}
+                        answer={item.answer}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             <Form {...form}>
