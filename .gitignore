@@ -3,3 +3,4 @@ docker-compose.override.yml
 .vscode/*
 .idea/
 .claude/*
+plantuml/

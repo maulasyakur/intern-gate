@@ -1,0 +1,125 @@
+@startuml
+
+class com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation {
+	{field} +attendanceNote : String
+	{field} +completionSpeed : int
+	{field} +comprehension : int
+	{field} +digitalSignature : String
+	{field} +discipline : int
+	{field} +engineeringRequirementMet : boolean
+	{field} +finalGrade : int
+	{field} +id : Long
+	{field} -isSuccessful : boolean
+	{field} +programmingLevel : int
+	{field} +registration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} +relations : int
+	{field} +submittedAt : java.time.LocalDateTime
+	{field} +supervisorMajor : String
+	{field} +teamWork : int
+	{field} +workEffort : int
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +isSuccessful () : boolean
+	{method} +setSuccessful ( paramboolean1 : boolean ) : void
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder {
+	{field} -attendanceNote : String
+	{field} -completionSpeed : int
+	{field} -comprehension : int
+	{field} -digitalSignature : String
+	{field} -discipline : int
+	{field} -engineeringRequirementMet : boolean
+	{field} -finalGrade : int
+	{field} -id : Long
+	{field} -isSuccessful : boolean
+	{field} -programmingLevel : int
+	{field} -registration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} -relations : int
+	{field} -submittedAt : java.time.LocalDateTime
+	{field} -supervisorMajor : String
+	{field} -teamWork : int
+	{field} -workEffort : int
+	{method} +attendanceNote ( paramString1 : String ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +build () : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation
+	{method} +completionSpeed ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +comprehension ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +digitalSignature ( paramString1 : String ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +discipline ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +engineeringRequirementMet ( paramboolean1 : boolean ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +finalGrade ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +isSuccessful ( paramboolean1 : boolean ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +programmingLevel ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +registration ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +relations ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +submittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +supervisorMajor ( paramString1 : String ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +teamWork ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+	{method} +toString () : String
+	{method} +workEffort ( paramint1 : int ) : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluation$SupervisorEvaluationBuilder
+}
+
+
+class com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationController {
+	{method} +submit ( paramSupervisorEvaluationRequestDTO1 : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRequestDTO ) : org.springframework.http.ResponseEntity
+	{method} +validate ( paramString1 : String ) : org.springframework.http.ResponseEntity
+	{method} +verify ( paramSupervisorVerifyRequest1 : com.indefatigables.interngate.token.SupervisorVerifyRequest ) : org.springframework.http.ResponseEntity
+}
+
+
+interface com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRepository {
+	{method}  {abstract} +findByRegistrationId ( paramLong1 : Long ) : java.util.Optional
+}
+
+
+class com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRequestDTO {
+	{field} +attendanceNote : String
+	{field} +completionSpeed : int
+	{field} +comprehension : int
+	{field} +digitalSignature : String
+	{field} +discipline : int
+	{field} +engineeringRequirementMet : boolean
+	{field} +finalGrade : int
+	{field} -isSuccessful : boolean
+	{field} +otp : String
+	{field} +programmingLevel : int
+	{field} +relations : int
+	{field} +supervisorMajor : String
+	{field} +teamWork : int
+	{field} +token : String
+	{field} +workEffort : int
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +isSuccessful () : boolean
+	{method} +setSuccessful ( paramboolean1 : boolean ) : void
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService {
+	{field} -coordinatorEmail : String
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
+	{field} -registrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
+	{field} -tokenRepository : com.indefatigables.interngate.token.SupervisorTokenRepository
+	{method} -findAndValidateToken ( paramString1 : String , paramString2 : String ) : com.indefatigables.interngate.token.SupervisorToken
+	{method} -notifyStakeholders ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : void
+	{method} +submitEvaluation ( paramSupervisorEvaluationRequestDTO1 : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRequestDTO ) : void
+	{method} +triggerEvaluationFlow ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : void
+	{method} +validateToken ( paramString1 : String ) : void
+	{method} +verifyAndGetDetails ( paramString1 : String , paramString2 : String ) : com.indefatigables.interngate.token.SupervisorRegistrationDetailsDTO
+}
+
+
+
+
+com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationController *--  com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService : evaluationService
+com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService *--  com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRepository : evaluationRepository
+
+
+@enduml

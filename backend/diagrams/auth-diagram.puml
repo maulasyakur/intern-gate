@@ -1,0 +1,155 @@
+@startuml
+
+class com.indefatigables.interngate.auth.AuthController {
+	{method} +changePassword ( paramString1 : String , paramChangePasswordRequest2 : com.indefatigables.interngate.auth.ChangePasswordRequest ) : void
+	{method} +login ( paramLoginRequest1 : com.indefatigables.interngate.auth.LoginRequest ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +refreshToken ( paramRefreshTokenRequest1 : com.indefatigables.interngate.auth.RefreshTokenRequest ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +register ( paramRegisterRequest1 : com.indefatigables.interngate.auth.RegisterRequest ) : com.indefatigables.interngate.auth.AuthResponse
+}
+
+
+class com.indefatigables.interngate.auth.AuthResponse {
+	{field} -accessToken : String
+	{field} -mustChangePassword : boolean
+	{field} -refreshToken : String
+	{field} -role : String
+	{method} +accessToken () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +mustChangePassword () : boolean
+	{method} +refreshToken () : String
+	{method} +role () : String
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.AuthService {
+	{field} -passwordEncoder : org.springframework.security.crypto.password.PasswordEncoder
+	{field} -userRepository : com.indefatigables.interngate.user.UserRepository
+	{method} +changePassword ( paramString1 : String , paramChangePasswordRequest2 : com.indefatigables.interngate.auth.ChangePasswordRequest ) : void
+	{method} -createAuthResponse ( paramUser1 : com.indefatigables.interngate.user.User ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +findByEmail ( paramString1 : String ) : com.indefatigables.interngate.user.User
+	{method} +login ( paramLoginRequest1 : com.indefatigables.interngate.auth.LoginRequest ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +refreshAuth ( paramString1 : String ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +register ( paramRegisterRequest1 : com.indefatigables.interngate.auth.RegisterRequest ) : com.indefatigables.interngate.auth.AuthResponse
+}
+
+
+class com.indefatigables.interngate.auth.ChangePasswordRequest {
+	{field} -currentPassword : String
+	{field} -newPassword : String
+	{method} +currentPassword () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +newPassword () : String
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.JwtAuthFilter {
+	{method} #doFilterInternal ( paramHttpServletRequest1 : jakarta.servlet.http.HttpServletRequest , paramHttpServletResponse2 : jakarta.servlet.http.HttpServletResponse , paramFilterChain3 : jakarta.servlet.FilterChain ) : void
+}
+
+
+class com.indefatigables.interngate.auth.JwtService {
+	{field} {static} -ACCESS_EXPIRATION_MS : long
+	{field} {static} -REFRESH_EXPIRATION_MS : long
+	{field} -secret : String
+	{method} +extractEmail ( paramString1 : String ) : String
+	{method} +extractRole ( paramString1 : String ) : String
+	{method} +generateAccessToken ( paramUser1 : com.indefatigables.interngate.user.User ) : String
+	{method} +generateRefreshToken ( paramUser1 : com.indefatigables.interngate.user.User ) : String
+	{method} +getClaims ( paramString1 : String ) : io.jsonwebtoken.Claims
+	{method} -getSigningKey () : javax.crypto.SecretKey
+	{method} +isRefreshTokenValid ( paramString1 : String ) : boolean
+	{method} +isTokenValid ( paramString1 : String ) : boolean
+}
+
+
+class com.indefatigables.interngate.auth.LoginRequest {
+	{field} -email : String
+	{field} -password : String
+	{method} +email () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +password () : String
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.RefreshToken {
+	{field} +createdAt : java.time.LocalDateTime
+	{field} +expiryDate : java.time.Instant
+	{field} +id : Long
+	{field} +revoked : boolean
+	{field} +token : String
+	{field} +user : com.indefatigables.interngate.user.User
+	{method}  {static} -$default$revoked () : boolean
+	{method}  {static} +builder () : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder {
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -expiryDate : java.time.Instant
+	{field} -id : Long
+	{field} -revoked$set : boolean
+	{field} -revoked$value : boolean
+	{field} -token : String
+	{field} -user : com.indefatigables.interngate.user.User
+	{method} +build () : com.indefatigables.interngate.auth.RefreshToken
+	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} +expiryDate ( paramInstant1 : java.time.Instant ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} +revoked ( paramboolean1 : boolean ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} +toString () : String
+	{method} +token ( paramString1 : String ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+	{method} +user ( paramUser1 : com.indefatigables.interngate.user.User ) : com.indefatigables.interngate.auth.RefreshToken$RefreshTokenBuilder
+}
+
+
+interface com.indefatigables.interngate.auth.RefreshTokenRepository {
+	{method}  {abstract} +deleteByUser ( paramUser1 : com.indefatigables.interngate.user.User ) : void
+	{method}  {abstract} +existsByTokenAndRevokedFalse ( paramString1 : String ) : boolean
+	{method}  {abstract} +findByToken ( paramString1 : String ) : java.util.Optional
+}
+
+
+class com.indefatigables.interngate.auth.RefreshTokenRequest {
+	{field} -refreshToken : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +refreshToken () : String
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.RegisterRequest {
+	{field} -email : String
+	{field} -firstName : String
+	{field} -lastName : String
+	{field} -password : String
+	{method} +email () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +firstName () : String
+	{method} +hashCode () : int
+	{method} +lastName () : String
+	{method} +password () : String
+	{method} +toString () : String
+}
+
+
+
+
+com.indefatigables.interngate.auth.AuthController *--  com.indefatigables.interngate.auth.AuthService : authService
+com.indefatigables.interngate.auth.AuthController *--  com.indefatigables.interngate.auth.JwtService : jwtService
+com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.JwtService : jwtService
+com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.RefreshTokenRepository : refreshTokenRepository
+com.indefatigables.interngate.auth.JwtAuthFilter *--  com.indefatigables.interngate.auth.JwtService : jwtService
+
+
+@enduml

@@ -1,0 +1,134 @@
+@startuml
+
+class com.indefatigables.interngate.internship.report.InternshipReport {
+	{field} +createdAt : java.time.LocalDateTime
+	{field} +filePath : String
+	{field} +fileSize : Long
+	{field} +id : Long
+	{field} +internshipRegistration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} +originalFileName : String
+	{field} +student : com.indefatigables.interngate.user.Student
+	{method}  {static} -$default$status () : com.indefatigables.interngate.internship.report.InternshipReportStatus
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder {
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -filePath : String
+	{field} -fileSize : Long
+	{field} -id : Long
+	{field} -internshipRegistration : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{field} -originalFileName : String
+	{field} -status$set : boolean
+	{field} -student : com.indefatigables.interngate.user.Student
+	{method}  {abstract} +build () : com.indefatigables.interngate.internship.report.InternshipReport
+	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +filePath ( paramString1 : String ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +fileSize ( paramLong1 : Long ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +internshipRegistration ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +originalFileName ( paramString1 : String ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method}  {abstract} #self () : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +status ( paramInternshipReportStatus1 : com.indefatigables.interngate.internship.report.InternshipReportStatus ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +student ( paramStudent1 : com.indefatigables.interngate.user.Student ) : com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.report.InternshipReportController {
+	{method} +getMyReports ( paramString1 : String ) : java.util.List
+	{method} +uploadReport ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO
+}
+
+
+class com.indefatigables.interngate.internship.report.InternshipReportMapper {
+	{method}  {static} +toResponseDTO ( paramInternshipReport1 : com.indefatigables.interngate.internship.report.InternshipReport ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO
+}
+
+
+interface com.indefatigables.interngate.internship.report.InternshipReportRepository {
+	{method}  {abstract} +existsByInternshipRegistrationId ( paramLong1 : Long ) : boolean
+	{method}  {abstract} +findByInternshipRegistrationId ( paramLong1 : Long ) : java.util.Optional
+	{method}  {abstract} +findByStudent ( paramStudent1 : com.indefatigables.interngate.user.Student ) : java.util.List
+}
+
+
+class com.indefatigables.interngate.internship.report.InternshipReportResponseDTO {
+	{field} +companyName : String
+	{field} +fileSize : Long
+	{field} +id : Long
+	{field} +originalFileName : String
+	{field} +registrationId : Long
+	{field} +status : String
+	{field} +submittedAt : java.time.LocalDateTime
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder {
+	{field} -companyName : String
+	{field} -fileSize : Long
+	{field} -id : Long
+	{field} -originalFileName : String
+	{field} -registrationId : Long
+	{field} -status : String
+	{field} -submittedAt : java.time.LocalDateTime
+	{method} +build () : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO
+	{method} +companyName ( paramString1 : String ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +fileSize ( paramLong1 : Long ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +originalFileName ( paramString1 : String ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +registrationId ( paramLong1 : Long ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +status ( paramString1 : String ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +submittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO$InternshipReportResponseDTOBuilder
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.report.InternshipReportService {
+	{field} {static} -MAX_FILE_SIZE : long
+	{field} -coordinatorEmail : String
+	{field} -evaluationService : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService
+	{field} -internshipRegistrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
+	{field} -mailSender : org.springframework.mail.javamail.JavaMailSender
+	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
+	{field} -uploadDir : String
+	{method} -assertStudentEnrolledInRequiredCourse ( paramStudent1 : com.indefatigables.interngate.user.Student ) : void
+	{method} -assertWithinSubmissionWindow () : void
+	{method} -getActiveRegistration ( paramStudent1 : com.indefatigables.interngate.user.Student , paramLong2 : Long ) : com.indefatigables.interngate.internship.registration.InternshipRegistration
+	{method} +getMyReports ( paramString1 : String ) : java.util.List
+	{method} -getStudentByEmail ( paramString1 : String ) : com.indefatigables.interngate.user.Student
+	{method} -saveFileToDisk ( paramMultipartFile1 : org.springframework.web.multipart.MultipartFile , paramLong2 : Long , paramLong3 : Long ) : String
+	{method} -sendNotifications ( paramStudent1 : com.indefatigables.interngate.user.Student , paramInternshipRegistration2 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : void
+	{method} +uploadReport ( paramString1 : String , paramLong2 : Long , paramMultipartFile3 : org.springframework.web.multipart.MultipartFile ) : com.indefatigables.interngate.internship.report.InternshipReportResponseDTO
+	{method} -validateFile ( paramMultipartFile1 : org.springframework.web.multipart.MultipartFile ) : void
+	{method} -validateNoDuplicateReport ( paramLong1 : Long ) : void
+}
+
+
+enum com.indefatigables.interngate.internship.report.InternshipReportStatus {
+	{field} +APPROVED
+	{field} +REJECTED
+	{field} +SUBMITTED
+	{field} +UNDERGOING_REVISION
+}
+
+
+
+
+com.indefatigables.interngate.internship.report.InternshipReport -->  com.indefatigables.interngate.internship.report.InternshipReportStatus : status
+com.indefatigables.interngate.internship.report.InternshipReport$InternshipReportBuilder -->  com.indefatigables.interngate.internship.report.InternshipReportStatus : status$value
+com.indefatigables.interngate.internship.report.InternshipReportController *--  com.indefatigables.interngate.internship.report.InternshipReportService : internshipReportService
+com.indefatigables.interngate.internship.report.InternshipReportService *--  com.indefatigables.interngate.internship.report.InternshipReportRepository : internshipReportRepository
+
+
+@enduml

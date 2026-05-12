@@ -1,0 +1,150 @@
+@startuml
+
+class com.indefatigables.interngate.internship.finalization.FinalizationController {
+	{method} +finalizeInternship ( paramLong1 : Long , paramFinalizationRequestDTO2 : com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO ) : void
+	{method} +getEvaluatedRegistrations () : java.util.List
+	{method} +getRegistrationDocuments ( paramLong1 : Long ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO
+	{method} +getReportDocument ( paramLong1 : Long ) : org.springframework.http.ResponseEntity
+}
+
+
+class com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO {
+	{field} +feedback : String
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+enum com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO$FinalizationOutcome {
+	{field} +SUCCESSFUL
+	{field} +UNSUCCESSFUL
+}
+
+
+class com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO {
+	{field} +attendanceNote : String
+	{field} +companyAddress : String
+	{field} +companyName : String
+	{field} +completionSpeed : Integer
+	{field} +comprehension : Integer
+	{field} +deadlineWarning : boolean
+	{field} +digitalSignature : String
+	{field} +discipline : Integer
+	{field} +endDate : java.time.LocalDate
+	{field} +engineeringRequirementMet : Boolean
+	{field} +evaluationId : Long
+	{field} +evaluationSubmittedAt : java.time.LocalDateTime
+	{field} +finalGrade : Integer
+	{field} +internshipType : String
+	{field} +isSuccessful : Boolean
+	{field} +programmingLevel : Integer
+	{field} +registrationId : Long
+	{field} +relations : Integer
+	{field} +reportFileName : String
+	{field} +reportId : Long
+	{field} +reportSubmittedAt : java.time.LocalDateTime
+	{field} +startDate : java.time.LocalDate
+	{field} +status : String
+	{field} +studentEmail : String
+	{field} +studentFirstName : String
+	{field} +studentLastName : String
+	{field} +supervisorMajor : String
+	{field} +teamWork : Integer
+	{field} +workEffort : Integer
+	{method}  {static} +builder () : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder {
+	{field} -attendanceNote : String
+	{field} -companyAddress : String
+	{field} -companyName : String
+	{field} -completionSpeed : Integer
+	{field} -comprehension : Integer
+	{field} -deadlineWarning : boolean
+	{field} -digitalSignature : String
+	{field} -discipline : Integer
+	{field} -endDate : java.time.LocalDate
+	{field} -engineeringRequirementMet : Boolean
+	{field} -evaluationId : Long
+	{field} -evaluationSubmittedAt : java.time.LocalDateTime
+	{field} -finalGrade : Integer
+	{field} -internshipType : String
+	{field} -isSuccessful : Boolean
+	{field} -programmingLevel : Integer
+	{field} -registrationId : Long
+	{field} -relations : Integer
+	{field} -reportFileName : String
+	{field} -reportId : Long
+	{field} -reportSubmittedAt : java.time.LocalDateTime
+	{field} -startDate : java.time.LocalDate
+	{field} -status : String
+	{field} -studentEmail : String
+	{field} -studentFirstName : String
+	{field} -studentLastName : String
+	{field} -supervisorMajor : String
+	{field} -teamWork : Integer
+	{field} -workEffort : Integer
+	{method} +attendanceNote ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +build () : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO
+	{method} +companyAddress ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +companyName ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +completionSpeed ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +comprehension ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +deadlineWarning ( paramboolean1 : boolean ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +digitalSignature ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +discipline ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +endDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +engineeringRequirementMet ( paramBoolean1 : Boolean ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +evaluationId ( paramLong1 : Long ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +evaluationSubmittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +finalGrade ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +internshipType ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +isSuccessful ( paramBoolean1 : Boolean ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +programmingLevel ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +registrationId ( paramLong1 : Long ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +relations ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +reportFileName ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +reportId ( paramLong1 : Long ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +reportSubmittedAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +startDate ( paramLocalDate1 : java.time.LocalDate ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +status ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +studentEmail ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +studentFirstName ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +studentLastName ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +supervisorMajor ( paramString1 : String ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +teamWork ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+	{method} +toString () : String
+	{method} +workEffort ( paramInteger1 : Integer ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO$FinalizationResponseDTOBuilder
+}
+
+
+class com.indefatigables.interngate.internship.finalization.FinalizationService {
+	{field} {static} -DOCUMENT_VIEWABLE_STATUSES : java.util.Set
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
+	{field} -evaluationRepository : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationRepository
+	{field} -registrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
+	{field} -reportRepository : com.indefatigables.interngate.internship.report.InternshipReportRepository
+	{method} -buildResponseDTO ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO
+	{method} +finalizeInternship ( paramLong1 : Long , paramFinalizationRequestDTO2 : com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO ) : void
+	{method} +getEvaluatedRegistrations () : java.util.List
+	{method} +getRegistrationDocuments ( paramLong1 : Long ) : com.indefatigables.interngate.internship.finalization.FinalizationResponseDTO
+	{method} +getReportDocument ( paramLong1 : Long ) : org.springframework.core.io.Resource
+	{method} -notifyStudent ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration , paramFinalizationRequestDTO2 : com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO ) : void
+	{method} -requireDocumentViewableStatus ( paramInternshipRegistration1 : com.indefatigables.interngate.internship.registration.InternshipRegistration ) : void
+}
+
+
+
+
+com.indefatigables.interngate.internship.finalization.FinalizationController *--  com.indefatigables.interngate.internship.finalization.FinalizationService : finalizationService
+com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO -->  com.indefatigables.interngate.internship.finalization.FinalizationRequestDTO$FinalizationOutcome : outcome
+
+
+@enduml

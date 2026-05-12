@@ -1,0 +1,162 @@
+@startuml
+
+class com.indefatigables.interngate.user.Admin {
+	{method}  {static} +builder () : com.indefatigables.interngate.user.Admin$AdminBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.user.Admin$AdminBuilder {
+	{method}  {abstract} +build () : com.indefatigables.interngate.user.Admin
+	{method}  {abstract} #self () : com.indefatigables.interngate.user.Admin$AdminBuilder
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.user.Advisor {
+	{method}  {static} +builder () : com.indefatigables.interngate.user.Advisor$AdvisorBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.user.Advisor$AdvisorBuilder {
+	{method}  {abstract} +build () : com.indefatigables.interngate.user.Advisor
+	{method}  {abstract} #self () : com.indefatigables.interngate.user.Advisor$AdvisorBuilder
+	{method} +toString () : String
+}
+
+
+interface com.indefatigables.interngate.user.AdvisorRepository {
+	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+}
+
+
+class com.indefatigables.interngate.user.Coordinator {
+	{method}  {static} +builder () : com.indefatigables.interngate.user.Coordinator$CoordinatorBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.user.Coordinator$CoordinatorBuilder {
+	{method}  {abstract} +build () : com.indefatigables.interngate.user.Coordinator
+	{method}  {abstract} #self () : com.indefatigables.interngate.user.Coordinator$CoordinatorBuilder
+	{method} +toString () : String
+}
+
+
+enum com.indefatigables.interngate.user.Role {
+	{field} +ADMIN
+	{field} +ADVISOR
+	{field} +COORDINATOR
+	{field} +STUDENT
+}
+
+
+class com.indefatigables.interngate.user.Student {
+	{field} +academicYear : int
+	{field} -isEligible : boolean
+	{field} +studentNumber : String
+	{method}  {static} -$default$academicYear () : int
+	{method}  {static} -$default$isEligible () : boolean
+	{method}  {static} +builder () : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +isEligible () : boolean
+	{method} +setEligible ( paramboolean1 : boolean ) : void
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.user.Student$StudentBuilder {
+	{field} -academicYear$set : boolean
+	{field} -academicYear$value : int
+	{field} -isEligible$set : boolean
+	{field} -isEligible$value : boolean
+	{field} -studentNumber : String
+	{method} +academicYear ( paramint1 : int ) : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method} +advisor ( paramAdvisor1 : com.indefatigables.interngate.user.Advisor ) : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method}  {abstract} +build () : com.indefatigables.interngate.user.Student
+	{method} +isEligible ( paramboolean1 : boolean ) : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method}  {abstract} #self () : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method} +studentNumber ( paramString1 : String ) : com.indefatigables.interngate.user.Student$StudentBuilder
+	{method} +toString () : String
+}
+
+
+interface com.indefatigables.interngate.user.StudentRepository {
+	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+}
+
+
+class com.indefatigables.interngate.user.User {
+	{field} +createdAt : java.time.LocalDateTime
+	{field} +email : String
+	{field} +firstName : String
+	{field} +id : Long
+	{field} +lastName : String
+	{field} +mustChangePassword : boolean
+	{field} +password : String
+	{method}  {static} -$default$mustChangePassword () : boolean
+	{method}  {static} +builder () : com.indefatigables.interngate.user.User$UserBuilder
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+abstract class com.indefatigables.interngate.user.User$UserBuilder {
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -email : String
+	{field} -firstName : String
+	{field} -id : Long
+	{field} -lastName : String
+	{field} -mustChangePassword$set : boolean
+	{field} -mustChangePassword$value : boolean
+	{field} -password : String
+	{method}  {abstract} +build () : com.indefatigables.interngate.user.User
+	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +email ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +firstName ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +id ( paramLong1 : Long ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +lastName ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +mustChangePassword ( paramboolean1 : boolean ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +password ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +role ( paramRole1 : com.indefatigables.interngate.user.Role ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method}  {abstract} #self () : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +toString () : String
+}
+
+
+interface com.indefatigables.interngate.user.UserRepository {
+	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+}
+
+
+
+
+com.indefatigables.interngate.user.Admin --|>  com.indefatigables.interngate.user.User
+com.indefatigables.interngate.user.Admin$AdminBuilder --|>  com.indefatigables.interngate.user.User$UserBuilder
+com.indefatigables.interngate.user.Advisor --|>  com.indefatigables.interngate.user.User
+com.indefatigables.interngate.user.Advisor$AdvisorBuilder --|>  com.indefatigables.interngate.user.User$UserBuilder
+com.indefatigables.interngate.user.Coordinator --|>  com.indefatigables.interngate.user.User
+com.indefatigables.interngate.user.Coordinator$CoordinatorBuilder --|>  com.indefatigables.interngate.user.User$UserBuilder
+com.indefatigables.interngate.user.Student -->  com.indefatigables.interngate.user.Advisor : advisor
+com.indefatigables.interngate.user.Student --|>  com.indefatigables.interngate.user.User
+com.indefatigables.interngate.user.Student$StudentBuilder -->  com.indefatigables.interngate.user.Advisor : advisor
+com.indefatigables.interngate.user.Student$StudentBuilder --|>  com.indefatigables.interngate.user.User$UserBuilder
+com.indefatigables.interngate.user.User -->  com.indefatigables.interngate.user.Role : role
+com.indefatigables.interngate.user.User$UserBuilder -->  com.indefatigables.interngate.user.Role : role
+
+
+@enduml
