@@ -15,6 +15,10 @@ interngate/
 
 **See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for setup, conventions, and what's built. `frontend/AGENTS.md` is a quick-reference for other AI agents (Copilot, Devin, etc.).**
 
+## MCP Configuration
+
+`.mcp.json` is project-scoped. Postgres MCP reads credentials from `.env` via bash wrapper — set `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` in `.env` before using postgres MCP tools.
+
 ## Implemented Use Cases
 
 | UC | Description | Status |
