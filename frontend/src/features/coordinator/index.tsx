@@ -17,6 +17,7 @@ import { $api } from '@/lib/api'
 import { differenceInDays, parseISO, format } from 'date-fns'
 import type { components } from '@/types/api-typegen'
 import { useEvaluatedRegistrations } from './hooks-finalize'
+import { ButtonGroup } from '@/components/ui/button-group'
 
 type InternshipRegistrationResponseDTO =
   components['schemas']['InternshipRegistrationResponseDTO']
@@ -155,15 +156,14 @@ export function CoordinatorDashboard() {
       <div className='space-y-4'>
         <Card className='max-w-full overflow-auto'>
           <CardHeader>
+            <div>
+              <CardTitle>Pending Registrations</CardTitle>
+              <CardDescription>
+                Registrations submitted by students awaiting coordinator review
+              </CardDescription>
+            </div>
             <div className='flex w-full flex-col items-center justify-between gap-4 md:flex-row'>
-              <div>
-                <CardTitle>Pending Registrations</CardTitle>
-                <CardDescription>
-                  Registrations submitted by students awaiting coordinator
-                  review
-                </CardDescription>
-              </div>
-              <div className='flex gap-2'>
+              <ButtonGroup>
                 <Button
                   size='sm'
                   variant={activeFilter === 'all' ? 'default' : 'outline'}
@@ -185,7 +185,7 @@ export function CoordinatorDashboard() {
                 >
                   BBM425
                 </Button>
-              </div>
+              </ButtonGroup>
             </div>
           </CardHeader>
           <CardContent>
