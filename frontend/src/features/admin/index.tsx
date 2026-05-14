@@ -10,6 +10,7 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -236,6 +237,7 @@ function AddUserDialog() {
 const columnHelper = createColumnHelper<User>()
 
 export function AdminDashboard() {
+  const navigate = useNavigate()
   const [_selectedUser, setSelectedUser] = useState<User | null>(null)
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -481,19 +483,19 @@ export function AdminDashboard() {
             </CardHeader>
             <CardContent>
               <div className='grid grid-cols-2 gap-3'>
-                <Button variant='outline' className='h-20 flex-col gap-2'>
+                <Button variant='outline' className='h-20 flex-col gap-2' onClick={() => navigate({ to: '/admin/rule-configuration' })}>
                   <Shield className='h-5 w-5' />
                   <span className='text-xs'>Rule Configuration</span>
                 </Button>
-                <Button variant='outline' className='h-20 flex-col gap-2'>
+                <Button variant='outline' className='h-20 flex-col gap-2' onClick={() => navigate({ to: '/admin/system-reports' })}>
                   <FileText className='h-5 w-5' />
                   <span className='text-xs'>System Reports</span>
                 </Button>
-                <Button variant='outline' className='h-20 flex-col gap-2'>
+                <Button variant='outline' className='h-20 flex-col gap-2' onClick={() => navigate({ to: '/admin/audit-logs' })}>
                   <CalendarClock className='h-5 w-5' />
                   <span className='text-xs'>Audit Logs</span>
                 </Button>
-                <Button variant='outline' className='h-20 flex-col gap-2'>
+                <Button variant='outline' className='h-20 flex-col gap-2' onClick={() => navigate({ to: '/admin/system-settings' })}>
                   <Building2 className='h-5 w-5' />
                   <span className='text-xs'>Settings</span>
                 </Button>

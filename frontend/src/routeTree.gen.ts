@@ -49,6 +49,12 @@ import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_a
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
 import { Route as AuthenticatedCoordinatorFaqRouteImport } from './routes/_authenticated/coordinator/faq'
+import { Route as AuthenticatedCoordinatorDeadlinesRouteImport } from './routes/_authenticated/coordinator/deadlines'
+import { Route as AuthenticatedAdminUserManagementRouteImport } from './routes/_authenticated/admin/user-management'
+import { Route as AuthenticatedAdminSystemSettingsRouteImport } from './routes/_authenticated/admin/system-settings'
+import { Route as AuthenticatedAdminSystemReportsRouteImport } from './routes/_authenticated/admin/system-reports'
+import { Route as AuthenticatedAdminRuleConfigurationRouteImport } from './routes/_authenticated/admin/rule-configuration'
+import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
 import { Route as AuthenticatedStudentRegisterIndexRouteImport } from './routes/_authenticated/student/register/index'
 import { Route as AuthenticatedStudentRegisterSuccessRouteImport } from './routes/_authenticated/student/register/success'
 import { Route as AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRouteImport } from './routes/_authenticated/coordinator/finalize-registration/$internshipId'
@@ -275,6 +281,42 @@ const AuthenticatedCoordinatorFaqRoute =
     path: '/faq',
     getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
+const AuthenticatedCoordinatorDeadlinesRoute =
+  AuthenticatedCoordinatorDeadlinesRouteImport.update({
+    id: '/deadlines',
+    path: '/deadlines',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedAdminUserManagementRoute =
+  AuthenticatedAdminUserManagementRouteImport.update({
+    id: '/user-management',
+    path: '/user-management',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminSystemSettingsRoute =
+  AuthenticatedAdminSystemSettingsRouteImport.update({
+    id: '/system-settings',
+    path: '/system-settings',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminSystemReportsRoute =
+  AuthenticatedAdminSystemReportsRouteImport.update({
+    id: '/system-reports',
+    path: '/system-reports',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminRuleConfigurationRoute =
+  AuthenticatedAdminRuleConfigurationRouteImport.update({
+    id: '/rule-configuration',
+    path: '/rule-configuration',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
+const AuthenticatedAdminAuditLogsRoute =
+  AuthenticatedAdminAuditLogsRouteImport.update({
+    id: '/audit-logs',
+    path: '/audit-logs',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedStudentRegisterIndexRoute =
   AuthenticatedStudentRegisterIndexRouteImport.update({
     id: '/register/',
@@ -324,6 +366,12 @@ export interface FileRoutesByFullPath {
   '/404': typeof errors404Route
   '/500': typeof errors500Route
   '/503': typeof errors503Route
+  '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
+  '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
+  '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -365,6 +413,12 @@ export interface FileRoutesByTo {
   '/500': typeof errors500Route
   '/503': typeof errors503Route
   '/': typeof AuthenticatedIndexRoute
+  '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
+  '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
+  '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -413,6 +467,12 @@ export interface FileRoutesById {
   '/(errors)/500': typeof errors500Route
   '/(errors)/503': typeof errors503Route
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
+  '/_authenticated/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/_authenticated/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
+  '/_authenticated/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
+  '/_authenticated/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/_authenticated/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/_authenticated/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
@@ -461,6 +521,12 @@ export interface FileRouteTypes {
     | '/404'
     | '/500'
     | '/503'
+    | '/admin/audit-logs'
+    | '/admin/rule-configuration'
+    | '/admin/system-reports'
+    | '/admin/system-settings'
+    | '/admin/user-management'
+    | '/coordinator/deadlines'
     | '/coordinator/faq'
     | '/errors/$error'
     | '/settings/account'
@@ -502,6 +568,12 @@ export interface FileRouteTypes {
     | '/500'
     | '/503'
     | '/'
+    | '/admin/audit-logs'
+    | '/admin/rule-configuration'
+    | '/admin/system-reports'
+    | '/admin/system-settings'
+    | '/admin/user-management'
+    | '/coordinator/deadlines'
     | '/coordinator/faq'
     | '/errors/$error'
     | '/settings/account'
@@ -549,6 +621,12 @@ export interface FileRouteTypes {
     | '/(errors)/500'
     | '/(errors)/503'
     | '/_authenticated/'
+    | '/_authenticated/admin/audit-logs'
+    | '/_authenticated/admin/rule-configuration'
+    | '/_authenticated/admin/system-reports'
+    | '/_authenticated/admin/system-settings'
+    | '/_authenticated/admin/user-management'
+    | '/_authenticated/coordinator/deadlines'
     | '/_authenticated/coordinator/faq'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
@@ -879,6 +957,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedCoordinatorFaqRouteImport
       parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
+    '/_authenticated/coordinator/deadlines': {
+      id: '/_authenticated/coordinator/deadlines'
+      path: '/deadlines'
+      fullPath: '/coordinator/deadlines'
+      preLoaderRoute: typeof AuthenticatedCoordinatorDeadlinesRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/admin/user-management': {
+      id: '/_authenticated/admin/user-management'
+      path: '/user-management'
+      fullPath: '/admin/user-management'
+      preLoaderRoute: typeof AuthenticatedAdminUserManagementRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/system-settings': {
+      id: '/_authenticated/admin/system-settings'
+      path: '/system-settings'
+      fullPath: '/admin/system-settings'
+      preLoaderRoute: typeof AuthenticatedAdminSystemSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/system-reports': {
+      id: '/_authenticated/admin/system-reports'
+      path: '/system-reports'
+      fullPath: '/admin/system-reports'
+      preLoaderRoute: typeof AuthenticatedAdminSystemReportsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/rule-configuration': {
+      id: '/_authenticated/admin/rule-configuration'
+      path: '/rule-configuration'
+      fullPath: '/admin/rule-configuration'
+      preLoaderRoute: typeof AuthenticatedAdminRuleConfigurationRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
+    '/_authenticated/admin/audit-logs': {
+      id: '/_authenticated/admin/audit-logs'
+      path: '/audit-logs'
+      fullPath: '/admin/audit-logs'
+      preLoaderRoute: typeof AuthenticatedAdminAuditLogsRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/student/register/': {
       id: '/_authenticated/student/register/'
       path: '/register'
@@ -918,11 +1038,24 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedAdminRouteRouteChildren {
+  AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
+  AuthenticatedAdminRuleConfigurationRoute: typeof AuthenticatedAdminRuleConfigurationRoute
+  AuthenticatedAdminSystemReportsRoute: typeof AuthenticatedAdminSystemReportsRoute
+  AuthenticatedAdminSystemSettingsRoute: typeof AuthenticatedAdminSystemSettingsRoute
+  AuthenticatedAdminUserManagementRoute: typeof AuthenticatedAdminUserManagementRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
 }
 
 const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren =
   {
+    AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
+    AuthenticatedAdminRuleConfigurationRoute:
+      AuthenticatedAdminRuleConfigurationRoute,
+    AuthenticatedAdminSystemReportsRoute: AuthenticatedAdminSystemReportsRoute,
+    AuthenticatedAdminSystemSettingsRoute:
+      AuthenticatedAdminSystemSettingsRoute,
+    AuthenticatedAdminUserManagementRoute:
+      AuthenticatedAdminUserManagementRoute,
     AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   }
 
@@ -949,6 +1082,7 @@ const AuthenticatedAdvisorRouteRouteWithChildren =
   )
 
 interface AuthenticatedCoordinatorRouteRouteChildren {
+  AuthenticatedCoordinatorDeadlinesRoute: typeof AuthenticatedCoordinatorDeadlinesRoute
   AuthenticatedCoordinatorFaqRoute: typeof AuthenticatedCoordinatorFaqRoute
   AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
@@ -957,6 +1091,8 @@ interface AuthenticatedCoordinatorRouteRouteChildren {
 
 const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteRouteChildren =
   {
+    AuthenticatedCoordinatorDeadlinesRoute:
+      AuthenticatedCoordinatorDeadlinesRoute,
     AuthenticatedCoordinatorFaqRoute: AuthenticatedCoordinatorFaqRoute,
     AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
     AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute:
