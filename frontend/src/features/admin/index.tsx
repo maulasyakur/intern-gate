@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   Building2,
   CalendarClock,
@@ -31,6 +31,30 @@ import {
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { StatCard } from '@/components/stat-card'
+import {
+  createColumnHelper,
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnFiltersState,
+  type SortingState,
+} from '@tanstack/react-table'
+import {
+  DataTablePagination,
+  DataTableColumnHeader,
+  DataTableToolbar,
+} from '@/components/data-table'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 
 type UserRole = 'STUDENT' | 'COORDINATOR' | 'ADVISOR' | 'ADMIN'
 type UserStatus = 'active' | 'inactive' | 'pending'
@@ -126,14 +150,15 @@ const mockData = {
 function RoleBadge({ role }: { role: UserRole }) {
   const roleClasses = {
     ADMIN: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-    COORDINATOR: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
-    ADVISOR: 'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
-    STUDENT: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300',
+    COORDINATOR:
+      'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
+    ADVISOR:
+      'bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-300',
+    STUDENT:
+      'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300',
   }
 
-  return (
-    <Badge className={roleClasses[role]}>{role}</Badge>
-  )
+  return <Badge className={roleClasses[role]}>{role}</Badge>
 }
 
 function StatusIndicator({ status }: { status: UserStatus }) {
@@ -153,33 +178,7 @@ function StatusIndicator({ status }: { status: UserStatus }) {
   )
 }
 
-function UserRow({
-  user,
-  onEdit,
-}: {
-  user: (typeof mockData.users)[0]
-  onEdit: (user: typeof mockData.users[0]) => void
-}) {
-  return (
-    <div className='grid grid-cols-5 items-center gap-4 border-b border-border/50 py-3 last:border-0 hover:bg-muted/50'>
-      <div className='flex items-center gap-3'>
-        <div className='flex h-9 w-9 items-center justify-center rounded-full bg-muted'>
-          <UserRound className='h-4 w-4' />
-        </div>
-        <div>
-          <div className='text-sm font-medium'>{user.name}</div>
-          <div className='text-xs text-muted-foreground'>{user.email}</div>
-        </div>
-      </div>
-      <div className='text-sm text-muted-foreground'>{user.department}</div>
-      <RoleBadge role={user.role} />
-      <StatusIndicator status={user.status} />
-      <Button size='sm' variant='ghost' onClick={() => onEdit(user)}>
-        Edit
-      </Button>
-    </div>
-  )
-}
+type User = (typeof mockData.users)[0]
 
 function AddUserDialog() {
   const [open, setOpen] = useState(false)
@@ -210,7 +209,7 @@ function AddUserDialog() {
           </div>
           <div className='grid gap-2'>
             <Label htmlFor='role'>Role</Label>
-            <select className='flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50'>
+            <select className='flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50'>
               <option>Select role</option>
               <option value='STUDENT'>Student</option>
               <option value='COORDINATOR'>Coordinator</option>
@@ -234,8 +233,82 @@ function AddUserDialog() {
   )
 }
 
+const columnHelper = createColumnHelper<User>()
+
 export function AdminDashboard() {
-  const [selectedUser, setSelectedUser] = useState<typeof mockData.users[0] | null>(null)
+  const [_selectedUser, setSelectedUser] = useState<User | null>(null)
+  const [sorting, setSorting] = useState<SortingState>([])
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
+  const [globalFilter, setGlobalFilter] = useState('')
+
+  const columns = useMemo(
+    () => [
+      columnHelper.accessor('name', {
+        header: 'User',
+        cell: (info) => {
+          const user = info.row.original
+          return (
+            <div className='flex items-center gap-3'>
+              <div className='flex h-9 w-9 items-center justify-center rounded-full bg-muted'>
+                <UserRound className='h-4 w-4' />
+              </div>
+              <div>
+                <div className='text-sm font-medium'>{user.name}</div>
+                <div className='text-xs text-muted-foreground'>
+                  {user.email}
+                </div>
+              </div>
+            </div>
+          )
+        },
+      }),
+      columnHelper.accessor('department', {
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title='Department' />
+        ),
+      }),
+      columnHelper.accessor('role', {
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title='Role' />
+        ),
+        cell: (info) => <RoleBadge role={info.getValue()} />,
+        filterFn: 'arrIncludesSome',
+      }),
+      columnHelper.accessor('status', {
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title='Status' />
+        ),
+        cell: (info) => <StatusIndicator status={info.getValue()} />,
+        filterFn: 'arrIncludesSome',
+      }),
+      columnHelper.display({
+        id: 'actions',
+        cell: ({ row }) => (
+          <Button
+            size='sm'
+            variant='ghost'
+            onClick={() => setSelectedUser(row.original)}
+          >
+            Edit
+          </Button>
+        ),
+      }),
+    ],
+    [setSelectedUser]
+  )
+
+  const table = useReactTable({
+    data: mockData.users,
+    columns,
+    state: { sorting, columnFilters, globalFilter },
+    onSortingChange: setSorting,
+    onColumnFiltersChange: setColumnFilters,
+    onGlobalFilterChange: setGlobalFilter,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+  })
 
   return (
     <>
@@ -292,21 +365,82 @@ export function AdminDashboard() {
               </div>
             </CardHeader>
             <CardContent>
-              <div className='rounded-lg border'>
-                <div className='grid grid-cols-5 gap-4 border-b bg-muted/50 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground'>
-                  <div>User</div>
-                  <div>Department</div>
-                  <div>Role</div>
-                  <div>Status</div>
-                  <div></div>
+              <div className='space-y-4'>
+                <DataTableToolbar
+                  table={table}
+                  searchPlaceholder='Search by name...'
+                  searchKey='name'
+                  filters={[
+                    {
+                      columnId: 'role',
+                      title: 'Role',
+                      options: [
+                        { label: 'Admin', value: 'ADMIN' },
+                        { label: 'Coordinator', value: 'COORDINATOR' },
+                        { label: 'Advisor', value: 'ADVISOR' },
+                        { label: 'Student', value: 'STUDENT' },
+                      ],
+                    },
+                    {
+                      columnId: 'status',
+                      title: 'Status',
+                      options: [
+                        { label: 'Active', value: 'active' },
+                        { label: 'Pending', value: 'pending' },
+                        { label: 'Inactive', value: 'inactive' },
+                      ],
+                    },
+                  ]}
+                />
+                <div className='rounded-md border'>
+                  <Table>
+                    <TableHeader>
+                      {table.getHeaderGroups().map((headerGroup) => (
+                        <TableRow key={headerGroup.id}>
+                          {headerGroup.headers.map((header) => (
+                            <TableHead key={header.id}>
+                              {header.isPlaceholder
+                                ? null
+                                : flexRender(
+                                    header.column.columnDef.header,
+                                    header.getContext()
+                                  )}
+                            </TableHead>
+                          ))}
+                        </TableRow>
+                      ))}
+                    </TableHeader>
+                    <TableBody>
+                      {table.getRowModel().rows.length ? (
+                        table.getRowModel().rows.map((row) => (
+                          <TableRow
+                            key={row.id}
+                            data-state={row.getIsSelected() && 'selected'}
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell key={cell.id}>
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell
+                            colSpan={columns.length}
+                            className='h-24 text-center'
+                          >
+                            No results.
+                          </TableCell>
+                        </TableRow>
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
-                {mockData.users.map((user) => (
-                  <UserRow
-                    key={user.id}
-                    user={user}
-                    onEdit={setSelectedUser}
-                  />
-                ))}
+                <DataTablePagination table={table} />
               </div>
             </CardContent>
           </Card>
@@ -316,9 +450,7 @@ export function AdminDashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Audit Logs</CardTitle>
-              <CardDescription>
-                Recent system activity
-              </CardDescription>
+              <CardDescription>Recent system activity</CardDescription>
             </CardHeader>
             <CardContent>
               <div className='space-y-4'>
@@ -345,9 +477,7 @@ export function AdminDashboard() {
           <Card>
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>
-                Common administrative tasks
-              </CardDescription>
+              <CardDescription>Common administrative tasks</CardDescription>
             </CardHeader>
             <CardContent>
               <div className='grid grid-cols-2 gap-3'>

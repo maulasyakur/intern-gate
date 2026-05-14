@@ -27,19 +27,12 @@ export function StatCard({
 }: StatCardProps) {
   return (
     <Card>
-      <CardHeader className='flex flex-row items-center justify-between'>
+      <CardHeader className='flex flex-row items-center gap-4'>
+        <Icon className='h-4 w-4 text-muted-foreground' />
         <CardTitle className='text-sm font-medium'>{label}</CardTitle>
-        {!color && <Icon className='h-4 w-4 text-muted-foreground' />}
       </CardHeader>
       <CardContent>
-        {color && (
-          <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
-            <Icon className='h-4 w-4' />
-          </div>
-        )}
-        <div
-          className={color ? 'mt-3 text-2xl font-bold' : 'text-2xl font-bold'}
-        >
+        <div className={color ? 'text-2xl font-bold' : 'text-2xl font-bold'}>
           {value}
         </div>
         {sub && <p className='text-xs text-muted-foreground'>{sub}</p>}
