@@ -30,14 +30,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { SimpleTable } from '@/components/simple-table'
 import { toast } from 'sonner'
 
 type PublicHoliday = {
@@ -195,68 +188,74 @@ export function CoordinatorDeadlines() {
               </div>
             </CardHeader>
             <CardContent>
-              <Table className='overflow-scroll'>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Semester</TableHead>
-                    <TableHead>Course Period</TableHead>
-                    <TableHead>Report Deadline</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {mockSemesters.map((sem) => (
-                    <TableRow
-                      key={sem.id}
-                      className='cursor-pointer'
-                      data-state={
-                        selectedId === sem.id ? 'selected' : undefined
-                      }
-                      onClick={() => setSelectedId(sem.id)}
-                    >
-                      <TableCell className='font-medium'>{sem.name}</TableCell>
-                      <TableCell className='text-muted-foreground'>
-                        {format(parseISO(sem.courseStartDate), 'MMM d')}
+              <SimpleTable
+                data={mockSemesters}
+                rowKey='id'
+                columns={[
+                  {
+                    header: 'Semester',
+                    cell: (s: Semester) => (
+                      <span className='font-medium'>{s.name}</span>
+                    ),
+                  },
+                  {
+                    header: 'Course Period',
+                    className: 'text-muted-foreground',
+                    cell: (s: Semester) => (
+                      <>
+                        {format(parseISO(s.courseStartDate), 'MMM d')}
                         {' \u2013 '}
-                        {format(parseISO(sem.courseEndDate), 'MMM d, yyyy')}
-                      </TableCell>
-                      <TableCell className='text-muted-foreground'>
-                        {format(parseISO(sem.reportDeadline), 'MMM d, yyyy')}
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={sem.isActive ? 'default' : 'secondary'}>
-                          {sem.isActive ? 'Active' : 'Inactive'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className='flex gap-1'>
-                          <Button
-                            size='icon'
-                            variant='ghost'
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toast.info('Edit feature coming soon')
-                            }}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            size='icon'
-                            variant='ghost'
-                            onClick={(e) => {
-                              e.stopPropagation()
-                              toast.info('Delete feature coming soon')
-                            }}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                        {format(parseISO(s.courseEndDate), 'MMM d, yyyy')}
+                      </>
+                    ),
+                  },
+                  {
+                    header: 'Report Deadline',
+                    className: 'text-muted-foreground',
+                    cell: (s: Semester) =>
+                      format(parseISO(s.reportDeadline), 'MMM d, yyyy'),
+                  },
+                  {
+                    header: 'Status',
+                    cell: (s: Semester) => (
+                      <Badge
+                        variant={s.isActive ? 'default' : 'secondary'}
+                      >
+                        {s.isActive ? 'Active' : 'Inactive'}
+                      </Badge>
+                    ),
+                  },
+                  {
+                    header: '',
+                    cell: () => (
+                      <div className='flex gap-1'>
+                        <Button
+                          size='icon'
+                          variant='ghost'
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toast.info('Edit feature coming soon')
+                          }}
+                        >
+                          <Pencil />
+                        </Button>
+                        <Button
+                          size='icon'
+                          variant='ghost'
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            toast.info('Delete feature coming soon')
+                          }}
+                        >
+                          <Trash2 />
+                        </Button>
+                      </div>
+                    ),
+                  },
+                ]}
+                onRowClick={(s) => setSelectedId(s.id)}
+                selectedId={selectedId}
+              />
             </CardContent>
           </Card>
         </div>

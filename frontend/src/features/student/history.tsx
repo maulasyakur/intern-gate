@@ -10,14 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { SimpleTable } from '@/components/simple-table'
 import {
   getRegistrations,
   getMyReports,
@@ -33,7 +26,9 @@ function formatDate(dateStr: string) {
   }
 }
 
-function getStatusBadgeVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
+function getStatusBadgeVariant(
+  status: string,
+): 'default' | 'secondary' | 'destructive' | 'outline' {
   const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
     PENDING: 'outline',
     APPROVED: 'secondary',
@@ -87,7 +82,9 @@ export function History() {
   const mergedData = useMemo((): MergedRecord[] => {
     if (!registrations) return []
 
-    const reportMap = new Map(reports?.map((r) => [r.registrationId, r]) ?? [])
+    const reportMap = new Map(
+      reports?.map((r) => [r.registrationId, r]) ?? [],
+    )
 
     return registrations.map((reg) => ({
       ...reg,
@@ -97,26 +94,14 @@ export function History() {
 
   const isLoading = loadingRegs || loadingReports
 
-  if (isLoading) {
-    return (
-      <div className='mb-4 flex items-center justify-between space-y-2'>
-        <div>
-          <p className='text-sm text-muted-foreground'>Student Portal</p>
-          <h1 className='text-2xl font-bold tracking-tight'>Internship History</h1>
-        </div>
-        <div className='flex items-center justify-center p-8'>
-          <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-primary'></div>
-        </div>
-      </div>
-    )
-  }
-
   return (
     <>
       <div className='mb-4 flex items-center justify-between space-y-2'>
         <div>
           <p className='text-sm text-muted-foreground'>Student Portal</p>
-          <h1 className='text-2xl font-bold tracking-tight'>Internship History</h1>
+          <h1 className='text-2xl font-bold tracking-tight'>
+            Internship History
+          </h1>
         </div>
       </div>
 
@@ -133,74 +118,86 @@ export function History() {
           </div>
         </CardHeader>
         <CardContent>
-          {mergedData.length === 0 ? (
+          {!isLoading && mergedData.length === 0 ? (
             <div className='flex flex-col items-center justify-center py-10'>
               <Building2 className='h-12 w-12 text-muted-foreground' />
-              <p className='mt-4 text-muted-foreground'>No internships yet.</p>
+              <p className='mt-4 text-muted-foreground'>
+                No internships yet.
+              </p>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Start Date</TableHead>
-                  <TableHead>End Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Report</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {mergedData.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell className='font-medium'>
-                      <div className='flex items-center gap-2'>
-                        <Building2 className='h-4 w-4 text-purple-600' />
-                        {item.companyName}
-                      </div>
-                    </TableCell>
-                    <TableCell>{item.internshipType ?? 'BBM325'}</TableCell>
-                    <TableCell>{formatDate(item.startDate)}</TableCell>
-                    <TableCell>{formatDate(item.endDate)}</TableCell>
-                    <TableCell>
-                      <Badge
-                        variant={getStatusBadgeVariant(item.status)}
-                        className='gap-1'
-                      >
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            item.status === 'ACTIVE'
-                              ? 'bg-green-500'
-                              : item.status === 'REJECTED'
-                                ? 'bg-red-500'
-                                : 'bg-current'
-                          }`}
-                        />
-                        {getStatusLabel(item.status)}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {item.report ? (
+            <SimpleTable
+              data={mergedData}
+              rowKey='id'
+              columns={[
+                {
+                  header: 'Company',
+                  cell: (r: MergedRecord) => (
+                    <div className='flex items-center gap-2 font-medium'>
+                      <Building2 className='h-4 w-4 text-purple-600' />
+                      {r.companyName}
+                    </div>
+                  ),
+                },
+                {
+                  header: 'Course',
+                  cell: (r: MergedRecord) =>
+                    r.internshipType ?? 'BBM325',
+                },
+                {
+                  header: 'Start Date',
+                  cell: (r: MergedRecord) => formatDate(r.startDate),
+                },
+                {
+                  header: 'End Date',
+                  cell: (r: MergedRecord) => formatDate(r.endDate),
+                },
+                {
+                  header: 'Status',
+                  cell: (r: MergedRecord) => (
+                    <Badge
+                      variant={getStatusBadgeVariant(r.status)}
+                      className='gap-1'
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          r.status === 'ACTIVE'
+                            ? 'bg-green-500'
+                            : r.status === 'REJECTED'
+                              ? 'bg-red-500'
+                              : 'bg-current'
+                        }`}
+                      />
+                      {getStatusLabel(r.status)}
+                    </Badge>
+                  ),
+                },
+                {
+                  header: 'Report',
+                  cell: (r: MergedRecord) =>
+                    r.report
+                      ? (
                         <div className='flex items-center gap-2 text-sm'>
                           <FileText className='h-4 w-4 text-green-600' />
                           <span className='text-muted-foreground'>
-                            {item.report.originalFileName}
+                            {r.report.originalFileName}
                           </span>
                           <span className='text-xs text-muted-foreground'>
-                            ({formatDate(item.report.submittedAt)})
+                            ({formatDate(r.report.submittedAt)})
                           </span>
                         </div>
-                      ) : (
+                      )
+                      : (
                         <div className='flex items-center gap-2 text-sm text-muted-foreground'>
                           <FileX className='h-4 w-4' />
                           <span>Pending</span>
                         </div>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                      ),
+                },
+              ]}
+              isLoading={isLoading}
+              emptyMessage='No internships yet.'
+            />
           )}
         </CardContent>
       </Card>

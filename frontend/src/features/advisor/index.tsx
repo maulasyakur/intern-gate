@@ -1,10 +1,5 @@
 import { useState } from 'react'
-import {
-  Building2,
-  CheckCircle2,
-  Clock,
-  FileEdit,
-} from 'lucide-react'
+import { Building2, CheckCircle2, Clock, FileEdit } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -15,18 +10,13 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { SimpleTable } from '@/components/simple-table'
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Skeleton } from '@/components/ui/skeleton'
-import { usePendingCommitments, useRevisionCommitments } from './hooks'
+  usePendingCommitments,
+  useRevisionCommitments,
+  type AdvisorCommitmentResponseDTO,
+} from './hooks'
 import { format } from 'date-fns'
-import type { AdvisorCommitmentResponseDTO } from './hooks'
 
 function StatCard({
   label,
@@ -65,111 +55,23 @@ function StatCard({
   )
 }
 
-function SkeletonRow() {
-  return (
-    <TableRow>
-      <TableCell>
-        <div className='flex items-center gap-3'>
-          <Skeleton className='h-9 w-9 rounded-full' />
-          <div className='space-y-2'>
-            <Skeleton className='h-4 w-24' />
-            <Skeleton className='h-3 w-16' />
-          </div>
-        </div>
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-4 w-32' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-6 w-16' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-4 w-20' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-6 w-24' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-8 w-16' />
-      </TableCell>
-    </TableRow>
-  )
+function getStatusBadgeVariant(status: string) {
+  return status === 'AWAITING_ADVISOR' ? 'secondary' : 'outline'
 }
 
-function CommitmentRow({
-  commitment,
-  onReview,
-}: {
-  commitment: AdvisorCommitmentResponseDTO
-  onReview: (id: number) => void
-}) {
-  const getStatusBadgeVariant = (status: string) => {
-    return status === 'AWAITING_ADVISOR' ? 'secondary' : 'outline'
+function getStatusLabel(status: string) {
+  const labels: Record<string, string> = {
+    AWAITING_ADVISOR: 'Awaiting Advisor',
+    ADVISOR_REVISION_REQUIRED: 'Revision Required',
   }
-
-  const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-      AWAITING_ADVISOR: 'Awaiting Advisor',
-      ADVISOR_REVISION_REQUIRED: 'Revision Required',
-    }
-    return labels[status] ?? status
-  }
-
-  const studentName = `${commitment.studentFirstName} ${commitment.studentLastName}`
-
-  return (
-    <TableRow
-      className='cursor-pointer hover:bg-muted/50'
-      onClick={() => onReview(commitment.id!)}
-    >
-      <TableCell>
-        <div className='flex items-center gap-3'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
-            {commitment.studentFirstName?.[0]}{commitment.studentLastName?.[0]}
-          </div>
-          <div>
-            <div className='text-sm font-medium'>{studentName}</div>
-            <div className='text-xs text-muted-foreground'>
-              {commitment.studentEmail}
-            </div>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className='text-sm'>{commitment.companyName}</TableCell>
-      <TableCell>
-        <Badge variant='secondary'>BBM425</Badge>
-        {commitment.isMultidisciplinary && (
-          <Badge variant='outline' className='ml-1 text-xs'>Multi</Badge>
-        )}
-      </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>
-        {commitment.createdAt
-          ? format(new Date(commitment.createdAt), 'dd MMM yyyy')
-          : 'N/A'}
-      </TableCell>
-      <TableCell>
-        <Badge variant={getStatusBadgeVariant(commitment.status!)}>
-          {getStatusLabel(commitment.status!)}
-        </Badge>
-      </TableCell>
-      <TableCell>
-        <Button
-          size='sm'
-          onClick={(e) => {
-            e.stopPropagation()
-            onReview(commitment.id!)
-          }}
-        >
-          Review
-        </Button>
-      </TableCell>
-    </TableRow>
-  )
+  return labels[status] ?? status
 }
 
 export function AdvisorDashboard() {
   const navigate = useNavigate()
-  const [activeFilter, setActiveFilter] = useState<'all' | 'pending' | 'revision'>('all')
+  const [activeFilter, setActiveFilter] = useState<
+    'all' | 'pending' | 'revision'
+  >('all')
 
   const {
     data: pendingCommitments,
@@ -249,7 +151,8 @@ export function AdvisorDashboard() {
             <div>
               <CardTitle>Commitments Awaiting Review</CardTitle>
               <CardDescription>
-                Multidisciplinary commitments from students requiring your approval
+                Multidisciplinary commitments from students requiring your
+                approval
               </CardDescription>
             </div>
             <div className='flex gap-2'>
@@ -278,67 +181,97 @@ export function AdvisorDashboard() {
           </div>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Student</TableHead>
-                <TableHead>Company</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Submitted</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading && (
-                <>
-                  <SkeletonRow />
-                  <SkeletonRow />
-                  <SkeletonRow />
-                </>
-              )}
-              {isError && (
-                <TableRow>
-                  <TableCell colSpan={6} className='py-8 text-center'>
-                    <div className='space-y-2'>
-                      <p className='text-sm text-muted-foreground'>
-                        Failed to load commitments
-                      </p>
-                      <Button size='sm' variant='outline' onClick={() => refetch()}>
-                        Retry
-                      </Button>
+          <SimpleTable
+            data={filteredCommitments}
+            rowKey={(c: AdvisorCommitmentResponseDTO) => c.id!}
+            columns={[
+              {
+                header: 'Student',
+                cell: (c: AdvisorCommitmentResponseDTO) => {
+                  const name =
+                    `${c.studentFirstName} ${c.studentLastName}`
+                  return (
+                    <div className='flex items-center gap-3'>
+                      <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
+                        {c.studentFirstName?.[0]}
+                        {c.studentLastName?.[0]}
+                      </div>
+                      <div>
+                        <div className='text-sm font-medium'>{name}</div>
+                        <div className='text-xs text-muted-foreground'>
+                          {c.studentEmail}
+                        </div>
+                      </div>
                     </div>
-                  </TableCell>
-                </TableRow>
-              )}
-              {!isLoading &&
-                !isError &&
-                filteredCommitments.map((commitment) => (
-                  <CommitmentRow
-                    key={commitment.id}
-                    commitment={commitment}
-                    onReview={(id) =>
+                  )
+                },
+              },
+              {
+                header: 'Company',
+                cell: (c: AdvisorCommitmentResponseDTO) => (
+                  <span className='text-sm'>{c.companyName}</span>
+                ),
+              },
+              {
+                header: 'Course',
+                cell: (c: AdvisorCommitmentResponseDTO) => (
+                  <div className='flex gap-1'>
+                    <Badge variant='secondary'>BBM425</Badge>
+                    {c.isMultidisciplinary && (
+                      <Badge variant='outline' className='text-xs'>
+                        Multi
+                      </Badge>
+                    )}
+                  </div>
+                ),
+              },
+              {
+                header: 'Submitted',
+                className: 'text-muted-foreground',
+                cell: (c: AdvisorCommitmentResponseDTO) =>
+                  c.createdAt
+                    ? format(new Date(c.createdAt), 'dd MMM yyyy')
+                    : 'N/A',
+              },
+              {
+                header: 'Status',
+                cell: (c: AdvisorCommitmentResponseDTO) => (
+                  <Badge
+                    variant={getStatusBadgeVariant(c.status!)}
+                  >
+                    {getStatusLabel(c.status!)}
+                  </Badge>
+                ),
+              },
+              {
+                header: '',
+                cell: (c: AdvisorCommitmentResponseDTO) => (
+                  <Button
+                    size='sm'
+                    onClick={(e) => {
+                      e.stopPropagation()
                       navigate({
                         to: '/advisor/review-commitment/$commitmentId',
-                        params: { commitmentId: String(id) },
+                        params: { commitmentId: String(c.id!) },
                       })
-                    }
-                  />
-                ))}
-              {!isLoading &&
-                !isError &&
-                filteredCommitments.length === 0 && (
-                  <TableRow>
-                    <TableCell
-                      colSpan={6}
-                      className='py-8 text-center text-muted-foreground'
-                    >
-                      No commitments found
-                    </TableCell>
-                  </TableRow>
-                )}
-            </TableBody>
-          </Table>
+                    }}
+                  >
+                    Review
+                  </Button>
+                ),
+              },
+            ]}
+            onRowClick={(c) =>
+              navigate({
+                to: '/advisor/review-commitment/$commitmentId',
+                params: { commitmentId: String(c.id!) },
+              })
+            }
+            isLoading={isLoading}
+            error={isError ? 'Failed to load commitments' : null}
+            onRetry={refetch}
+            emptyMessage='No commitments found'
+          />
         </CardContent>
       </Card>
     </>
