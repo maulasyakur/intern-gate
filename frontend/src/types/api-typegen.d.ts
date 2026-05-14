@@ -726,8 +726,8 @@ export interface components {
             supervisorMajor?: string;
             /** Format: int32 */
             finalGrade?: number;
+            isSuccessful?: boolean;
             digitalSignature?: string;
-            successful?: boolean;
         };
         AdvisorCommitmentResponseDTO: {
             /** Format: int64 */

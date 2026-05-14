@@ -10,5 +10,11 @@ export const Route = createFileRoute('/_authenticated')({
         search: { redirect: window.location.pathname },
       })
     }
+    if (
+      auth.user?.mustChangePassword &&
+      auth.user?.role[0] !== 'STUDENT'
+    ) {
+      throw redirect({ to: '/change-password' })
+    }
   },
 })
