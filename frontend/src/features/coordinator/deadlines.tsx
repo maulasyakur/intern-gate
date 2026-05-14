@@ -132,7 +132,7 @@ export function CoordinatorDeadlines() {
       </div>
 
       <div className='grid gap-4 lg:grid-cols-7'>
-        <div className='space-y-4 lg:col-span-4'>
+        <div className='space-y-4 lg:col-span-4 min-w-0'>
           <Card>
             <CardHeader>
               <div className='flex items-center justify-between'>
