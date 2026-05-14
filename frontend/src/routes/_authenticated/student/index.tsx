@@ -1,9 +1,6 @@
+import { StudentDashboard } from '@/features/student/dashboard'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated/student/')({
-  component: RouteComponent,
+  component: StudentDashboard,
 })
-
-function RouteComponent() {
-  return <div>Hello "/_authenticated/student/"!</div>
-}
