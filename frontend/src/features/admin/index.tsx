@@ -30,6 +30,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { StatCard } from '@/components/stat-card'
 
 type UserRole = 'STUDENT' | 'COORDINATOR' | 'ADVISOR' | 'ADMIN'
 type UserStatus = 'active' | 'inactive' | 'pending'
@@ -120,43 +121,6 @@ const mockData = {
       timestamp: '26 Apr 2026, 09:00',
     },
   ],
-}
-
-function StatCard({
-  label,
-  value,
-  sub,
-  color,
-}: {
-  label: string
-  value: number
-  sub: string
-  color: 'red' | 'blue' | 'green' | 'purple'
-}) {
-  const colorClasses = {
-    red: 'bg-red-100 dark:bg-red-950 text-red-600',
-    blue: 'bg-blue-100 dark:bg-blue-950 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-950 text-green-600',
-    purple: 'bg-purple-100 dark:bg-purple-950 text-purple-600',
-  }
-
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
-          {color === 'red' && <Clock className='h-4 w-4' />}
-          {color === 'blue' && <Users className='h-4 w-4' />}
-          {color === 'green' && <CheckCircle2 className='h-4 w-4' />}
-          {color === 'purple' && <Shield className='h-4 w-4' />}
-        </div>
-        <div className='mt-3 text-2xl font-bold'>{value}</div>
-        <p className='text-xs text-muted-foreground'>{sub}</p>
-      </CardContent>
-    </Card>
-  )
 }
 
 function RoleBadge({ role }: { role: UserRole }) {
@@ -287,24 +251,28 @@ export function AdminDashboard() {
           label='Total Users'
           value={mockData.stats.totalUsers}
           sub='All registered users'
+          icon={Users}
           color='blue'
         />
         <StatCard
           label='Active Users'
           value={mockData.stats.activeUsers}
           sub='Currently active'
+          icon={CheckCircle2}
           color='green'
         />
         <StatCard
           label='Pending Approvals'
           value={mockData.stats.pendingApprovals}
           sub='Awaiting confirmation'
+          icon={Clock}
           color='red'
         />
         <StatCard
           label='Coordinators'
           value={mockData.stats.coordinators}
           sub='Active coordinators'
+          icon={Shield}
           color='purple'
         />
       </div>

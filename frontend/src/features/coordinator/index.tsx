@@ -11,6 +11,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { SimpleTable } from '@/components/simple-table'
+import { StatCard } from '@/components/stat-card'
 import { useQuery } from '@tanstack/react-query'
 import { $api } from '@/lib/api'
 import { differenceInDays, parseISO, format } from 'date-fns'
@@ -74,43 +75,6 @@ function mapEvaluatedToDisplay(app: FinalizationResponseDTO): EvaluatedDisplay {
   }
 }
 
-function StatCard({
-  label,
-  value,
-  sub,
-  color,
-}: {
-  label: string
-  value: number
-  sub: string
-  color: 'red' | 'amber' | 'blue' | 'green'
-}) {
-  const colorClasses = {
-    red: 'bg-red-100 dark:bg-red-950 text-red-600',
-    amber: 'bg-amber-100 dark:bg-amber-950 text-amber-600',
-    blue: 'bg-blue-100 dark:bg-blue-950 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-950 text-green-600',
-  }
-
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
-          {color === 'red' && <Clock className='h-4 w-4' />}
-          {color === 'amber' && <CalendarClock className='h-4 w-4' />}
-          {color === 'blue' && <Building2 className='h-4 w-4' />}
-          {color === 'green' && <CheckCircle2 className='h-4 w-4' />}
-        </div>
-        <div className='mt-3 text-2xl font-bold'>{value}</div>
-        <p className='text-xs text-muted-foreground'>{sub}</p>
-      </CardContent>
-    </Card>
-  )
-}
-
 export function CoordinatorDashboard() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'BBM325' | 'BBM425'>(
     'all'
@@ -162,24 +126,28 @@ export function CoordinatorDashboard() {
           label='Pending'
           value={displayData.length}
           sub='Awaiting your action'
+          icon={Clock}
           color='red'
         />
         <StatCard
           label='Awaiting Supervisor'
           value={0}
           sub='Token sent, pending confirm'
+          icon={CalendarClock}
           color='amber'
         />
         <StatCard
           label='Evaluated'
           value={evaluatedDisplay.length}
           sub='Ready for finalization'
+          icon={Building2}
           color='blue'
         />
         <StatCard
           label='Completed'
           value={0}
           sub='Finalized internships'
+          icon={CheckCircle2}
           color='green'
         />
       </div>
@@ -187,7 +155,7 @@ export function CoordinatorDashboard() {
       <div className='space-y-4'>
         <Card className='max-w-full overflow-auto'>
           <CardHeader>
-            <div className='flex items-center justify-between'>
+            <div className='flex w-full flex-col items-center justify-between gap-4 md:flex-row'>
               <div>
                 <CardTitle>Pending Registrations</CardTitle>
                 <CardDescription>
@@ -323,9 +291,7 @@ export function CoordinatorDashboard() {
                           .map((n) => n[0])
                           .join('')}
                       </div>
-                      <div className='text-sm font-medium'>
-                        {e.studentName}
-                      </div>
+                      <div className='text-sm font-medium'>{e.studentName}</div>
                     </div>
                   ),
                 },
@@ -383,9 +349,7 @@ export function CoordinatorDashboard() {
               }
               isLoading={isEvaluatedLoading}
               error={
-                isEvaluatedError
-                  ? 'Failed to load evaluated internships'
-                  : null
+                isEvaluatedError ? 'Failed to load evaluated internships' : null
               }
               onRetry={refetchEvaluated}
               emptyMessage='No evaluated internships found'

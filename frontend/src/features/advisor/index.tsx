@@ -11,49 +11,13 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { SimpleTable } from '@/components/simple-table'
+import { StatCard } from '@/components/stat-card'
 import {
   usePendingCommitments,
   useRevisionCommitments,
   type AdvisorCommitmentResponseDTO,
 } from './hooks'
 import { format } from 'date-fns'
-
-function StatCard({
-  label,
-  value,
-  sub,
-  color,
-}: {
-  label: string
-  value: number
-  sub: string
-  color: 'red' | 'amber' | 'blue' | 'green'
-}) {
-  const colorClasses = {
-    red: 'bg-red-100 dark:bg-red-950 text-red-600',
-    amber: 'bg-amber-100 dark:bg-amber-950 text-amber-600',
-    blue: 'bg-blue-100 dark:bg-blue-950 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-950 text-green-600',
-  }
-
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
-          {color === 'red' && <Clock className='h-4 w-4' />}
-          {color === 'amber' && <FileEdit className='h-4 w-4' />}
-          {color === 'blue' && <Building2 className='h-4 w-4' />}
-          {color === 'green' && <CheckCircle2 className='h-4 w-4' />}
-        </div>
-        <div className='mt-3 text-2xl font-bold'>{value}</div>
-        <p className='text-xs text-muted-foreground'>{sub}</p>
-      </CardContent>
-    </Card>
-  )
-}
 
 function getStatusBadgeVariant(status: string) {
   return status === 'AWAITING_ADVISOR' ? 'secondary' : 'outline'
@@ -123,24 +87,49 @@ export function AdvisorDashboard() {
           label='Pending'
           value={pendingCommitments?.length ?? 0}
           sub='Awaiting your review'
+          icon={Clock}
           color='red'
         />
         <StatCard
           label='Revision Required'
           value={revisionCommitments?.length ?? 0}
           sub='Student resubmissions'
+          icon={FileEdit}
           color='amber'
         />
         <StatCard
           label='Total Commitments'
           value={allCommitments.length}
           sub='All active commitments'
+          icon={Building2}
           color='blue'
         />
         <StatCard
           label='Processed'
           value={0}
           sub='Approved/rejected'
+          icon={CheckCircle2}
+          color='green'
+        />
+        <StatCard
+          label='Revision Required'
+          value={revisionCommitments?.length ?? 0}
+          sub='Student resubmissions'
+          icon={FileEdit}
+          color='amber'
+        />
+        <StatCard
+          label='Total Commitments'
+          value={allCommitments.length}
+          sub='All active commitments'
+          icon={Building2}
+          color='blue'
+        />
+        <StatCard
+          label='Processed'
+          value={0}
+          sub='Approved/rejected'
+          icon={CheckCircle2}
           color='green'
         />
       </div>
