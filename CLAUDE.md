@@ -15,6 +15,10 @@ interngate/
 
 **See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for setup, conventions, and what's built. `frontend/AGENTS.md` is a quick-reference for other AI agents (Copilot, Devin, etc.).**
 
+## GitLab
+
+Project URL: https://gitlab.com/bbm384-26/indefatigables
+
 ## MCP Configuration
 
 `.mcp.json` is project-scoped. Postgres MCP reads credentials from `.env` via bash wrapper — set `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` in `.env` before using postgres MCP tools.
