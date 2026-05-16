@@ -8,7 +8,6 @@ import {
   UserCog,
   Palette,
   Bell,
-  Monitor,
   HelpCircle,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
@@ -73,11 +72,6 @@ export const adminSidebarData: SidebarData = {
               icon: UserCog,
             },
             {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
-            },
-            {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: Palette,
@@ -86,11 +80,6 @@ export const adminSidebarData: SidebarData = {
               title: 'Notifications',
               url: '/settings/notifications',
               icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
             },
           ],
         },
