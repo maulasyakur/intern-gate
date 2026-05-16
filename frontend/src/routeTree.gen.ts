@@ -28,6 +28,7 @@ import { Route as AuthenticatedCoordinatorRouteRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdvisorRouteRouteImport } from './routes/_authenticated/advisor/route'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/admin/route'
 import { Route as SupervisorVerifyIndexRouteImport } from './routes/supervisor/verify/index'
+import { Route as SupervisorSurveyIndexRouteImport } from './routes/supervisor/survey/index'
 import { Route as SupervisorEvaluateIndexRouteImport } from './routes/supervisor/evaluate/index'
 import { Route as AuthenticatedStudentIndexRouteImport } from './routes/_authenticated/student/index'
 import { Route as AuthenticatedSettingsIndexRouteImport } from './routes/_authenticated/settings/index'
@@ -35,6 +36,7 @@ import { Route as AuthenticatedCoordinatorIndexRouteImport } from './routes/_aut
 import { Route as AuthenticatedAdvisorIndexRouteImport } from './routes/_authenticated/advisor/index'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin/index'
 import { Route as SupervisorVerifySuccessRouteImport } from './routes/supervisor/verify/success'
+import { Route as SupervisorSurveySuccessRouteImport } from './routes/supervisor/survey/success'
 import { Route as SupervisorEvaluateSuccessRouteImport } from './routes/supervisor/evaluate/success'
 import { Route as AuthenticatedStudentSurveyRouteImport } from './routes/_authenticated/student/survey'
 import { Route as AuthenticatedStudentReportRouteImport } from './routes/_authenticated/student/report'
@@ -48,6 +50,7 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as AuthenticatedCoordinatorSurveyResponsesRouteImport } from './routes/_authenticated/coordinator/survey-responses'
 import { Route as AuthenticatedCoordinatorStudentListRouteImport } from './routes/_authenticated/coordinator/student-list'
 import { Route as AuthenticatedCoordinatorStatisticsRouteImport } from './routes/_authenticated/coordinator/statistics'
 import { Route as AuthenticatedCoordinatorReportsToReviewRouteImport } from './routes/_authenticated/coordinator/reports-to-review'
@@ -62,6 +65,7 @@ import { Route as AuthenticatedAdvisorApprovalHistoryRouteImport } from './route
 import { Route as AuthenticatedAdminUserManagementRouteImport } from './routes/_authenticated/admin/user-management'
 import { Route as AuthenticatedAdminSystemSettingsRouteImport } from './routes/_authenticated/admin/system-settings'
 import { Route as AuthenticatedAdminSystemReportsRouteImport } from './routes/_authenticated/admin/system-reports'
+import { Route as AuthenticatedAdminSurveyResponsesRouteImport } from './routes/_authenticated/admin/survey-responses'
 import { Route as AuthenticatedAdminRuleConfigurationRouteImport } from './routes/_authenticated/admin/rule-configuration'
 import { Route as AuthenticatedAdminAuditLogsRouteImport } from './routes/_authenticated/admin/audit-logs'
 import { Route as AuthenticatedStudentRegisterIndexRouteImport } from './routes/_authenticated/student/register/index'
@@ -168,6 +172,11 @@ const SupervisorVerifyIndexRoute = SupervisorVerifyIndexRouteImport.update({
   path: '/supervisor/verify/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SupervisorSurveyIndexRoute = SupervisorSurveyIndexRouteImport.update({
+  id: '/supervisor/survey/',
+  path: '/supervisor/survey/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SupervisorEvaluateIndexRoute = SupervisorEvaluateIndexRouteImport.update({
   id: '/supervisor/evaluate/',
   path: '/supervisor/evaluate/',
@@ -205,6 +214,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
 const SupervisorVerifySuccessRoute = SupervisorVerifySuccessRouteImport.update({
   id: '/supervisor/verify/success',
   path: '/supervisor/verify/success',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupervisorSurveySuccessRoute = SupervisorSurveySuccessRouteImport.update({
+  id: '/supervisor/survey/success',
+  path: '/supervisor/survey/success',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SupervisorEvaluateSuccessRoute =
@@ -283,6 +297,12 @@ const AuthenticatedErrorsErrorRoute =
     id: '/errors/$error',
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorSurveyResponsesRoute =
+  AuthenticatedCoordinatorSurveyResponsesRouteImport.update({
+    id: '/survey-responses',
+    path: '/survey-responses',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
   } as any)
 const AuthenticatedCoordinatorStudentListRoute =
   AuthenticatedCoordinatorStudentListRouteImport.update({
@@ -368,6 +388,12 @@ const AuthenticatedAdminSystemReportsRoute =
     path: '/system-reports',
     getParentRoute: () => AuthenticatedAdminRouteRoute,
   } as any)
+const AuthenticatedAdminSurveyResponsesRoute =
+  AuthenticatedAdminSurveyResponsesRouteImport.update({
+    id: '/survey-responses',
+    path: '/survey-responses',
+    getParentRoute: () => AuthenticatedAdminRouteRoute,
+  } as any)
 const AuthenticatedAdminRuleConfigurationRoute =
   AuthenticatedAdminRuleConfigurationRouteImport.update({
     id: '/rule-configuration',
@@ -431,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/503': typeof errors503Route
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/admin/survey-responses': typeof AuthenticatedAdminSurveyResponsesRoute
   '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
@@ -445,6 +472,7 @@ export interface FileRoutesByFullPath {
   '/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
   '/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
   '/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
+  '/coordinator/survey-responses': typeof AuthenticatedCoordinatorSurveyResponsesRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -458,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/student/report': typeof AuthenticatedStudentReportRoute
   '/student/survey': typeof AuthenticatedStudentSurveyRoute
   '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
+  '/supervisor/survey/success': typeof SupervisorSurveySuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/advisor/': typeof AuthenticatedAdvisorIndexRoute
@@ -465,6 +494,7 @@ export interface FileRoutesByFullPath {
   '/settings/': typeof AuthenticatedSettingsIndexRoute
   '/student/': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate/': typeof SupervisorEvaluateIndexRoute
+  '/supervisor/survey/': typeof SupervisorSurveyIndexRoute
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
   '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
@@ -487,6 +517,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/admin/survey-responses': typeof AuthenticatedAdminSurveyResponsesRoute
   '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
@@ -501,6 +532,7 @@ export interface FileRoutesByTo {
   '/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
   '/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
   '/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
+  '/coordinator/survey-responses': typeof AuthenticatedCoordinatorSurveyResponsesRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -514,6 +546,7 @@ export interface FileRoutesByTo {
   '/student/report': typeof AuthenticatedStudentReportRoute
   '/student/survey': typeof AuthenticatedStudentSurveyRoute
   '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
+  '/supervisor/survey/success': typeof SupervisorSurveySuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/advisor': typeof AuthenticatedAdvisorIndexRoute
@@ -521,6 +554,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsIndexRoute
   '/student': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate': typeof SupervisorEvaluateIndexRoute
+  '/supervisor/survey': typeof SupervisorSurveyIndexRoute
   '/supervisor/verify': typeof SupervisorVerifyIndexRoute
   '/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
@@ -550,6 +584,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/admin/audit-logs': typeof AuthenticatedAdminAuditLogsRoute
   '/_authenticated/admin/rule-configuration': typeof AuthenticatedAdminRuleConfigurationRoute
+  '/_authenticated/admin/survey-responses': typeof AuthenticatedAdminSurveyResponsesRoute
   '/_authenticated/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/_authenticated/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/_authenticated/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
@@ -564,6 +599,7 @@ export interface FileRoutesById {
   '/_authenticated/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
   '/_authenticated/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
   '/_authenticated/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
+  '/_authenticated/coordinator/survey-responses': typeof AuthenticatedCoordinatorSurveyResponsesRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -577,6 +613,7 @@ export interface FileRoutesById {
   '/_authenticated/student/report': typeof AuthenticatedStudentReportRoute
   '/_authenticated/student/survey': typeof AuthenticatedStudentSurveyRoute
   '/supervisor/evaluate/success': typeof SupervisorEvaluateSuccessRoute
+  '/supervisor/survey/success': typeof SupervisorSurveySuccessRoute
   '/supervisor/verify/success': typeof SupervisorVerifySuccessRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/advisor/': typeof AuthenticatedAdvisorIndexRoute
@@ -584,6 +621,7 @@ export interface FileRoutesById {
   '/_authenticated/settings/': typeof AuthenticatedSettingsIndexRoute
   '/_authenticated/student/': typeof AuthenticatedStudentIndexRoute
   '/supervisor/evaluate/': typeof SupervisorEvaluateIndexRoute
+  '/supervisor/survey/': typeof SupervisorSurveyIndexRoute
   '/supervisor/verify/': typeof SupervisorVerifyIndexRoute
   '/_authenticated/advisor/review-commitment/$commitmentId': typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
   '/_authenticated/coordinator/approve-registration/$internshipId': typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
@@ -613,6 +651,7 @@ export interface FileRouteTypes {
     | '/503'
     | '/admin/audit-logs'
     | '/admin/rule-configuration'
+    | '/admin/survey-responses'
     | '/admin/system-reports'
     | '/admin/system-settings'
     | '/admin/user-management'
@@ -627,6 +666,7 @@ export interface FileRouteTypes {
     | '/coordinator/reports-to-review'
     | '/coordinator/statistics'
     | '/coordinator/student-list'
+    | '/coordinator/survey-responses'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -640,6 +680,7 @@ export interface FileRouteTypes {
     | '/student/report'
     | '/student/survey'
     | '/supervisor/evaluate/success'
+    | '/supervisor/survey/success'
     | '/supervisor/verify/success'
     | '/admin/'
     | '/advisor/'
@@ -647,6 +688,7 @@ export interface FileRouteTypes {
     | '/settings/'
     | '/student/'
     | '/supervisor/evaluate/'
+    | '/supervisor/survey/'
     | '/supervisor/verify/'
     | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
@@ -669,6 +711,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin/audit-logs'
     | '/admin/rule-configuration'
+    | '/admin/survey-responses'
     | '/admin/system-reports'
     | '/admin/system-settings'
     | '/admin/user-management'
@@ -683,6 +726,7 @@ export interface FileRouteTypes {
     | '/coordinator/reports-to-review'
     | '/coordinator/statistics'
     | '/coordinator/student-list'
+    | '/coordinator/survey-responses'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -696,6 +740,7 @@ export interface FileRouteTypes {
     | '/student/report'
     | '/student/survey'
     | '/supervisor/evaluate/success'
+    | '/supervisor/survey/success'
     | '/supervisor/verify/success'
     | '/admin'
     | '/advisor'
@@ -703,6 +748,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/student'
     | '/supervisor/evaluate'
+    | '/supervisor/survey'
     | '/supervisor/verify'
     | '/advisor/review-commitment/$commitmentId'
     | '/coordinator/approve-registration/$internshipId'
@@ -731,6 +777,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/admin/audit-logs'
     | '/_authenticated/admin/rule-configuration'
+    | '/_authenticated/admin/survey-responses'
     | '/_authenticated/admin/system-reports'
     | '/_authenticated/admin/system-settings'
     | '/_authenticated/admin/user-management'
@@ -745,6 +792,7 @@ export interface FileRouteTypes {
     | '/_authenticated/coordinator/reports-to-review'
     | '/_authenticated/coordinator/statistics'
     | '/_authenticated/coordinator/student-list'
+    | '/_authenticated/coordinator/survey-responses'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -758,6 +806,7 @@ export interface FileRouteTypes {
     | '/_authenticated/student/report'
     | '/_authenticated/student/survey'
     | '/supervisor/evaluate/success'
+    | '/supervisor/survey/success'
     | '/supervisor/verify/success'
     | '/_authenticated/admin/'
     | '/_authenticated/advisor/'
@@ -765,6 +814,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/'
     | '/_authenticated/student/'
     | '/supervisor/evaluate/'
+    | '/supervisor/survey/'
     | '/supervisor/verify/'
     | '/_authenticated/advisor/review-commitment/$commitmentId'
     | '/_authenticated/coordinator/approve-registration/$internshipId'
@@ -787,8 +837,10 @@ export interface RootRouteChildren {
   errors500Route: typeof errors500Route
   errors503Route: typeof errors503Route
   SupervisorEvaluateSuccessRoute: typeof SupervisorEvaluateSuccessRoute
+  SupervisorSurveySuccessRoute: typeof SupervisorSurveySuccessRoute
   SupervisorVerifySuccessRoute: typeof SupervisorVerifySuccessRoute
   SupervisorEvaluateIndexRoute: typeof SupervisorEvaluateIndexRoute
+  SupervisorSurveyIndexRoute: typeof SupervisorSurveyIndexRoute
   SupervisorVerifyIndexRoute: typeof SupervisorVerifyIndexRoute
 }
 
@@ -927,6 +979,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SupervisorVerifyIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/supervisor/survey/': {
+      id: '/supervisor/survey/'
+      path: '/supervisor/survey'
+      fullPath: '/supervisor/survey/'
+      preLoaderRoute: typeof SupervisorSurveyIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/supervisor/evaluate/': {
       id: '/supervisor/evaluate/'
       path: '/supervisor/evaluate'
@@ -974,6 +1033,13 @@ declare module '@tanstack/react-router' {
       path: '/supervisor/verify/success'
       fullPath: '/supervisor/verify/success'
       preLoaderRoute: typeof SupervisorVerifySuccessRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/supervisor/survey/success': {
+      id: '/supervisor/survey/success'
+      path: '/supervisor/survey/success'
+      fullPath: '/supervisor/survey/success'
+      preLoaderRoute: typeof SupervisorSurveySuccessRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/supervisor/evaluate/success': {
@@ -1066,6 +1132,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/errors/$error'
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/coordinator/survey-responses': {
+      id: '/_authenticated/coordinator/survey-responses'
+      path: '/survey-responses'
+      fullPath: '/coordinator/survey-responses'
+      preLoaderRoute: typeof AuthenticatedCoordinatorSurveyResponsesRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
     }
     '/_authenticated/coordinator/student-list': {
       id: '/_authenticated/coordinator/student-list'
@@ -1165,6 +1238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminSystemReportsRouteImport
       parentRoute: typeof AuthenticatedAdminRouteRoute
     }
+    '/_authenticated/admin/survey-responses': {
+      id: '/_authenticated/admin/survey-responses'
+      path: '/survey-responses'
+      fullPath: '/admin/survey-responses'
+      preLoaderRoute: typeof AuthenticatedAdminSurveyResponsesRouteImport
+      parentRoute: typeof AuthenticatedAdminRouteRoute
+    }
     '/_authenticated/admin/rule-configuration': {
       id: '/_authenticated/admin/rule-configuration'
       path: '/rule-configuration'
@@ -1220,6 +1300,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteRouteChildren {
   AuthenticatedAdminAuditLogsRoute: typeof AuthenticatedAdminAuditLogsRoute
   AuthenticatedAdminRuleConfigurationRoute: typeof AuthenticatedAdminRuleConfigurationRoute
+  AuthenticatedAdminSurveyResponsesRoute: typeof AuthenticatedAdminSurveyResponsesRoute
   AuthenticatedAdminSystemReportsRoute: typeof AuthenticatedAdminSystemReportsRoute
   AuthenticatedAdminSystemSettingsRoute: typeof AuthenticatedAdminSystemSettingsRoute
   AuthenticatedAdminUserManagementRoute: typeof AuthenticatedAdminUserManagementRoute
@@ -1231,6 +1312,8 @@ const AuthenticatedAdminRouteRouteChildren: AuthenticatedAdminRouteRouteChildren
     AuthenticatedAdminAuditLogsRoute: AuthenticatedAdminAuditLogsRoute,
     AuthenticatedAdminRuleConfigurationRoute:
       AuthenticatedAdminRuleConfigurationRoute,
+    AuthenticatedAdminSurveyResponsesRoute:
+      AuthenticatedAdminSurveyResponsesRoute,
     AuthenticatedAdminSystemReportsRoute: AuthenticatedAdminSystemReportsRoute,
     AuthenticatedAdminSystemSettingsRoute:
       AuthenticatedAdminSystemSettingsRoute,
@@ -1277,6 +1360,7 @@ interface AuthenticatedCoordinatorRouteRouteChildren {
   AuthenticatedCoordinatorReportsToReviewRoute: typeof AuthenticatedCoordinatorReportsToReviewRoute
   AuthenticatedCoordinatorStatisticsRoute: typeof AuthenticatedCoordinatorStatisticsRoute
   AuthenticatedCoordinatorStudentListRoute: typeof AuthenticatedCoordinatorStudentListRoute
+  AuthenticatedCoordinatorSurveyResponsesRoute: typeof AuthenticatedCoordinatorSurveyResponsesRoute
   AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
@@ -1301,6 +1385,8 @@ const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteR
       AuthenticatedCoordinatorStatisticsRoute,
     AuthenticatedCoordinatorStudentListRoute:
       AuthenticatedCoordinatorStudentListRoute,
+    AuthenticatedCoordinatorSurveyResponsesRoute:
+      AuthenticatedCoordinatorSurveyResponsesRoute,
     AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
     AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute:
       AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute,
@@ -1409,8 +1495,10 @@ const rootRouteChildren: RootRouteChildren = {
   errors500Route: errors500Route,
   errors503Route: errors503Route,
   SupervisorEvaluateSuccessRoute: SupervisorEvaluateSuccessRoute,
+  SupervisorSurveySuccessRoute: SupervisorSurveySuccessRoute,
   SupervisorVerifySuccessRoute: SupervisorVerifySuccessRoute,
   SupervisorEvaluateIndexRoute: SupervisorEvaluateIndexRoute,
+  SupervisorSurveyIndexRoute: SupervisorSurveyIndexRoute,
   SupervisorVerifyIndexRoute: SupervisorVerifyIndexRoute,
 }
 export const routeTree = rootRouteImport

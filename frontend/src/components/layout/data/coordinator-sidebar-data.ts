@@ -13,6 +13,7 @@ import {
   UserCog,
   Palette,
   HelpCircle,
+  ClipboardList,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -75,6 +76,11 @@ export const coordinatorSidebarData: SidebarData = {
           title: 'Statistics',
           icon: TrendingUp,
           url: '/coordinator/statistics',
+        },
+        {
+          title: 'Survey Responses',
+          icon: ClipboardList,
+          url: '/coordinator/survey-responses',
         },
         {
           title: 'FAQ & Announcements',

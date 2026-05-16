@@ -9,6 +9,7 @@ import {
   Palette,
   Bell,
   HelpCircle,
+  ClipboardList,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -46,6 +47,11 @@ export const adminSidebarData: SidebarData = {
           title: 'System Reports',
           icon: File,
           url: '/admin/system-reports',
+        },
+        {
+          title: 'Survey Responses',
+          icon: ClipboardList,
+          url: '/admin/survey-responses',
         },
       ],
     },
