@@ -46,31 +46,41 @@ src/
 ├── main.tsx                  # App entry — QueryClient, router setup
 ├── routes/                   # TanStack file-based routes (auto-generates routeTree.gen.ts)
 │   ├── __root.tsx            # Root layout
-│   ├── index.tsx             # "/" — role-based redirect
-│   ├── _authenticated/       # Auth-guarded layout wrapper
-│   │   ├── route.tsx         # Auth guard (checks accessToken)
-│   │   ├── student/          # Student layout + pages
-│   │   └── coordinator/      # Coordinator layout + pages
-│   ├── (auth)/               # Login & register pages (public)
-│   └── supervisor/           # Public supervisor pages (no auth guard)
-│       ├── verify/           # Token + OTP verification → confirm/reject
-│       └── evaluate/         # Supervisor evaluation flow (UC06)
+│   ├── _authenticated/       # Auth-guarded layout + role guards
+│   │   ├── route.tsx         # Checks accessToken, mustChangePassword redirect, renders AuthenticatedLayout
+│   │   ├── index.tsx         # Role-based redirect (student/coordinator/advisor/admin)
+│   │   ├── student/          # Student pages (dashboard, internships, register, report, faq, survey, deadlines, notifications)
+│   │   ├── coordinator/      # Coordinator pages (pending, approve/$id, finalize/$id, statistics, faq, ...)
+│   │   ├── advisor/          # Advisor pages (pending-applications, approval-history, review-commitment/$id)
+│   │   ├── admin/            # Admin pages (user-management, audit-logs, rule-configuration, ...)
+│   │   └── settings/         # Settings pages (profile, account, appearance, notifications, display)
+│   ├── (auth)/               # Auth pages (sign-in, sign-up, change-password, forgot-password, reset-password, otp)
+│   ├── (errors)/             # Error pages (401, 403, 404, 500, 503)
+│   └── supervisor/           # Public supervisor pages (no auth guard, no layout wrapper)
+│       ├── verify/           # UC04 — OTP + confirm/reject
+│       ├── evaluate/         # UC06 — evaluation form (fully wired)
+│       └── survey/           # UC16 — feedback survey (mock)
 ├── features/                 # Feature modules (components + API logic)
-│   ├── auth/                 # Auth forms, sign-in components
-│   ├── student/              # Student sidebar, registration forms, internship list
-│   ├── coordinator/          # Coordinator sidebar, review cards, approve/reject
-│   └── supervisor/           # Supervisor evaluation form (UC06)
+│   ├── auth/                 # Auth forms: sign-in, sign-up, change-password, forgot/reset password
+│   ├── student/              # Student dashboard, registration forms, internship list, report, faq, survey
+│   ├── coordinator/          # Coordinator dashboard, approve/finalize registration, survey-responses
+│   ├── advisor/              # Advisor commitment list + review-commitment (wired to backend)
+│   ├── admin/                # Admin dashboard, user management (mock data)
+│   ├── faq/                  # FAQ + announcements panel (mock — needs UC12 backend)
+│   ├── settings/             # Profile, account, appearance, notifications, display (profile is mock)
+│   ├── supervisor/           # Supervisor verify (UC04) and evaluate (UC06) flows
+│   └── errors/               # Error page components
 ├── stores/
 │   └── auth-store.ts         # Zustand store — accessToken, refreshToken, userData, setters
 ├── lib/
-│   ├── api.ts                # openapi-fetch client ($api) with token refresh middleware
+│   ├── api.ts                # openapi-fetch client ($api) with token refresh middleware + single-flight guard (lines 10–38)
 │   ├── supervisor-api.ts     # Separate unauthenticated openapi-fetch client for supervisor routes
 │   └── utils.ts              # cn() helper (clsx + tailwind-merge)
 ├── components/               # Shared components
-│   └── ui/                   # shadcn/ui primitives (do not edit manually — use shadcn CLI)
+│   └── ui/                   # shadcn/ui primitives (never edit manually — add via `npx shadcn@latest add <name>`)
 ├── hooks/                    # Custom hooks
 └── types/
-    └── api-typegen.d.ts      # Auto-generated OpenAPI types (do not edit manually)
+    └── api-typegen.d.ts      # Auto-generated OpenAPI types (never edit manually)
 ```
 
 ## Key Architecture Decisions
@@ -85,7 +95,7 @@ src/
 ### Auth
 
 - **Zustand store** (`stores/auth-store.ts`) holds `accessToken`, `refreshToken`, and `userData`. Persisted to cookies via zustand-persist.
-- `lib/api.ts` exports `$api` (openapi-fetch client). A middleware on `$api` attaches `Authorization: Bearer <accessToken>` to every request. If `accessToken` is empty, it silently calls `/api/v1/auth/refresh-token` first (single-flight guard needed — see Critical Issues below).
+- `lib/api.ts` exports `$api` (openapi-fetch client). A middleware on `$api` attaches `Authorization: Bearer <accessToken>` to every request. If `accessToken` is empty, it silently calls `/api/v1/auth/refresh-token` first via a single-flight `refreshPromise` guard (lines 10–38).
 - `lib/supervisor-api.ts` exports a separate unauthenticated client used by the supervisor portal pages.
 - Login navigates to `/`, which then redirects based on role.
 - `mustChangePassword` flag is returned by the login response. Non-student roles with this flag set must be redirected to the change-password page before accessing the app.
@@ -136,25 +146,19 @@ src/
 - Three-stage flow: OTP verification → review details + confirm/reject decision → done message
 - `lib/supervisor-api.ts` — unauthenticated client used for all supervisor calls
 
-### UC06 — Supervisor Evaluation (route exists, NOT fully wired)
+### UC06 — Supervisor Evaluation ✓
 
-- Route at `/supervisor/evaluate?token=<uuid>` exists but renders mock data.
-- No OTP gate, no API calls to `/api/v1/supervisor/evaluation/*`. Needs wiring.
-- `features/supervisor-evaluation-api.ts` does not exist yet — needs to be created.
+- Route at `/supervisor/evaluate?token=<uuid>` — fully wired to backend.
+- Three-stage flow: token validate on mount → OTP verify → form submit, all via `supervisorApi` endpoints.
+- All form logic lives in `features/supervisor/evaluation.tsx` (no separate API module).
+- Known gotcha: `handleSignatureCapture` uses `prompt()` — canvas/signature-pad needed for production.
 
-### UC08 — Advisor Commitment Review (NOT YET BUILT)
+### UC08 — Advisor Commitment Review ✓
 
-**Student side** — BBM425 registration flow needs commitment doc upload step:
-- After submitting BBM425 registration, student uploads doc via `POST /registrations/{id}/commitment-document` (multipart, PDF ≤10 MB)
-- `my-internships` stepper must handle `AWAITING_ADVISOR` and `ADVISOR_REVISION_REQUIRED`
-- `features/registrations-api.ts` — add `uploadCommitmentDocument(id, file)` and `resubmitCommitmentDocument(id, file)`
-
-**Advisor side** — new layout mirroring coordinator:
-- Add `routes/advisor/` with `route.tsx` (auth guard, role check `role === "ADVISOR"`), `index.tsx` (redirect to commitments)
-- `routes/advisor/commitments/index.tsx` — pending + revision tabs
-- `routes/advisor/commitments/$commitmentId.tsx` — document viewer + approve/reject/revision controls
-- `features/advisor-api.ts` — `getPending()`, `getRevision()`, `getDocument(id)`, `approve(id)`, `reject(id, feedback)`, `requestRevision(id, feedback)`
-- Role redirect: add `ADVISOR → /advisor/commitments` in `routes/index.tsx`
+- Advisor dashboard at `/_authenticated/advisor/` — pending + revision tabs, wired to backend.
+- Document viewer + approve/reject/revision controls at `/advisor/review-commitment/$commitmentId` — wired.
+- Student BBM425 registration includes commitment doc upload via `POST /registrations/{id}/commitment-document`.
+- Known gotcha: PDF served via `window.open` sends no auth header → 401. Must fetch blob URL through `$api` instead.
 
 ## API Endpoints Used by Frontend
 
@@ -199,17 +203,27 @@ src/
 - Use `useNavigate()` from TanStack Router for programmatic navigation.
 - Path alias: `@/` maps to `src/` (configured in `vite.config.ts` and `tsconfig.app.json`).
 
+## Mock Pages (Backend Not Yet Wired)
+
+These pages have UI but use hardcoded mock data — they need backend integration when the corresponding UC is implemented:
+
+| Feature | File | Needs |
+|---------|------|-------|
+| FAQ + announcements (UC12) | `features/faq/faq-panel.tsx` | `GET /api/v1/faq`, `GET /api/v1/announcements` |
+| Profile form (UC14) | `features/settings/profile/profile-form.tsx` | `GET /api/v1/users/me`, `PUT /api/v1/users/me` |
+| Supervisor feedback survey (UC16) | `features/supervisor/survey/` | Survey endpoints |
+| Admin dashboard | `features/admin/index.tsx` | Admin/audit endpoints |
+| Student deadlines + notifications | `features/student/dashboard.tsx` | Deadline/notification endpoints |
+| Coordinator survey responses | `features/coordinator/survey-responses.tsx` | Survey endpoints |
+
 ## Critical Issues (Must Fix)
 
-1. **Concurrent refresh stampede** — `lib/api.ts` middleware has no single-flight guard. Multiple simultaneous requests with no `accessToken` each fire an independent refresh → backend rotates tokens → all but first fail → broken session. Add a module-level `refreshPromise` variable.
-2. **`mustChangePassword` redirect** — login sends users with this flag to `/forgot-password` (a mock placeholder). Should go to `/auth/change-password`. Coordinator account `coordinator@cs.hacettepe.edu.tr` has this flag — blocks UC03 demo.
-3. **Coordinator approve button** — `onClick` calls `setAction('approve')` then immediately `handleAction()`. State hasn't updated yet → action is `null` → approve silently does nothing. *(Fixed in MR !37 for advisor/review-commitment and coordinator/finalize-registration.)*
-4. **`$api.DELETE` template literal** — `$api.DELETE(\`/api/v1/registrations/${id}\`)` bypasses type safety. Use `params.path` instead.
-5. **Multipart form data uploads** — openapi-fetch typegen generates wrong types (expects string, not File). Use `FormData` with type cast: `body: formData as unknown as { commitmentDocument: string }`. Field name must match backend `@RequestParam`.
-
-6. **PDF document view endpoints require auth, opened via `window.open`** — `review-commitment.tsx` opens `/api/v1/advisor/commitments/{id}/document` and `finalize-registration.tsx` opens `/api/v1/registrations/{id}/report-document` with `window.open()`, which sends no `Authorization` header → 401. Fix: fetch with `$api.GET`, get a blob URL, then open it. Affects UC08 advisor PDF view and UC07 report PDF view.
-7. **`hooks-finalize.ts` `useFinalizeInternship` is unused** — `finalize-registration.tsx` has its own inline `finalizeMutation` instead of consuming the hook. Remove the hook or use it.
-8. **`handleSignatureCapture` uses `prompt()`** — `features/supervisor/evaluation.tsx` captures digital signature via browser `prompt()`. Should use a canvas/signature-pad component for production.
+1. **Coordinator approve button race** — `onClick` calls `setAction('approve')` then immediately `handleAction()`. State hasn't updated yet → action is `null` → approve silently does nothing. *(Fixed in MR !37 for advisor/review-commitment and coordinator/finalize-registration — check pending-registrations.)*
+2. **`$api.DELETE` template literal** — `$api.DELETE(\`/api/v1/registrations/${id}\`)` bypasses type safety. Use `params.path` instead.
+3. **Multipart form data uploads** — openapi-fetch typegen generates wrong types (expects string, not File). Use `FormData` with type cast: `body: formData as unknown as { commitmentDocument: string }`. Field name must match backend `@RequestParam`.
+4. **PDF endpoints via `window.open` → 401** — `review-commitment.tsx` and `finalize-registration.tsx` open PDF URLs with `window.open()`, which sends no `Authorization` header. Fix: fetch blob URL through `$api.GET` then open it. Affects UC07 and UC08.
+5. **`hooks-finalize.ts` `useFinalizeInternship` is unused** — `finalize-registration.tsx` has its own inline mutation instead of consuming the hook. Remove the hook or use it.
+6. **`handleSignatureCapture` uses `prompt()`** — `features/supervisor/evaluation.tsx` captures digital signature via browser `prompt()`. Should use a canvas/signature-pad component for production.
 
 ## Commit Message Format
 
