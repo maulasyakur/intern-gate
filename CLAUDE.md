@@ -31,7 +31,7 @@ interngate/
 | UC06 | Supervisor submits evaluation | ✓ Done |
 | UC07 | Coordinator finalizes internship | ✓ Done |
 | UC08 | Academic advisor approves multidisciplinary commitment | ✓ Done |
-| UC09 | Track internship status and history | ✓ Done |
+| UC09 | Track internship status and history | Backend done, needs end-to-end verification |
 | UC10 | BİLSİS Excel import / student eligibility | Backend not started — frontend mock |
 | UC11 | Audit logging | Not started |
 | UC12 | FAQ and announcements | Backend not started — frontend mock |
@@ -108,10 +108,10 @@ Target: all 16 UCs implemented and demonstrated. Frontend mock pages for UC10–
 
 | UC | Remaining work |
 |----|----------------|
-| UC10 | BİLSİS Excel import: `semester/` package, parse upload, set student `academicYear` + `isEligible`. Frontend: wire admin upload page. |
-| UC11 | Audit logging: `audit/` package, log all state transitions. Frontend: wire admin audit-logs page. |
+| UC10 | BİLSİS Excel import: `semester/` package, parse upload, update `Student.isEligible` + `academicYear`. Frontend: wire coordinator upload page to `POST /api/v1/coordinator/semester/import`. |
+| UC11 | User management CRUD + rule engine config (min duration, gap rules, deadlines). Frontend: wire admin user management and config pages. Audit logging out of scope for DEL5. |
 | UC12 | FAQ + announcements: `faq/` package (FaqEntry, Announcement entities + CRUD endpoints). Frontend: wire `faq-panel.tsx` to `GET /api/v1/faq` and `GET /api/v1/announcements`. |
 | UC13 | Forgot-password flow: `POST /auth/forgot-password` + `POST /auth/reset-password` (public, token-based). `mustChangePassword` redirect already done. Frontend pages exist (mock). |
 | UC14 | Profile endpoints: `GET /api/v1/users/me` + `PUT /api/v1/users/me` in `user/` package. Frontend `profile-form.tsx` uses mock data — wire to real API. |
 | UC15 | Notifications: `notification/` package + endpoints. Frontend: wire student notifications page. |
-| UC16 | Supervisor survey: `survey/` package + public survey endpoints (mirrors UC04/06 token pattern). Frontend pages exist (mock). |
+| UC16 | Supervisor survey + student survey: `survey/` package. Supervisor side: public token+OTP endpoints. Student side: authenticated submit endpoint triggered after finalization. Frontend pages exist (mock). |

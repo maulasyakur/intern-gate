@@ -21,32 +21,30 @@
 ### [UC10] BİLSİS Excel Import and Admin Configuration — End to End
 
 **Backend:**
-- Create `semester/` package: `Semester` entity (course type BBM325/BBM425, academic year, accepted date range, min internship duration)
-- Excel/CSV upload endpoint for BİLSİS data — parse student number, name, surname, advisor columns
-- Enroll parsed students into the semester: create `StudentEnrollment` records, set `isEligible = true` for matched students
-- Admin rule configuration endpoints (min duration, accepted date ranges)
-- Coordinator/admin analytics endpoints: internship counts by status, by course type, student eligibility summary
+- Create `semester/` package: `Semester` entity (course type BBM325/BBM425, academic year, accepted date range)
+- `POST /api/v1/coordinator/semester/import` — Excel/CSV upload endpoint; parse student number, name, surname, advisor columns
+- Update matched `Student` records: set `isEligible = true`, update `academicYear` from parsed data
+- New student registrations should default `isEligible = false` once this is live; `DataSeeder` explicitly keeps seeded students at `true`
+- Coordinator analytics endpoints: internship counts by status, by course type, student eligibility summary
 
 **Frontend:**
-- Wire admin Excel upload page to `POST /api/v1/admin/semester/import`
-- Wire admin rule configuration form to backend
-- Wire coordinator/admin analytics/statistics views to real endpoints (replace mock data)
+- Wire coordinator Excel upload page to `POST /api/v1/coordinator/semester/import`
+- Wire coordinator analytics/statistics views to real endpoints (replace mock data)
 
 **Acceptance criteria:**
-- Admin can create a semester, upload a BİLSİS Excel, and students in that file become eligible
+- Coordinator can create a semester, upload a BİLSİS Excel, and matched students become eligible
 - Coordinator dashboard statistics reflect real DB state
-- Admin can configure min internship duration; system enforces it on new applications
 
 ---
 
 ## Tameem
 
-### [UC09] Fix Internship Status Tracking Inconsistencies
+### [UC09] Verify Internship Status Tracking End-to-End
 
 **Backend:**
-- Audit the full status lifecycle: PENDING → APPROVED → AWAITING_SUPERVISOR → ACTIVE → REPORT_SUBMITTED → EVALUATION_SUBMITTED → AWAITING_ADVISOR → FINALIZED
-- Identify and fix any transitions that are missing, incorrectly ordered, or not reflected in `GET /registrations/my`
-- Ensure `coordinatorFeedback`, `supervisorFeedback`, `advisorFeedback` are returned at the right stages
+- Walk through the full status lifecycle: PENDING → APPROVED → AWAITING_SUPERVISOR → ACTIVE → REPORT_SUBMITTED → EVALUATION_SUBMITTED → AWAITING_ADVISOR → FINALIZED
+- Fix any transitions that are missing or not reflected in `GET /registrations/my`
+- Confirm `coordinatorFeedback`, `supervisorFeedback`, `advisorFeedback` are returned at the right stages
 
 **Frontend:**
 - Verify student "My Internships" page displays correct status label and feedback at every stage
@@ -99,6 +97,8 @@
 - `POST /api/v1/admin/users` — create a new user (any role); set `mustChangePassword = true`
 - `PUT /api/v1/admin/users/{id}` — update user fields (name, email, role, academicYear, isEligible)
 - `DELETE /api/v1/admin/users/{id}` — delete a user (guard: cannot delete self)
+- `GET /api/v1/admin/config` — fetch current rule engine config (min internship duration, gap rules, deadlines)
+- `PUT /api/v1/admin/config` — update rule engine config; min duration enforced on new applications
 - All endpoints require ADMIN role
 
 **Frontend:**
@@ -152,22 +152,25 @@
 ### [UC16] Supervisor Feedback Survey — Backend + Frontend Wire
 
 **Backend:**
-- `survey/` package: `SurveyResponse` entity — stores structured fields (rating fields, comments, internship reference)
-- Public survey endpoint (mirrors UC04/06 token pattern):
+- `survey/` package: `SurveyResponse` entity — stores structured fields (rating fields, comments, internship reference, respondent type: STUDENT or SUPERVISOR)
+- Public supervisor survey endpoint (mirrors UC04/06 token pattern):
   - `GET /api/v1/supervisor/survey/validate?token=` — validate survey token
   - `POST /api/v1/supervisor/survey/verify` — OTP verification
   - `POST /api/v1/supervisor/survey/submit` — submit structured survey data
+- Authenticated student survey endpoint:
+  - `POST /api/v1/survey/student/submit` — submit student feedback (JWT required, tied to a finalized registration)
 - Coordinator/admin view endpoints:
   - `GET /api/v1/survey-responses` — list all responses (COORDINATOR/ADMIN)
   - `GET /api/v1/survey-responses/{id}` — detail view
 
 **Frontend:**
-- Wire `features/supervisor/survey/` pages to real survey endpoints
+- Wire `features/supervisor/survey/` pages to real supervisor survey endpoints
+- Wire `features/student/survey/` page to `POST /api/v1/survey/student/submit` (appears after finalization)
 - Wire `features/coordinator/survey-responses.tsx` to `GET /api/v1/survey-responses`
-- Wire admin survey view if applicable
 
 **Acceptance criteria:**
 - Supervisor receives survey link, verifies OTP, submits structured form data
+- Student can submit feedback from their dashboard after finalization
 - Coordinator can see all submitted survey responses in the dashboard
 
 ---

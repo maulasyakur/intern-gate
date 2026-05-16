@@ -314,7 +314,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
 | `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
-| `semester/`                | Not started | UC10 semester config                                                            |
+| `semester/`                | Not started | UC10 coordinator BİLSİS import, semester config                                 |
 | `notification/`            | Not started | UC15 notifications                                                              |
 | `survey/`                  | Not started | UC16 feedback survey                                                            |
 | `audit/`                   | Not started | UC11 audit logging                                                              |
@@ -408,6 +408,7 @@ docker compose up --build
 - **No dashboard for coordinator** — `GET /registrations/pending` only returns PENDING status. A full dashboard endpoint returning all registrations across all statuses is needed for UC10.
 - **No profile endpoints** — UC14 (view/edit profile) has no backend implementation yet.
 - **Student duplicate internship check is incomplete** — the `existsByStudentIdAndCompanyNameIgnoreCase` check only prevents the same company name, but doesn't handle cases where a student already has an active/approved internship at a different company for the same period.
+- **`isEligible` defaults to `true`** — `Student.isEligible` defaults to `true` including for newly registered students. Once UC10 lands, new registrations should default to `false`; `DataSeeder` must explicitly set `true` for seeded students.
 
 ## Commit Message Format
 

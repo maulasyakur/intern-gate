@@ -70,7 +70,7 @@ Coordinator accesses a central dashboard showing all active internships across t
 
 ### UC11 — Manage System and Users
 Actor: Administrator  
-Admin manages all system users including students, academic advisors, coordinators, and supervisors — creating, editing, deactivating accounts as needed. Admin configures rule engine parameters such as minimum duration thresholds, gap rules, and deadline policies. Admin activates and deactivates academic periods. Admin reviews system audit logs and oversees security. Admin also manages FAQ content and the announcement board.
+Admin manages all system users including students, academic advisors, coordinators, and supervisors — creating, editing, and deactivating accounts as needed. Admin also configures rule engine parameters such as minimum duration thresholds, gap rules, and deadline policies, and activates or deactivates academic periods.
 
 ---
 
@@ -103,4 +103,4 @@ The system automatically sends notifications to relevant users when key events o
 
 Priority: Low  
 Actors: Student, Company Supervisor  
-After an internship is finalized, the system prompts both the student and the company supervisor to complete a feedback survey about the internship experience. The survey is optional but encouraged. Student feedback covers the quality of the internship and the workflow process. Supervisor feedback covers the student's performance and the usability of the system. Survey responses are collected and accessible to coordinators and admins for reporting purposes.
+After an internship is finalized, the system prompts both the student and the company supervisor to complete separate feedback surveys. The student fills out a survey about the quality of the internship experience and the overall workflow. The supervisor receives a tokenized survey link via email, verifies their identity, and fills out a survey covering the student's performance. Both surveys are optional but encouraged. Responses are collected and accessible to coordinators and admins for reporting purposes.
