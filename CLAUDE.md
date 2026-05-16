@@ -319,6 +319,11 @@ Extend the existing `user/` package — no new package needed.
 - All roles: `id`, `firstName`, `lastName`, `email`, `role`, `createdAt`
 - STUDENT only: `studentNumber`, `academicYear`, `isEligible`
 
+Note: `academicYear` is set by coordinator via BİLSİS Excel upload (UC10), not
+self-reported or auto-derived. Students may take BBM325/BBM425 outside the typical
+year (e.g. summer BBM325, early BBM425) — the system should not enforce year-based
+rules beyond what the coordinator-uploaded eligible student list already encodes.
+
 **Editable fields** (PUT body):
 - All roles: `firstName`, `lastName` (keep it simple — no contact email/phone for now
   since those aren't in the entity yet)
