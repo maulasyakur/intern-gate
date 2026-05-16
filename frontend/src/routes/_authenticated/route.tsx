@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 import { useAuthStore } from '@/stores/auth-store'
+import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 
 export const Route = createFileRoute('/_authenticated')({
   beforeLoad: async () => {
@@ -10,11 +11,9 @@ export const Route = createFileRoute('/_authenticated')({
         search: { redirect: window.location.pathname },
       })
     }
-    if (
-      auth.user?.mustChangePassword &&
-      auth.user?.role[0] !== 'STUDENT'
-    ) {
+    if (auth.user?.mustChangePassword && auth.user?.role[0] !== 'STUDENT') {
       throw redirect({ to: '/change-password' })
     }
   },
+  component: AuthenticatedLayout,
 })

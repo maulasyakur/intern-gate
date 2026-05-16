@@ -10,6 +10,7 @@ import { Header } from './header'
 import { ProfileDropdown } from '../profile-dropdown'
 import { ThemeSwitch } from '../theme-switch'
 import { Main } from './main'
+import { Search } from '../search'
 
 type AuthenticatedLayoutProps = {
   children?: React.ReactNode
@@ -38,6 +39,7 @@ export function AuthenticatedLayout({ children }: AuthenticatedLayoutProps) {
             )}
           >
             <Header>
+              <Search />
               <div className='ms-auto flex items-center space-x-4'>
                 <ThemeSwitch />
                 <ProfileDropdown />
