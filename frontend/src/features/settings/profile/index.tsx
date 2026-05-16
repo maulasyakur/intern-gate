@@ -5,7 +5,7 @@ export function SettingsProfile() {
   return (
     <ContentSection
       title='Profile'
-      desc='This is how others will see you on the site.'
+      desc='Your identity and role information across the system.'
     >
       <ProfileForm />
     </ContentSection>

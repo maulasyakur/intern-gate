@@ -1,4 +1,3 @@
-import { AuthenticatedLayout } from '@/components/layout/authenticated-layout'
 import { useAuthStore } from '@/stores/auth-store'
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
@@ -18,5 +17,4 @@ export const Route = createFileRoute('/_authenticated/admin')({
       }
     }
   },
-  component: AuthenticatedLayout,
 })

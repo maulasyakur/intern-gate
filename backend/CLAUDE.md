@@ -93,15 +93,15 @@ curl http://localhost:8080/api/v1/some-endpoint \
 
 Managed in `config/DataSeeder.java`. Most accounts have `mustChangePassword: false` for easier testing.
 
-| Role        | Email                           | Password          | Notes                                                                      |
-| ----------- | ------------------------------- | ----------------- | -------------------------------------------------------------------------- |
+| Role        | Email                             | Password          | Notes                                                                      |
+| ----------- | --------------------------------- | ----------------- | -------------------------------------------------------------------------- |
 | COORDINATOR | `coordinator@cs.hacettepe.edu.tr` | `Coordinator123!` | mustChangePassword=true                                                    |
-| STUDENT     | `g-freeman@cs.hacettepe.edu.tr` | `Crowbar1998!`    | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
-| STUDENT     | `2ndyear@cs.hacettepe.edu.tr`   | `2ndYear!`        | academicYear=2                                                             |
-| STUDENT     | `3rdyear@cs.hacettepe.edu.tr`   | `3rdYear!`        | academicYear=3                                                             |
-| STUDENT     | `firstyear@cs.hacettepe.edu.tr` | `Test1234!`       | academicYear=1, mustChangePassword=true, blocked from UC02                 |
-| ADVISOR     | `advisor@cs.hacettepe.edu.tr`   | `Advisor123!`     | mustChangePassword=true                                                    |
-| ADMIN       | `admin@cs.hacettepe.edu.tr`     | `Admin123!`       | mustChangePassword=true                                                    |
+| STUDENT     | `g-freeman@cs.hacettepe.edu.tr`   | `Crowbar1998!`    | academicYear=3, seeded ACTIVE internship at Black Mesa — use for UC05 demo |
+| STUDENT     | `2ndyear@cs.hacettepe.edu.tr`     | `2ndYear!`        | academicYear=2                                                             |
+| STUDENT     | `3rdyear@cs.hacettepe.edu.tr`     | `3rdYear!`        | academicYear=3                                                             |
+| STUDENT     | `firstyear@cs.hacettepe.edu.tr`   | `Test1234!`       | academicYear=1, mustChangePassword=true, blocked from UC02                 |
+| ADVISOR     | `advisor@cs.hacettepe.edu.tr`     | `Advisor123!`     | mustChangePassword=true                                                    |
+| ADMIN       | `admin@cs.hacettepe.edu.tr`       | `Admin123!`       | mustChangePassword=true                                                    |
 
 Note: `isEligible` defaults to `true` for all students (including newly registered ones). `academicYear` defaults to `1`. First-year students are still blocked from UC02 by the academic year check.
 
@@ -276,12 +276,12 @@ Ownership check: advisor can only act on registrations where `student.advisor.em
 `FinalizationService` + `FinalizationController` in `internship/finalization/`.
 All endpoints require JWT + COORDINATOR role.
 
-| Method | Endpoint                                  | Description                                                                                      |
-| ------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| GET    | `/api/v1/registrations/evaluated`         | List all EVALUATION_SUBMITTED registrations                                                      |
-| GET    | `/api/v1/registrations/{id}/documents`    | Full registration + linked report + supervisor evaluation in one response                        |
-| GET    | `/api/v1/registrations/{id}/report-document` | Serve the report PDF inline (Content-Disposition: inline)                                     |
-| PUT    | `/api/v1/registrations/{id}/finalize`     | `{outcome: "SUCCESSFUL"\|"UNSUCCESSFUL", feedback?}` → sets final status, emails student        |
+| Method | Endpoint                                     | Description                                                                              |
+| ------ | -------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| GET    | `/api/v1/registrations/evaluated`            | List all EVALUATION_SUBMITTED registrations                                              |
+| GET    | `/api/v1/registrations/{id}/documents`       | Full registration + linked report + supervisor evaluation in one response                |
+| GET    | `/api/v1/registrations/{id}/report-document` | Serve the report PDF inline (Content-Disposition: inline)                                |
+| PUT    | `/api/v1/registrations/{id}/finalize`        | `{outcome: "SUCCESSFUL"\|"UNSUCCESSFUL", feedback?}` → sets final status, emails student |
 
 Only registrations in `EVALUATION_SUBMITTED` status can be finalized. Feedback is required when outcome is `UNSUCCESSFUL`.
 
@@ -408,7 +408,6 @@ docker compose up --build
 - **No dashboard for coordinator** — `GET /registrations/pending` only returns PENDING status. A full dashboard endpoint returning all registrations across all statuses is needed for UC10.
 - **No profile endpoints** — UC14 (view/edit profile) has no backend implementation yet.
 - **Student duplicate internship check is incomplete** — the `existsByStudentIdAndCompanyNameIgnoreCase` check only prevents the same company name, but doesn't handle cases where a student already has an active/approved internship at a different company for the same period.
-
 
 ## Commit Message Format
 

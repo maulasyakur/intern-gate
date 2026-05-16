@@ -1,6 +1,6 @@
-import { FAQ } from '@/features/student/faq'
+import { FaqPanel } from '@/features/faq/faq-panel'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated/student/faq')({
-  component: FAQ,
+  component: FaqPanel,
 })

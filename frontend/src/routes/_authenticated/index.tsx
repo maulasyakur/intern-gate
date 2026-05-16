@@ -5,6 +5,12 @@ export const Route = createFileRoute('/_authenticated/')({
   beforeLoad: () => {
     const { auth } = useAuthStore.getState()
     const userRole = auth.user?.role[0]
+    if (
+      auth.user?.mustChangePassword &&
+      userRole !== 'STUDENT'
+    ) {
+      throw redirect({ to: '/change-password' })
+    }
     if (userRole === 'STUDENT') {
       throw redirect({ to: '/student' })
     } else if (userRole === 'COORDINATOR') {

@@ -10,20 +10,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { Skeleton } from '@/components/ui/skeleton'
+import { SimpleTable } from '@/components/simple-table'
+import { StatCard } from '@/components/stat-card'
 import { useQuery } from '@tanstack/react-query'
 import { $api } from '@/lib/api'
 import { differenceInDays, parseISO, format } from 'date-fns'
 import type { components } from '@/types/api-typegen'
 import { useEvaluatedRegistrations } from './hooks-finalize'
+import { ButtonGroup } from '@/components/ui/button-group'
 
 type InternshipRegistrationResponseDTO =
   components['schemas']['InternshipRegistrationResponseDTO']
@@ -82,182 +76,6 @@ function mapEvaluatedToDisplay(app: FinalizationResponseDTO): EvaluatedDisplay {
   }
 }
 
-function SkeletonRow() {
-  return (
-    <TableRow>
-      <TableCell>
-        <div className='flex items-center gap-3'>
-          <Skeleton className='h-9 w-9 rounded-full' />
-          <div className='space-y-2'>
-            <Skeleton className='h-4 w-24' />
-            <Skeleton className='h-3 w-16' />
-          </div>
-        </div>
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-4 w-32' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-6 w-16' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-4 w-20' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-4 w-24' />
-      </TableCell>
-      <TableCell>
-        <Skeleton className='h-8 w-16' />
-      </TableCell>
-    </TableRow>
-  )
-}
-
-function StatCard({
-  label,
-  value,
-  sub,
-  color,
-}: {
-  label: string
-  value: number
-  sub: string
-  color: 'red' | 'amber' | 'blue' | 'green'
-}) {
-  const colorClasses = {
-    red: 'bg-red-100 dark:bg-red-950 text-red-600',
-    amber: 'bg-amber-100 dark:bg-amber-950 text-amber-600',
-    blue: 'bg-blue-100 dark:bg-blue-950 text-blue-600',
-    green: 'bg-green-100 dark:bg-green-950 text-green-600',
-  }
-
-  return (
-    <Card>
-      <CardHeader className='flex flex-row items-center justify-between space-y-0 pb-2'>
-        <CardTitle className='text-sm font-medium'>{label}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className={`inline-flex rounded-lg p-2 ${colorClasses[color]}`}>
-          {color === 'red' && <Clock className='h-4 w-4' />}
-          {color === 'amber' && <CalendarClock className='h-4 w-4' />}
-          {color === 'blue' && <Building2 className='h-4 w-4' />}
-          {color === 'green' && <CheckCircle2 className='h-4 w-4' />}
-        </div>
-        <div className='mt-3 text-2xl font-bold'>{value}</div>
-        <p className='text-xs text-muted-foreground'>{sub}</p>
-      </CardContent>
-    </Card>
-  )
-}
-
-function RegistrationRow({
-  registration,
-  onReview,
-}: {
-  registration: RegistrationDisplay
-  onReview: (id: number) => void
-}) {
-  return (
-    <TableRow
-      className='cursor-pointer hover:bg-muted/50'
-      onClick={() => onReview(registration.id)}
-    >
-      <TableCell>
-        <div className='flex items-center gap-3'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
-            {registration.studentName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
-          </div>
-          <div>
-            <div className='text-sm font-medium'>
-              {registration.studentName}
-            </div>
-            <div className='text-xs text-muted-foreground'>
-              {registration.studentId}
-            </div>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className='text-sm'>{registration.company}</TableCell>
-      <TableCell>
-        <Badge variant='secondary'>{registration.course}</Badge>
-      </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>
-        {registration.duration}
-      </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>
-        {registration.submittedDate}
-      </TableCell>
-      <TableCell>
-        <Button
-          size='sm'
-          onClick={(e) => {
-            e.stopPropagation()
-            onReview(registration.id)
-          }}
-        >
-          Review
-        </Button>
-      </TableCell>
-    </TableRow>
-  )
-}
-
-function EvaluatedRow({
-  evaluated,
-  onFinalize,
-}: {
-  evaluated: EvaluatedDisplay
-  onFinalize: (id: number) => void
-}) {
-  return (
-    <TableRow
-      className='cursor-pointer hover:bg-muted/50'
-      onClick={() => onFinalize(evaluated.id)}
-    >
-      <TableCell>
-        <div className='flex items-center gap-3'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-600 dark:bg-green-950'>
-            {evaluated.studentName
-              .split(' ')
-              .map((n) => n[0])
-              .join('')}
-          </div>
-          <div>
-            <div className='text-sm font-medium'>{evaluated.studentName}</div>
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className='text-sm'>{evaluated.company}</TableCell>
-      <TableCell>
-        <Badge variant='secondary'>{evaluated.course}</Badge>
-      </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>
-        {evaluated.evaluatedDate}
-      </TableCell>
-      <TableCell className='text-sm text-muted-foreground'>
-        {evaluated.finalGrade ?? 'N/A'}
-      </TableCell>
-      <TableCell>
-        <Badge variant='secondary'>{evaluated.status}</Badge>
-      </TableCell>
-      <TableCell>
-        <Button
-          size='sm'
-          onClick={(e) => {
-            e.stopPropagation()
-            onFinalize(evaluated.id)
-          }}
-        >
-          Finalize
-        </Button>
-      </TableCell>
-    </TableRow>
-  )
-}
-
 export function CoordinatorDashboard() {
   const [activeFilter, setActiveFilter] = useState<'all' | 'BBM325' | 'BBM425'>(
     'all'
@@ -309,24 +127,28 @@ export function CoordinatorDashboard() {
           label='Pending'
           value={displayData.length}
           sub='Awaiting your action'
+          icon={Clock}
           color='red'
         />
         <StatCard
           label='Awaiting Supervisor'
           value={0}
           sub='Token sent, pending confirm'
+          icon={CalendarClock}
           color='amber'
         />
         <StatCard
           label='Evaluated'
           value={evaluatedDisplay.length}
           sub='Ready for finalization'
+          icon={Building2}
           color='blue'
         />
         <StatCard
           label='Completed'
           value={0}
           sub='Finalized internships'
+          icon={CheckCircle2}
           color='green'
         />
       </div>
@@ -334,15 +156,14 @@ export function CoordinatorDashboard() {
       <div className='space-y-4'>
         <Card className='max-w-full overflow-auto'>
           <CardHeader>
-            <div className='flex items-center justify-between'>
-              <div>
-                <CardTitle>Pending Registrations</CardTitle>
-                <CardDescription>
-                  Registrations submitted by students awaiting coordinator
-                  review
-                </CardDescription>
-              </div>
-              <div className='flex gap-2'>
+            <div>
+              <CardTitle>Pending Registrations</CardTitle>
+              <CardDescription>
+                Registrations submitted by students awaiting coordinator review
+              </CardDescription>
+            </div>
+            <div className='flex w-full flex-col items-center justify-between gap-4 md:flex-row'>
+              <ButtonGroup>
                 <Button
                   size='sm'
                   variant={activeFilter === 'all' ? 'default' : 'outline'}
@@ -364,75 +185,86 @@ export function CoordinatorDashboard() {
                 >
                   BBM425
                 </Button>
-              </div>
+              </ButtonGroup>
             </div>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Duration</TableHead>
-                  <TableHead>Submitted</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading && (
-                  <>
-                    <SkeletonRow />
-                    <SkeletonRow />
-                    <SkeletonRow />
-                  </>
-                )}
-                {isError && (
-                  <TableRow>
-                    <TableCell colSpan={6} className='py-8 text-center'>
-                      <div className='space-y-2'>
-                        <p className='text-sm text-muted-foreground'>
-                          Failed to load pending registrations
-                        </p>
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          onClick={() => refetch()}
-                        >
-                          Retry
-                        </Button>
+            <SimpleTable
+              data={filteredRegistrations}
+              rowKey='id'
+              columns={[
+                {
+                  header: 'Student',
+                  cell: (r: RegistrationDisplay) => (
+                    <div className='flex items-center gap-3'>
+                      <div className='flex h-9 w-9 items-center justify-center rounded-full bg-purple-100 text-sm font-bold text-purple-600 dark:bg-purple-950'>
+                        {r.studentName
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')}
                       </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-                {!isLoading &&
-                  !isError &&
-                  filteredRegistrations.map((reg) => (
-                    <RegistrationRow
-                      key={reg.id}
-                      registration={reg}
-                      onReview={(id) =>
+                      <div>
+                        <div className='text-sm font-medium'>
+                          {r.studentName}
+                        </div>
+                        <div className='text-xs text-muted-foreground'>
+                          {r.studentId}
+                        </div>
+                      </div>
+                    </div>
+                  ),
+                },
+                {
+                  header: 'Company',
+                  cell: (r: RegistrationDisplay) => (
+                    <span className='text-sm'>{r.company}</span>
+                  ),
+                },
+                {
+                  header: 'Course',
+                  cell: (r: RegistrationDisplay) => (
+                    <Badge variant='secondary'>{r.course}</Badge>
+                  ),
+                },
+                {
+                  header: 'Duration',
+                  className: 'text-muted-foreground',
+                  cell: (r: RegistrationDisplay) => r.duration,
+                },
+                {
+                  header: 'Submitted',
+                  className: 'text-muted-foreground',
+                  cell: (r: RegistrationDisplay) => r.submittedDate,
+                },
+                {
+                  header: '',
+                  cell: (r: RegistrationDisplay) => (
+                    <Button
+                      size='sm'
+                      onClick={(e) => {
+                        e.stopPropagation()
                         navigate({
                           to: '/coordinator/approve-registration/$internshipId',
-                          params: { internshipId: String(id) },
+                          params: { internshipId: String(r.id) },
                         })
-                      }
-                    />
-                  ))}
-                {!isLoading &&
-                  !isError &&
-                  filteredRegistrations.length === 0 && (
-                    <TableRow>
-                      <TableCell
-                        colSpan={6}
-                        className='py-8 text-center text-muted-foreground'
-                      >
-                        No pending registration found
-                      </TableCell>
-                    </TableRow>
-                  )}
-              </TableBody>
-            </Table>
+                      }}
+                    >
+                      Review
+                    </Button>
+                  ),
+                },
+              ]}
+              onRowClick={(r) =>
+                navigate({
+                  to: '/coordinator/approve-registration/$internshipId',
+                  params: { internshipId: String(r.id) },
+                })
+              }
+              isLoading={isLoading}
+              error={isError ? 'Failed to load pending registrations' : null}
+              onRetry={refetch}
+              emptyMessage='No pending registration found'
+            />
           </CardContent>
         </Card>
 
@@ -445,71 +277,83 @@ export function CoordinatorDashboard() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Company</TableHead>
-                  <TableHead>Course</TableHead>
-                  <TableHead>Evaluated Date</TableHead>
-                  <TableHead>Grade</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead></TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isEvaluatedLoading && (
-                  <>
-                    <SkeletonRow />
-                    <SkeletonRow />
-                  </>
-                )}
-                {isEvaluatedError && (
-                  <TableRow>
-                    <TableCell colSpan={7} className='py-8 text-center'>
-                      <div className='space-y-2'>
-                        <p className='text-sm text-muted-foreground'>
-                          Failed to load evaluated internships
-                        </p>
-                        <Button
-                          size='sm'
-                          variant='outline'
-                          onClick={() => refetchEvaluated()}
-                        >
-                          Retry
-                        </Button>
+            <SimpleTable
+              data={evaluatedDisplay}
+              rowKey='id'
+              columns={[
+                {
+                  header: 'Student',
+                  cell: (e: EvaluatedDisplay) => (
+                    <div className='flex items-center gap-3'>
+                      <div className='flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-sm font-bold text-green-600 dark:bg-green-950'>
+                        {e.studentName
+                          .split(' ')
+                          .map((n) => n[0])
+                          .join('')}
                       </div>
-                    </TableCell>
-                  </TableRow>
-                )}
-                {!isEvaluatedLoading &&
-                  !isEvaluatedError &&
-                  evaluatedDisplay.map((ev) => (
-                    <EvaluatedRow
-                      key={ev.id}
-                      evaluated={ev}
-                      onFinalize={(id) =>
+                      <div className='text-sm font-medium'>{e.studentName}</div>
+                    </div>
+                  ),
+                },
+                {
+                  header: 'Company',
+                  cell: (e: EvaluatedDisplay) => (
+                    <span className='text-sm'>{e.company}</span>
+                  ),
+                },
+                {
+                  header: 'Course',
+                  cell: (e: EvaluatedDisplay) => (
+                    <Badge variant='secondary'>{e.course}</Badge>
+                  ),
+                },
+                {
+                  header: 'Evaluated Date',
+                  className: 'text-muted-foreground',
+                  cell: (e: EvaluatedDisplay) => e.evaluatedDate,
+                },
+                {
+                  header: 'Grade',
+                  className: 'text-muted-foreground',
+                  cell: (e: EvaluatedDisplay) => e.finalGrade ?? 'N/A',
+                },
+                {
+                  header: 'Status',
+                  cell: (e: EvaluatedDisplay) => (
+                    <Badge variant='secondary'>{e.status}</Badge>
+                  ),
+                },
+                {
+                  header: '',
+                  cell: (e: EvaluatedDisplay) => (
+                    <Button
+                      size='sm'
+                      onClick={(eve) => {
+                        eve.stopPropagation()
                         navigate({
                           to: '/coordinator/finalize-registration/$internshipId',
-                          params: { internshipId: String(id) },
+                          params: { internshipId: String(e.id) },
                         })
-                      }
-                    />
-                  ))}
-                {!isEvaluatedLoading &&
-                  !isEvaluatedError &&
-                  evaluatedDisplay.length === 0 && (
-                    <TableRow>
-                      <TableCell
-                        colSpan={7}
-                        className='py-8 text-center text-muted-foreground'
-                      >
-                        No evaluated internships found
-                      </TableCell>
-                    </TableRow>
-                  )}
-              </TableBody>
-            </Table>
+                      }}
+                    >
+                      Finalize
+                    </Button>
+                  ),
+                },
+              ]}
+              onRowClick={(e) =>
+                navigate({
+                  to: '/coordinator/finalize-registration/$internshipId',
+                  params: { internshipId: String(e.id) },
+                })
+              }
+              isLoading={isEvaluatedLoading}
+              error={
+                isEvaluatedError ? 'Failed to load evaluated internships' : null
+              }
+              onRetry={refetchEvaluated}
+              emptyMessage='No evaluated internships found'
+            />
           </CardContent>
         </Card>
       </div>

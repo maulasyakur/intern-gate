@@ -4,10 +4,14 @@ import {
   UserRound,
   File,
   Wrench,
-  LucideMessageSquareWarning,
+  Settings,
+  UserCog,
+  Palette,
+  Bell,
+  HelpCircle,
+  ClipboardList,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
-import { QuestionMarkCircledIcon } from '@radix-ui/react-icons'
 
 export const adminSidebarData: SidebarData = {
   navGroups: [
@@ -44,6 +48,11 @@ export const adminSidebarData: SidebarData = {
           icon: File,
           url: '/admin/system-reports',
         },
+        {
+          title: 'Survey Responses',
+          icon: ClipboardList,
+          url: '/admin/survey-responses',
+        },
       ],
     },
     {
@@ -51,13 +60,39 @@ export const adminSidebarData: SidebarData = {
       items: [
         {
           title: 'System Settings',
-          icon: LucideMessageSquareWarning,
+          icon: Wrench,
           url: '/admin/system-settings',
         },
+      ],
+    },
+    {
+      title: 'Support',
+      items: [
         {
-          title: 'Help & Support',
-          icon: QuestionMarkCircledIcon,
-          url: '/admin/help-support',
+          title: 'Settings',
+          icon: Settings,
+          items: [
+            {
+              title: 'Profile',
+              url: '/settings',
+              icon: UserCog,
+            },
+            {
+              title: 'Appearance',
+              url: '/settings/appearance',
+              icon: Palette,
+            },
+            {
+              title: 'Notifications',
+              url: '/settings/notifications',
+              icon: Bell,
+            },
+          ],
+        },
+        {
+          title: 'Help Center',
+          url: '/student/faq',
+          icon: HelpCircle,
         },
       ],
     },

@@ -1,6 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Building2, CalendarDays, CheckIcon, Plus, XCircle } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { format } from 'date-fns'
+import {
+  Building2,
+  CalendarDays,
+  CheckIcon,
+  FileText,
+  FileX,
+  Plus,
+  XCircle,
+} from 'lucide-react'
 import { toast } from 'sonner'
 import { $api } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
@@ -13,6 +23,8 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { SimpleTable } from '@/components/simple-table'
 import {
   Stepper,
   StepperItem,
@@ -22,18 +34,57 @@ import {
   StepperNav,
   StepperTrigger,
 } from '@/components/reui/stepper'
+import {
+  getRegistrations,
+  getMyReports,
+  type Registration,
+  type InternshipReport,
+} from '@/features/history-api'
 
-interface Registration {
-  id: number
-  companyName: string
-  companyAddress: string
-  supervisorEmail: string
-  startDate: string
-  endDate: string
-  status: string
-  coordinatorFeedback: string | null
-  supervisorFeedback: string | null
-  createdAt: string
+function formatDate(dateStr: string) {
+  try {
+    return format(new Date(dateStr), 'dd/MM/yyyy')
+  } catch {
+    return dateStr
+  }
+}
+
+function getStatusBadgeVariant(
+  status: string,
+): 'default' | 'secondary' | 'destructive' | 'outline' {
+  const map: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
+    PENDING: 'outline',
+    APPROVED: 'secondary',
+    AWAITING_SUPERVISOR: 'secondary',
+    AWAITING_ADVISOR: 'secondary',
+    ACTIVE: 'default',
+    REPORT_SUBMITTED: 'secondary',
+    EVALUATION_SUBMITTED: 'secondary',
+    REJECTED: 'destructive',
+    SUPERVISOR_REJECTED: 'destructive',
+    ADVISOR_REJECTED: 'destructive',
+    REVISION_REQUIRED: 'outline',
+    ADVISOR_REVISION_REQUIRED: 'outline',
+  }
+  return map[status] ?? 'outline'
+}
+
+function getStatusLabel(status: string): string {
+  const labels: Record<string, string> = {
+    PENDING: 'Pending',
+    APPROVED: 'Approved',
+    AWAITING_SUPERVISOR: 'Awaiting Supervisor',
+    AWAITING_ADVISOR: 'Awaiting Advisor',
+    ACTIVE: 'Active',
+    REPORT_SUBMITTED: 'Report Submitted',
+    EVALUATION_SUBMITTED: 'Evaluation Submitted',
+    REJECTED: 'Rejected',
+    SUPERVISOR_REJECTED: 'Rejected by Supervisor',
+    ADVISOR_REJECTED: 'Rejected by Advisor',
+    REVISION_REQUIRED: 'Revision Required',
+    ADVISOR_REVISION_REQUIRED: 'Revision Required',
+  }
+  return labels[status] ?? status
 }
 
 type StageStatus = 'completed' | 'active' | 'upcoming'
@@ -116,7 +167,6 @@ function ProgressStepper({ stages }: { stages: Stage[] }) {
               <StepperIndicator>{index + 1}</StepperIndicator>
               <StepperTitle>{stage.label}</StepperTitle>
             </StepperTrigger>
-
             {stages.length > index + 1 && (
               <StepperSeparator className='absolute inset-x-0 top-2.5 left-[calc(50%+0.875rem)] m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem+0.225rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none group-data-[state=completed]/step:bg-primary' />
             )}
@@ -138,23 +188,8 @@ function InfoCell({ label, value }: { label: string; value: string }) {
   )
 }
 
-function getStatusBadgeVariant(
-  status: string
-): 'default' | 'secondary' | 'destructive' | 'outline' {
-  const variants: Record<
-    string,
-    'default' | 'secondary' | 'destructive' | 'outline'
-  > = {
-    PENDING: 'outline',
-    APPROVED: 'secondary',
-    REVISION_REQUIRED: 'outline',
-    AWAITING_SUPERVISOR: 'secondary',
-    ACTIVE: 'default',
-    REPORT_SUBMITTED: 'default',
-    REJECTED: 'destructive',
-    SUPERVISOR_REJECTED: 'destructive',
-  }
-  return variants[status] || 'secondary'
+interface MergedRecord extends Registration {
+  report?: InternshipReport
 }
 
 function RegistrationCard({
@@ -242,40 +277,92 @@ function RegistrationCard({
 }
 
 export default function MyInternships() {
-  const [registrations, setRegistrations] = useState<Registration[]>([])
-  const [loading, setLoading] = useState(true)
+  const queryClient = useQueryClient()
 
-  useEffect(() => {
-    async function fetchRegistrations() {
-      try {
-        const { data } = await $api.GET('/api/v1/registrations/my')
-        setRegistrations(data || [])
-      } catch {
-        toast.error('Failed to load registrations')
-      } finally {
-        setLoading(false)
-      }
-    }
-    fetchRegistrations()
-  }, [])
+  const { data: registrations = [], isLoading: loadingRegs } = useQuery({
+    queryKey: ['registrations'],
+    queryFn: getRegistrations,
+  })
+
+  const { data: reports = [], isLoading: loadingReports } = useQuery({
+    queryKey: ['reports'],
+    queryFn: getMyReports,
+  })
+
+  const mergedData = useMemo((): MergedRecord[] => {
+    const reportMap = new Map(
+      reports.map((r) => [r.registrationId, r]),
+    )
+    return registrations.map((reg) => ({
+      ...reg,
+      report: reportMap.get(reg.id),
+    }))
+  }, [registrations, reports])
 
   async function handleWithdraw(id: number) {
     if (!confirm('Are you sure you want to withdraw this application?')) return
 
     try {
-      await $api.DELETE('/api/v1/registrations/{id}', { params: { path: { id } } })
-      setRegistrations((prev) => prev.filter((r) => r.id !== id))
+      await $api.DELETE('/api/v1/registrations/{id}', {
+        params: { path: { id } },
+      })
+      queryClient.invalidateQueries({ queryKey: ['registrations'] })
       toast.success('Application withdrawn')
     } catch {
       toast.error('Failed to withdraw application')
     }
   }
 
-  if (loading) {
+  const isLoading = loadingRegs || loadingReports
+  const hasNoData = !isLoading && registrations.length === 0
+
+  if (isLoading) {
     return (
-      <div className='flex items-center justify-center p-8'>
-        <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-primary'></div>
-      </div>
+      <>
+        <div className='mb-4 flex items-center justify-between space-y-2'>
+          <div>
+            <p className='text-sm text-muted-foreground'>Student Portal</p>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              My Internships
+            </h1>
+          </div>
+        </div>
+        <div className='flex items-center justify-center p-8'>
+          <div className='h-8 w-8 animate-spin rounded-full border-b-2 border-primary' />
+        </div>
+      </>
+    )
+  }
+
+  if (hasNoData) {
+    return (
+      <>
+        <div className='mb-4 flex items-center justify-between space-y-2'>
+          <div>
+            <p className='text-sm text-muted-foreground'>Student Portal</p>
+            <h1 className='text-2xl font-bold tracking-tight'>
+              My Internships
+            </h1>
+          </div>
+          <Button asChild>
+            <Link to='/student/register'>
+              <Plus className='mr-2 h-4 w-4' />
+              New Application
+            </Link>
+          </Button>
+        </div>
+        <Card>
+          <CardContent className='flex flex-col items-center justify-center py-10'>
+            <Building2 className='h-12 w-12 text-muted-foreground' />
+            <p className='mt-4 text-muted-foreground'>
+              No internships yet.
+            </p>
+            <Button className='mt-4' asChild>
+              <Link to='/student/register'>Apply for Internship</Link>
+            </Button>
+          </CardContent>
+        </Card>
+      </>
     )
   }
 
@@ -284,7 +371,9 @@ export default function MyInternships() {
       <div className='mb-4 flex items-center justify-between space-y-2'>
         <div>
           <p className='text-sm text-muted-foreground'>Student Portal</p>
-          <h1 className='text-2xl font-bold tracking-tight'>My Internships</h1>
+          <h1 className='text-2xl font-bold tracking-tight'>
+            My Internships
+          </h1>
         </div>
         <Button asChild>
           <Link to='/student/register'>
@@ -294,19 +383,14 @@ export default function MyInternships() {
         </Button>
       </div>
 
-      {registrations.length === 0 ? (
-        <Card>
-          <CardContent className='flex flex-col items-center justify-center py-10'>
-            <Building2 className='h-12 w-12 text-muted-foreground' />
-            <p className='mt-4 text-muted-foreground'>No registrations yet.</p>
-            <Button className='mt-4' asChild>
-              <Link to='/student/register'>Apply for Internship</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className='grid gap-4 lg:grid-cols-3'>
-          <div className='space-y-4 lg:col-span-2'>
+      <Tabs defaultValue='active'>
+        <TabsList>
+          <TabsTrigger value='active'>Active Internships</TabsTrigger>
+          <TabsTrigger value='history'>History</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value='active' className='mt-4'>
+          <div className='space-y-4'>
             {registrations.map((registration) => (
               <RegistrationCard
                 key={registration.id}
@@ -315,58 +399,102 @@ export default function MyInternships() {
               />
             ))}
           </div>
+        </TabsContent>
 
-          <div className='space-y-4'>
-            <Card>
-              <CardHeader className='pb-2'>
-                <div className='flex items-center gap-3'>
-                  <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-950'>
-                    <CalendarDays className='h-4 w-4 text-blue-600' />
-                  </div>
-                  <div className='flex-1'>
-                    <CardTitle className='text-base'>
-                      Internship History
-                    </CardTitle>
-                    <CardDescription>Your registration history</CardDescription>
-                  </div>
+        <TabsContent value='history' className='mt-4'>
+          <Card>
+            <CardHeader className='pb-2'>
+              <div className='flex items-center gap-3'>
+                <div className='flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 dark:bg-blue-950'>
+                  <CalendarDays className='h-4 w-4 text-blue-600' />
                 </div>
-              </CardHeader>
-              <CardContent>
-                {registrations.length === 0 ? (
-                  <p className='text-sm text-muted-foreground'>
-                    No history yet
-                  </p>
-                ) : (
-                  registrations.map((reg) => (
-                    <div
-                      key={reg.id}
-                      className='flex items-center gap-3 border-b border-border/50 pb-3 last:border-0 last:pb-0'
-                    >
-                      <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-purple-100 dark:bg-purple-950'>
+                <div className='flex-1'>
+                  <CardTitle className='text-base'>
+                    All Internships
+                  </CardTitle>
+                  <CardDescription>
+                    Complete compliance view
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <SimpleTable
+                data={mergedData}
+                rowKey='id'
+                columns={[
+                  {
+                    header: 'Company',
+                    cell: (r: MergedRecord) => (
+                      <div className='flex items-center gap-2 font-medium'>
                         <Building2 className='h-4 w-4 text-purple-600' />
+                        {r.companyName}
                       </div>
-                      <div className='min-w-0 flex-1'>
-                        <div className='truncate text-sm font-medium'>
-                          {reg.companyName}
-                        </div>
-                        <div className='text-xs text-muted-foreground'>
-                          {reg.startDate} - {reg.endDate}
-                        </div>
-                      </div>
+                    ),
+                  },
+                  {
+                    header: 'Course',
+                    cell: (r: MergedRecord) =>
+                      r.internshipType ?? 'BBM325',
+                  },
+                  {
+                    header: 'Start Date',
+                    cell: (r: MergedRecord) => formatDate(r.startDate),
+                  },
+                  {
+                    header: 'End Date',
+                    cell: (r: MergedRecord) => formatDate(r.endDate),
+                  },
+                  {
+                    header: 'Status',
+                    cell: (r: MergedRecord) => (
                       <Badge
-                        variant={getStatusBadgeVariant(reg.status)}
-                        className='text-xs'
+                        variant={getStatusBadgeVariant(r.status)}
+                        className='gap-1'
                       >
-                        {reg.status}
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            r.status === 'ACTIVE'
+                              ? 'bg-green-500'
+                              : r.status.endsWith('REJECTED')
+                                ? 'bg-red-500'
+                                : 'bg-current'
+                          }`}
+                        />
+                        {getStatusLabel(r.status)}
                       </Badge>
-                    </div>
-                  ))
-                )}
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )}
+                    ),
+                  },
+                  {
+                    header: 'Report',
+                    cell: (r: MergedRecord) =>
+                      r.report
+                        ? (
+                          <div className='flex items-center gap-2 text-sm'>
+                            <FileText className='h-4 w-4 text-green-600' />
+                            <span className='text-muted-foreground'>
+                              {r.report.originalFileName}
+                            </span>
+                            <span className='text-xs text-muted-foreground'>
+                              ({formatDate(r.report.submittedAt)})
+                            </span>
+                          </div>
+                        )
+                        : (
+                          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+                            <FileX className='h-4 w-4' />
+                            <span>Pending</span>
+                          </div>
+                        ),
+                  },
+                ]}
+                isLoading={isLoading}
+                emptyMessage='No internships yet.'
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
     </>
   )
 }

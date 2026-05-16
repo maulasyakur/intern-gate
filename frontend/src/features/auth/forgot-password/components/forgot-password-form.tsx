@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { z } from 'zod'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useNavigate } from '@tanstack/react-router'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { sleep, cn } from '@/lib/utils'
@@ -25,9 +24,11 @@ const formSchema = z.object({
 
 export function ForgotPasswordForm({
   className,
+  onSuccess,
   ...props
-}: React.HTMLAttributes<HTMLFormElement>) {
-  const navigate = useNavigate()
+}: React.HTMLAttributes<HTMLFormElement> & {
+  onSuccess?: () => void
+}) {
   const [isLoading, setIsLoading] = useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -35,18 +36,16 @@ export function ForgotPasswordForm({
     defaultValues: { email: '' },
   })
 
-  function onSubmit(data: z.infer<typeof formSchema>) {
+  async function onSubmit(_data: z.infer<typeof formSchema>) {
     setIsLoading(true)
-    // eslint-disable-next-line no-console
-    console.log(data)
 
     toast.promise(sleep(2000), {
       loading: 'Sending email...',
       success: () => {
         setIsLoading(false)
         form.reset()
-        navigate({ to: '/otp' })
-        return `Email sent to ${data.email}`
+        onSuccess?.()
+        return 'If an account exists, a reset link has been sent'
       },
       error: 'Error',
     })

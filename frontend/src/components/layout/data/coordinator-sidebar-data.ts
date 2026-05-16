@@ -9,6 +9,11 @@ import {
   PlusSquare,
   File,
   Target,
+  Settings,
+  UserCog,
+  Palette,
+  HelpCircle,
+  ClipboardList,
 } from 'lucide-react'
 import { type SidebarData } from '../types'
 
@@ -73,9 +78,40 @@ export const coordinatorSidebarData: SidebarData = {
           url: '/coordinator/statistics',
         },
         {
-          title: 'Announcements',
+          title: 'Survey Responses',
+          icon: ClipboardList,
+          url: '/coordinator/survey-responses',
+        },
+        {
+          title: 'FAQ & Announcements',
           icon: PlusSquare,
-          url: '/coordinator/announcements',
+          url: '/coordinator/faq',
+        },
+      ],
+    },
+    {
+      title: 'Support',
+      items: [
+        {
+          title: 'Settings',
+          icon: Settings,
+          items: [
+            {
+              title: 'Profile',
+              url: '/settings',
+              icon: UserCog,
+            },
+            {
+              title: 'Appearance',
+              url: '/settings/appearance',
+              icon: Palette,
+            },
+          ],
+        },
+        {
+          title: 'Help Center',
+          url: '/student/faq',
+          icon: HelpCircle,
         },
       ],
     },

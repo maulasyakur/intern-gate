@@ -1,11 +1,9 @@
 import {
   LayoutDashboard,
-  Monitor,
   HelpCircle,
   Bell,
   Palette,
   Settings,
-  Wrench,
   UserCog,
   Briefcase,
   Calendar,
@@ -28,16 +26,7 @@ export const studentSidebarData: SidebarData = {
         {
           title: 'My Internships',
           icon: Briefcase,
-          items: [
-            {
-              title: 'Active Internships',
-              url: '/student/internships',
-            },
-            {
-              title: 'History',
-              url: '/student/history',
-            },
-          ],
+          url: '/student/internships',
         },
       ],
     },
@@ -89,24 +78,9 @@ export const studentSidebarData: SidebarData = {
               icon: UserCog,
             },
             {
-              title: 'Account',
-              url: '/settings/account',
-              icon: Wrench,
-            },
-            {
               title: 'Appearance',
               url: '/settings/appearance',
               icon: Palette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
-            },
-            {
-              title: 'Display',
-              url: '/settings/display',
-              icon: Monitor,
             },
           ],
         },

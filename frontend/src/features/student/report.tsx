@@ -41,6 +41,7 @@ export function Report() {
         queryClient.invalidateQueries({ queryKey: ['active-registration'] })
       } else {
         toast.error(result.error ?? 'Failed to upload report')
+        throw result.error
       }
     },
     onError: () => {
