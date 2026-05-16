@@ -10,7 +10,7 @@ This project is done as part of the BBM384 Software Engineering Lab course in Sp
 interngate/
 ├── backend/    # Spring Boot 4 / Java 21 / PostgreSQL 15
 ├── frontend/   # React 19 / TypeScript / Vite / TanStack Router / Tailwind CSS 4
-└── docs/       # Use case specs (notion-use-cases.md)
+└── docs/       # Use case specs (USE_CASES.md)
 ```
 
 **See `backend/CLAUDE.md` and `frontend/CLAUDE.md` for setup, conventions, and what's built. `frontend/AGENTS.md` is a quick-reference for other AI agents (Copilot, Devin, etc.).**
