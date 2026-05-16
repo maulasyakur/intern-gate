@@ -48,8 +48,17 @@ import { Route as AuthenticatedSettingsDisplayRouteImport } from './routes/_auth
 import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings/appearance'
 import { Route as AuthenticatedSettingsAccountRouteImport } from './routes/_authenticated/settings/account'
 import { Route as AuthenticatedErrorsErrorRouteImport } from './routes/_authenticated/errors/$error'
+import { Route as AuthenticatedCoordinatorStudentListRouteImport } from './routes/_authenticated/coordinator/student-list'
+import { Route as AuthenticatedCoordinatorStatisticsRouteImport } from './routes/_authenticated/coordinator/statistics'
+import { Route as AuthenticatedCoordinatorReportsToReviewRouteImport } from './routes/_authenticated/coordinator/reports-to-review'
+import { Route as AuthenticatedCoordinatorPendingRegistrationsRouteImport } from './routes/_authenticated/coordinator/pending-registrations'
 import { Route as AuthenticatedCoordinatorFaqRouteImport } from './routes/_authenticated/coordinator/faq'
 import { Route as AuthenticatedCoordinatorDeadlinesRouteImport } from './routes/_authenticated/coordinator/deadlines'
+import { Route as AuthenticatedCoordinatorCompletedInternshipsRouteImport } from './routes/_authenticated/coordinator/completed-internships'
+import { Route as AuthenticatedCoordinatorAwaitingSupervisorRouteImport } from './routes/_authenticated/coordinator/awaiting-supervisor'
+import { Route as AuthenticatedCoordinatorActiveInternshipsRouteImport } from './routes/_authenticated/coordinator/active-internships'
+import { Route as AuthenticatedAdvisorPendingApplicationsRouteImport } from './routes/_authenticated/advisor/pending-applications'
+import { Route as AuthenticatedAdvisorApprovalHistoryRouteImport } from './routes/_authenticated/advisor/approval-history'
 import { Route as AuthenticatedAdminUserManagementRouteImport } from './routes/_authenticated/admin/user-management'
 import { Route as AuthenticatedAdminSystemSettingsRouteImport } from './routes/_authenticated/admin/system-settings'
 import { Route as AuthenticatedAdminSystemReportsRouteImport } from './routes/_authenticated/admin/system-reports'
@@ -275,6 +284,30 @@ const AuthenticatedErrorsErrorRoute =
     path: '/errors/$error',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedCoordinatorStudentListRoute =
+  AuthenticatedCoordinatorStudentListRouteImport.update({
+    id: '/student-list',
+    path: '/student-list',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorStatisticsRoute =
+  AuthenticatedCoordinatorStatisticsRouteImport.update({
+    id: '/statistics',
+    path: '/statistics',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorReportsToReviewRoute =
+  AuthenticatedCoordinatorReportsToReviewRouteImport.update({
+    id: '/reports-to-review',
+    path: '/reports-to-review',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorPendingRegistrationsRoute =
+  AuthenticatedCoordinatorPendingRegistrationsRouteImport.update({
+    id: '/pending-registrations',
+    path: '/pending-registrations',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
 const AuthenticatedCoordinatorFaqRoute =
   AuthenticatedCoordinatorFaqRouteImport.update({
     id: '/faq',
@@ -286,6 +319,36 @@ const AuthenticatedCoordinatorDeadlinesRoute =
     id: '/deadlines',
     path: '/deadlines',
     getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorCompletedInternshipsRoute =
+  AuthenticatedCoordinatorCompletedInternshipsRouteImport.update({
+    id: '/completed-internships',
+    path: '/completed-internships',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorAwaitingSupervisorRoute =
+  AuthenticatedCoordinatorAwaitingSupervisorRouteImport.update({
+    id: '/awaiting-supervisor',
+    path: '/awaiting-supervisor',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedCoordinatorActiveInternshipsRoute =
+  AuthenticatedCoordinatorActiveInternshipsRouteImport.update({
+    id: '/active-internships',
+    path: '/active-internships',
+    getParentRoute: () => AuthenticatedCoordinatorRouteRoute,
+  } as any)
+const AuthenticatedAdvisorPendingApplicationsRoute =
+  AuthenticatedAdvisorPendingApplicationsRouteImport.update({
+    id: '/pending-applications',
+    path: '/pending-applications',
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
+  } as any)
+const AuthenticatedAdvisorApprovalHistoryRoute =
+  AuthenticatedAdvisorApprovalHistoryRouteImport.update({
+    id: '/approval-history',
+    path: '/approval-history',
+    getParentRoute: () => AuthenticatedAdvisorRouteRoute,
   } as any)
 const AuthenticatedAdminUserManagementRoute =
   AuthenticatedAdminUserManagementRouteImport.update({
@@ -371,8 +434,17 @@ export interface FileRoutesByFullPath {
   '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/advisor/approval-history': typeof AuthenticatedAdvisorApprovalHistoryRoute
+  '/advisor/pending-applications': typeof AuthenticatedAdvisorPendingApplicationsRoute
+  '/coordinator/active-internships': typeof AuthenticatedCoordinatorActiveInternshipsRoute
+  '/coordinator/awaiting-supervisor': typeof AuthenticatedCoordinatorAwaitingSupervisorRoute
+  '/coordinator/completed-internships': typeof AuthenticatedCoordinatorCompletedInternshipsRoute
   '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
+  '/coordinator/pending-registrations': typeof AuthenticatedCoordinatorPendingRegistrationsRoute
+  '/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
+  '/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
+  '/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -418,8 +490,17 @@ export interface FileRoutesByTo {
   '/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/advisor/approval-history': typeof AuthenticatedAdvisorApprovalHistoryRoute
+  '/advisor/pending-applications': typeof AuthenticatedAdvisorPendingApplicationsRoute
+  '/coordinator/active-internships': typeof AuthenticatedCoordinatorActiveInternshipsRoute
+  '/coordinator/awaiting-supervisor': typeof AuthenticatedCoordinatorAwaitingSupervisorRoute
+  '/coordinator/completed-internships': typeof AuthenticatedCoordinatorCompletedInternshipsRoute
   '/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
+  '/coordinator/pending-registrations': typeof AuthenticatedCoordinatorPendingRegistrationsRoute
+  '/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
+  '/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
+  '/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -472,8 +553,17 @@ export interface FileRoutesById {
   '/_authenticated/admin/system-reports': typeof AuthenticatedAdminSystemReportsRoute
   '/_authenticated/admin/system-settings': typeof AuthenticatedAdminSystemSettingsRoute
   '/_authenticated/admin/user-management': typeof AuthenticatedAdminUserManagementRoute
+  '/_authenticated/advisor/approval-history': typeof AuthenticatedAdvisorApprovalHistoryRoute
+  '/_authenticated/advisor/pending-applications': typeof AuthenticatedAdvisorPendingApplicationsRoute
+  '/_authenticated/coordinator/active-internships': typeof AuthenticatedCoordinatorActiveInternshipsRoute
+  '/_authenticated/coordinator/awaiting-supervisor': typeof AuthenticatedCoordinatorAwaitingSupervisorRoute
+  '/_authenticated/coordinator/completed-internships': typeof AuthenticatedCoordinatorCompletedInternshipsRoute
   '/_authenticated/coordinator/deadlines': typeof AuthenticatedCoordinatorDeadlinesRoute
   '/_authenticated/coordinator/faq': typeof AuthenticatedCoordinatorFaqRoute
+  '/_authenticated/coordinator/pending-registrations': typeof AuthenticatedCoordinatorPendingRegistrationsRoute
+  '/_authenticated/coordinator/reports-to-review': typeof AuthenticatedCoordinatorReportsToReviewRoute
+  '/_authenticated/coordinator/statistics': typeof AuthenticatedCoordinatorStatisticsRoute
+  '/_authenticated/coordinator/student-list': typeof AuthenticatedCoordinatorStudentListRoute
   '/_authenticated/errors/$error': typeof AuthenticatedErrorsErrorRoute
   '/_authenticated/settings/account': typeof AuthenticatedSettingsAccountRoute
   '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
@@ -526,8 +616,17 @@ export interface FileRouteTypes {
     | '/admin/system-reports'
     | '/admin/system-settings'
     | '/admin/user-management'
+    | '/advisor/approval-history'
+    | '/advisor/pending-applications'
+    | '/coordinator/active-internships'
+    | '/coordinator/awaiting-supervisor'
+    | '/coordinator/completed-internships'
     | '/coordinator/deadlines'
     | '/coordinator/faq'
+    | '/coordinator/pending-registrations'
+    | '/coordinator/reports-to-review'
+    | '/coordinator/statistics'
+    | '/coordinator/student-list'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -573,8 +672,17 @@ export interface FileRouteTypes {
     | '/admin/system-reports'
     | '/admin/system-settings'
     | '/admin/user-management'
+    | '/advisor/approval-history'
+    | '/advisor/pending-applications'
+    | '/coordinator/active-internships'
+    | '/coordinator/awaiting-supervisor'
+    | '/coordinator/completed-internships'
     | '/coordinator/deadlines'
     | '/coordinator/faq'
+    | '/coordinator/pending-registrations'
+    | '/coordinator/reports-to-review'
+    | '/coordinator/statistics'
+    | '/coordinator/student-list'
     | '/errors/$error'
     | '/settings/account'
     | '/settings/appearance'
@@ -626,8 +734,17 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/system-reports'
     | '/_authenticated/admin/system-settings'
     | '/_authenticated/admin/user-management'
+    | '/_authenticated/advisor/approval-history'
+    | '/_authenticated/advisor/pending-applications'
+    | '/_authenticated/coordinator/active-internships'
+    | '/_authenticated/coordinator/awaiting-supervisor'
+    | '/_authenticated/coordinator/completed-internships'
     | '/_authenticated/coordinator/deadlines'
     | '/_authenticated/coordinator/faq'
+    | '/_authenticated/coordinator/pending-registrations'
+    | '/_authenticated/coordinator/reports-to-review'
+    | '/_authenticated/coordinator/statistics'
+    | '/_authenticated/coordinator/student-list'
     | '/_authenticated/errors/$error'
     | '/_authenticated/settings/account'
     | '/_authenticated/settings/appearance'
@@ -950,6 +1067,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedErrorsErrorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/coordinator/student-list': {
+      id: '/_authenticated/coordinator/student-list'
+      path: '/student-list'
+      fullPath: '/coordinator/student-list'
+      preLoaderRoute: typeof AuthenticatedCoordinatorStudentListRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/statistics': {
+      id: '/_authenticated/coordinator/statistics'
+      path: '/statistics'
+      fullPath: '/coordinator/statistics'
+      preLoaderRoute: typeof AuthenticatedCoordinatorStatisticsRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/reports-to-review': {
+      id: '/_authenticated/coordinator/reports-to-review'
+      path: '/reports-to-review'
+      fullPath: '/coordinator/reports-to-review'
+      preLoaderRoute: typeof AuthenticatedCoordinatorReportsToReviewRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/pending-registrations': {
+      id: '/_authenticated/coordinator/pending-registrations'
+      path: '/pending-registrations'
+      fullPath: '/coordinator/pending-registrations'
+      preLoaderRoute: typeof AuthenticatedCoordinatorPendingRegistrationsRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
     '/_authenticated/coordinator/faq': {
       id: '/_authenticated/coordinator/faq'
       path: '/faq'
@@ -963,6 +1108,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/coordinator/deadlines'
       preLoaderRoute: typeof AuthenticatedCoordinatorDeadlinesRouteImport
       parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/completed-internships': {
+      id: '/_authenticated/coordinator/completed-internships'
+      path: '/completed-internships'
+      fullPath: '/coordinator/completed-internships'
+      preLoaderRoute: typeof AuthenticatedCoordinatorCompletedInternshipsRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/awaiting-supervisor': {
+      id: '/_authenticated/coordinator/awaiting-supervisor'
+      path: '/awaiting-supervisor'
+      fullPath: '/coordinator/awaiting-supervisor'
+      preLoaderRoute: typeof AuthenticatedCoordinatorAwaitingSupervisorRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/coordinator/active-internships': {
+      id: '/_authenticated/coordinator/active-internships'
+      path: '/active-internships'
+      fullPath: '/coordinator/active-internships'
+      preLoaderRoute: typeof AuthenticatedCoordinatorActiveInternshipsRouteImport
+      parentRoute: typeof AuthenticatedCoordinatorRouteRoute
+    }
+    '/_authenticated/advisor/pending-applications': {
+      id: '/_authenticated/advisor/pending-applications'
+      path: '/pending-applications'
+      fullPath: '/advisor/pending-applications'
+      preLoaderRoute: typeof AuthenticatedAdvisorPendingApplicationsRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
+    }
+    '/_authenticated/advisor/approval-history': {
+      id: '/_authenticated/advisor/approval-history'
+      path: '/approval-history'
+      fullPath: '/advisor/approval-history'
+      preLoaderRoute: typeof AuthenticatedAdvisorApprovalHistoryRouteImport
+      parentRoute: typeof AuthenticatedAdvisorRouteRoute
     }
     '/_authenticated/admin/user-management': {
       id: '/_authenticated/admin/user-management'
@@ -1065,12 +1245,18 @@ const AuthenticatedAdminRouteRouteWithChildren =
   )
 
 interface AuthenticatedAdvisorRouteRouteChildren {
+  AuthenticatedAdvisorApprovalHistoryRoute: typeof AuthenticatedAdvisorApprovalHistoryRoute
+  AuthenticatedAdvisorPendingApplicationsRoute: typeof AuthenticatedAdvisorPendingApplicationsRoute
   AuthenticatedAdvisorIndexRoute: typeof AuthenticatedAdvisorIndexRoute
   AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute: typeof AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute
 }
 
 const AuthenticatedAdvisorRouteRouteChildren: AuthenticatedAdvisorRouteRouteChildren =
   {
+    AuthenticatedAdvisorApprovalHistoryRoute:
+      AuthenticatedAdvisorApprovalHistoryRoute,
+    AuthenticatedAdvisorPendingApplicationsRoute:
+      AuthenticatedAdvisorPendingApplicationsRoute,
     AuthenticatedAdvisorIndexRoute: AuthenticatedAdvisorIndexRoute,
     AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute:
       AuthenticatedAdvisorReviewCommitmentCommitmentIdRoute,
@@ -1082,8 +1268,15 @@ const AuthenticatedAdvisorRouteRouteWithChildren =
   )
 
 interface AuthenticatedCoordinatorRouteRouteChildren {
+  AuthenticatedCoordinatorActiveInternshipsRoute: typeof AuthenticatedCoordinatorActiveInternshipsRoute
+  AuthenticatedCoordinatorAwaitingSupervisorRoute: typeof AuthenticatedCoordinatorAwaitingSupervisorRoute
+  AuthenticatedCoordinatorCompletedInternshipsRoute: typeof AuthenticatedCoordinatorCompletedInternshipsRoute
   AuthenticatedCoordinatorDeadlinesRoute: typeof AuthenticatedCoordinatorDeadlinesRoute
   AuthenticatedCoordinatorFaqRoute: typeof AuthenticatedCoordinatorFaqRoute
+  AuthenticatedCoordinatorPendingRegistrationsRoute: typeof AuthenticatedCoordinatorPendingRegistrationsRoute
+  AuthenticatedCoordinatorReportsToReviewRoute: typeof AuthenticatedCoordinatorReportsToReviewRoute
+  AuthenticatedCoordinatorStatisticsRoute: typeof AuthenticatedCoordinatorStatisticsRoute
+  AuthenticatedCoordinatorStudentListRoute: typeof AuthenticatedCoordinatorStudentListRoute
   AuthenticatedCoordinatorIndexRoute: typeof AuthenticatedCoordinatorIndexRoute
   AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute
   AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute: typeof AuthenticatedCoordinatorFinalizeRegistrationInternshipIdRoute
@@ -1091,9 +1284,23 @@ interface AuthenticatedCoordinatorRouteRouteChildren {
 
 const AuthenticatedCoordinatorRouteRouteChildren: AuthenticatedCoordinatorRouteRouteChildren =
   {
+    AuthenticatedCoordinatorActiveInternshipsRoute:
+      AuthenticatedCoordinatorActiveInternshipsRoute,
+    AuthenticatedCoordinatorAwaitingSupervisorRoute:
+      AuthenticatedCoordinatorAwaitingSupervisorRoute,
+    AuthenticatedCoordinatorCompletedInternshipsRoute:
+      AuthenticatedCoordinatorCompletedInternshipsRoute,
     AuthenticatedCoordinatorDeadlinesRoute:
       AuthenticatedCoordinatorDeadlinesRoute,
     AuthenticatedCoordinatorFaqRoute: AuthenticatedCoordinatorFaqRoute,
+    AuthenticatedCoordinatorPendingRegistrationsRoute:
+      AuthenticatedCoordinatorPendingRegistrationsRoute,
+    AuthenticatedCoordinatorReportsToReviewRoute:
+      AuthenticatedCoordinatorReportsToReviewRoute,
+    AuthenticatedCoordinatorStatisticsRoute:
+      AuthenticatedCoordinatorStatisticsRoute,
+    AuthenticatedCoordinatorStudentListRoute:
+      AuthenticatedCoordinatorStudentListRoute,
     AuthenticatedCoordinatorIndexRoute: AuthenticatedCoordinatorIndexRoute,
     AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute:
       AuthenticatedCoordinatorApproveRegistrationInternshipIdRoute,
