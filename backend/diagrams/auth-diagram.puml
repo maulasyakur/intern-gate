@@ -146,7 +146,6 @@ class com.indefatigables.interngate.auth.RegisterRequest {
 
 
 com.indefatigables.interngate.auth.AuthController *--  com.indefatigables.interngate.auth.AuthService : authService
-com.indefatigables.interngate.auth.AuthController *--  com.indefatigables.interngate.auth.JwtService : jwtService
 com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.JwtService : jwtService
 com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.RefreshTokenRepository : refreshTokenRepository
 com.indefatigables.interngate.auth.JwtAuthFilter *--  com.indefatigables.interngate.auth.JwtService : jwtService
