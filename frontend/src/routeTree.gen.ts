@@ -42,7 +42,6 @@ import { Route as AuthenticatedStudentSurveyRouteImport } from './routes/_authen
 import { Route as AuthenticatedStudentReportRouteImport } from './routes/_authenticated/student/report'
 import { Route as AuthenticatedStudentNotificationsRouteImport } from './routes/_authenticated/student/notifications'
 import { Route as AuthenticatedStudentInternshipsRouteImport } from './routes/_authenticated/student/internships'
-import { Route as AuthenticatedStudentHistoryRouteImport } from './routes/_authenticated/student/history'
 import { Route as AuthenticatedStudentFaqRouteImport } from './routes/_authenticated/student/faq'
 import { Route as AuthenticatedStudentDeadlinesRouteImport } from './routes/_authenticated/student/deadlines'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings/notifications'
@@ -249,12 +248,6 @@ const AuthenticatedStudentInternshipsRoute =
   AuthenticatedStudentInternshipsRouteImport.update({
     id: '/internships',
     path: '/internships',
-    getParentRoute: () => AuthenticatedStudentRouteRoute,
-  } as any)
-const AuthenticatedStudentHistoryRoute =
-  AuthenticatedStudentHistoryRouteImport.update({
-    id: '/history',
-    path: '/history',
     getParentRoute: () => AuthenticatedStudentRouteRoute,
   } as any)
 const AuthenticatedStudentFaqRoute = AuthenticatedStudentFaqRouteImport.update({
@@ -480,7 +473,6 @@ export interface FileRoutesByFullPath {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/student/deadlines': typeof AuthenticatedStudentDeadlinesRoute
   '/student/faq': typeof AuthenticatedStudentFaqRoute
-  '/student/history': typeof AuthenticatedStudentHistoryRoute
   '/student/internships': typeof AuthenticatedStudentInternshipsRoute
   '/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/student/report': typeof AuthenticatedStudentReportRoute
@@ -540,7 +532,6 @@ export interface FileRoutesByTo {
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/student/deadlines': typeof AuthenticatedStudentDeadlinesRoute
   '/student/faq': typeof AuthenticatedStudentFaqRoute
-  '/student/history': typeof AuthenticatedStudentHistoryRoute
   '/student/internships': typeof AuthenticatedStudentInternshipsRoute
   '/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/student/report': typeof AuthenticatedStudentReportRoute
@@ -607,7 +598,6 @@ export interface FileRoutesById {
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/student/deadlines': typeof AuthenticatedStudentDeadlinesRoute
   '/_authenticated/student/faq': typeof AuthenticatedStudentFaqRoute
-  '/_authenticated/student/history': typeof AuthenticatedStudentHistoryRoute
   '/_authenticated/student/internships': typeof AuthenticatedStudentInternshipsRoute
   '/_authenticated/student/notifications': typeof AuthenticatedStudentNotificationsRoute
   '/_authenticated/student/report': typeof AuthenticatedStudentReportRoute
@@ -674,7 +664,6 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/student/deadlines'
     | '/student/faq'
-    | '/student/history'
     | '/student/internships'
     | '/student/notifications'
     | '/student/report'
@@ -734,7 +723,6 @@ export interface FileRouteTypes {
     | '/settings/notifications'
     | '/student/deadlines'
     | '/student/faq'
-    | '/student/history'
     | '/student/internships'
     | '/student/notifications'
     | '/student/report'
@@ -800,7 +788,6 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/notifications'
     | '/_authenticated/student/deadlines'
     | '/_authenticated/student/faq'
-    | '/_authenticated/student/history'
     | '/_authenticated/student/internships'
     | '/_authenticated/student/notifications'
     | '/_authenticated/student/report'
@@ -1075,13 +1062,6 @@ declare module '@tanstack/react-router' {
       path: '/internships'
       fullPath: '/student/internships'
       preLoaderRoute: typeof AuthenticatedStudentInternshipsRouteImport
-      parentRoute: typeof AuthenticatedStudentRouteRoute
-    }
-    '/_authenticated/student/history': {
-      id: '/_authenticated/student/history'
-      path: '/history'
-      fullPath: '/student/history'
-      preLoaderRoute: typeof AuthenticatedStudentHistoryRouteImport
       parentRoute: typeof AuthenticatedStudentRouteRoute
     }
     '/_authenticated/student/faq': {
@@ -1425,7 +1405,6 @@ const AuthenticatedSettingsRouteRouteWithChildren =
 interface AuthenticatedStudentRouteRouteChildren {
   AuthenticatedStudentDeadlinesRoute: typeof AuthenticatedStudentDeadlinesRoute
   AuthenticatedStudentFaqRoute: typeof AuthenticatedStudentFaqRoute
-  AuthenticatedStudentHistoryRoute: typeof AuthenticatedStudentHistoryRoute
   AuthenticatedStudentInternshipsRoute: typeof AuthenticatedStudentInternshipsRoute
   AuthenticatedStudentNotificationsRoute: typeof AuthenticatedStudentNotificationsRoute
   AuthenticatedStudentReportRoute: typeof AuthenticatedStudentReportRoute
@@ -1439,7 +1418,6 @@ const AuthenticatedStudentRouteRouteChildren: AuthenticatedStudentRouteRouteChil
   {
     AuthenticatedStudentDeadlinesRoute: AuthenticatedStudentDeadlinesRoute,
     AuthenticatedStudentFaqRoute: AuthenticatedStudentFaqRoute,
-    AuthenticatedStudentHistoryRoute: AuthenticatedStudentHistoryRoute,
     AuthenticatedStudentInternshipsRoute: AuthenticatedStudentInternshipsRoute,
     AuthenticatedStudentNotificationsRoute:
       AuthenticatedStudentNotificationsRoute,

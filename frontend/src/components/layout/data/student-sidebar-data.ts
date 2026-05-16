@@ -26,16 +26,7 @@ export const studentSidebarData: SidebarData = {
         {
           title: 'My Internships',
           icon: Briefcase,
-          items: [
-            {
-              title: 'Active Internships',
-              url: '/student/internships',
-            },
-            {
-              title: 'History',
-              url: '/student/history',
-            },
-          ],
+          url: '/student/internships',
         },
       ],
     },
