@@ -1,6 +1,6 @@
 .env
+.claude/settings.local.json
 docker-compose.override.yml
 .vscode/*
 .idea/
-.claude/*
 plantuml/
