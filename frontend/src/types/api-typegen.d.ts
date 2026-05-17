@@ -260,6 +260,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coordinator/bilsis/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["list"];
+        put?: never;
+        post: operations["upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/register": {
         parameters: {
             query?: never;
@@ -465,6 +481,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/coordinator/statistics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/advisor/commitments/{id}/document": {
         parameters: {
             query?: never;
@@ -524,6 +556,22 @@ export interface paths {
         put?: never;
         post?: never;
         delete: operations["withdrawRegistration"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/coordinator/bilsis/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -643,6 +691,29 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        ImportResult: {
+            /** Format: int64 */
+            importId?: number;
+            label?: string;
+            /** @enum {string} */
+            courseType?: "BBM325" | "BBM425";
+            /** Format: int32 */
+            totalRows?: number;
+            /** Format: int32 */
+            matchedCount?: number;
+            /** Format: int32 */
+            unmatchedCount?: number;
+            /** Format: int32 */
+            advisorsCreated?: number;
+            unmatchedRows?: components["schemas"]["UnmatchedRow"][];
+        };
+        UnmatchedRow: {
+            /** Format: int32 */
+            rowNumber?: number;
+            studentNumber?: string;
+            email?: string;
+            reason?: string;
+        };
         RegisterRequest: {
             firstName: string;
             lastName: string;
@@ -728,6 +799,42 @@ export interface components {
             finalGrade?: number;
             isSuccessful?: boolean;
             digitalSignature?: string;
+        };
+        EligibleCounts: {
+            /** Format: int64 */
+            bbm325?: number;
+            /** Format: int64 */
+            bbm425?: number;
+            /** Format: int64 */
+            total?: number;
+        };
+        StatisticsDTO: {
+            registrationsByStatus?: {
+                [key: string]: number;
+            };
+            registrationsByCourseType?: {
+                [key: string]: number;
+            };
+            eligibleStudentCounts?: components["schemas"]["EligibleCounts"];
+            /** Format: int64 */
+            totalStudents?: number;
+            /** Format: int64 */
+            totalRegistrations?: number;
+        };
+        Summary: {
+            /** Format: int64 */
+            id?: number;
+            label?: string;
+            /** @enum {string} */
+            courseType?: "BBM325" | "BBM425";
+            active?: boolean;
+            /** Format: int32 */
+            matchedCount?: number;
+            /** Format: int32 */
+            unmatchedCount?: number;
+            /** Format: date-time */
+            importedAt?: string;
+            importedByEmail?: string;
         };
         AdvisorCommitmentResponseDTO: {
             /** Format: int64 */
@@ -1139,6 +1246,56 @@ export interface operations {
             };
         };
     };
+    list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Summary"][];
+                };
+            };
+        };
+    };
+    upload: {
+        parameters: {
+            query: {
+                label: string;
+                courseType: "BBM325" | "BBM425";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["ImportResult"];
+                };
+            };
+        };
+    };
     register: {
         parameters: {
             query?: never;
@@ -1397,6 +1554,26 @@ export interface operations {
             };
         };
     };
+    get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StatisticsDTO"];
+                };
+            };
+        };
+    };
     getDocument: {
         parameters: {
             query?: never;
@@ -1460,6 +1637,26 @@ export interface operations {
         };
     };
     withdrawRegistration: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    delete: {
         parameters: {
             query?: never;
             header?: never;

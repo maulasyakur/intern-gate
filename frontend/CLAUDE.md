@@ -210,6 +210,7 @@ These pages have UI but use hardcoded mock data — they need backend integratio
 | Feature | File | Needs |
 |---------|------|-------|
 | FAQ + announcements (UC12) | `features/faq/faq-panel.tsx` | `GET /api/v1/faq`, `GET /api/v1/announcements` |
+| (UC10 — DONE) Eligible students + statistics | `features/coordinator/eligible-students.tsx`, `features/coordinator/statistics.tsx` | wired to `/api/v1/coordinator/bilsis/imports` and `/api/v1/coordinator/statistics` |
 | Profile form (UC14) | `features/settings/profile/profile-form.tsx` | `GET /api/v1/users/me`, `PUT /api/v1/users/me` |
 | Supervisor feedback survey (UC16) | `features/supervisor/survey/` | Survey endpoints |
 | Admin dashboard | `features/admin/index.tsx` | Admin/audit endpoints |

@@ -67,6 +67,7 @@ public class DataSeeder implements ApplicationRunner {
                 .mustChangePassword(false)
                 .studentNumber("B2004199804")
                 .academicYear(3)
+                .isEligible(true)
                 .build();
 
             userRepository.save(student);
@@ -83,6 +84,7 @@ public class DataSeeder implements ApplicationRunner {
                 .mustChangePassword(false)
                 .studentNumber("B2001199804")
                 .academicYear(2)
+                .isEligible(true)
                 .build();
 
             userRepository.save(student);
@@ -99,6 +101,7 @@ public class DataSeeder implements ApplicationRunner {
                 .mustChangePassword(false)
                 .studentNumber("B2003199804")
                 .academicYear(3)
+                .isEligible(true)
                 .build();
 
             userRepository.save(student);

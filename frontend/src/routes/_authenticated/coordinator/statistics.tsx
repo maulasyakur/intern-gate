@@ -1,6 +1,6 @@
-import { ComingSoon } from '@/components/coming-soon'
+import { CoordinatorStatistics } from '@/features/coordinator/statistics'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_authenticated/coordinator/statistics')({
-  component: ComingSoon,
+  component: CoordinatorStatistics,
 })

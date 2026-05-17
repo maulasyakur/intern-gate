@@ -271,6 +271,25 @@ All endpoints require JWT + ADVISOR role.
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
+### UC10 — BİLSİS Import + Coordinator Statistics ✓
+
+`BilsisImportService` + `BilsisImportController` in `bilsis/`, `StatisticsService` + `StatisticsController` in `internship/registration/`.
+
+All endpoints require JWT + COORDINATOR role.
+
+| Method | Endpoint                                      | Description                                                                                                                                                                  |
+| ------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/v1/coordinator/bilsis/imports`          | Multipart upload (`file`, `label`, `courseType`). Parses `.xlsx` (fastexcel-reader) or `.csv`, matches by studentNumber → email fallback. Returns matched/unmatched summary. |
+| GET    | `/api/v1/coordinator/bilsis/imports`          | List previously uploaded imports, newest first. Only one import is `active` per `courseType`.                                                                                |
+| DELETE | `/api/v1/coordinator/bilsis/imports/{id}`     | Soft-delete an import row (does not undo prior eligibility flips).                                                                                                           |
+| GET    | `/api/v1/coordinator/statistics`              | Aggregate counts: registrations by status, by course type; eligible-student counts per academic year; totals.                                                                |
+
+Excel column mapping (column-order based, headers skipped): `[0] Öğrenci No` → `Student.studentNumber`, `[6] Sınıf` → `academicYear`, `[8] Danışman` → resolved/created `Advisor`, `[9] E-Posta` → fallback match key.
+
+Advisor auto-create: titles like `Prof.Dr.`, `Doç.Dr.`, `Dr.`, `Öğr.Gör.` are stripped; last token = lastName, the rest = firstName; synthetic email `<firstName>.<lastName>@cs.hacettepe.edu.tr` (collision-suffixed), `password = null`, `mustChangePassword = true`.
+
+**Eligibility default change:** `Student.isEligible` now defaults to `false`. `AuthService.register` already builds with `isEligible(false)` explicitly. `DataSeeder` explicitly sets `.isEligible(true)` for g-freeman, 2ndyear, 3rdyear (firstyear remains ineligible and is also gated by `academicYear == 1`). On an existing DB (no `down -v`), `UPDATE students SET is_eligible = true WHERE student_number IN ('B2004199804','B2001199804','B2003199804');` to keep the demo accounts usable.
+
 ### UC07 — Coordinator Finalizes Internship ✓ (backend)
 
 `FinalizationService` + `FinalizationController` in `internship/finalization/`.
@@ -314,7 +333,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
 | `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
-| `semester/`                | Not started | UC10 coordinator BİLSİS import, semester config                                 |
+| `bilsis/`                  | Done        | UC10 coordinator BİLSİS .xlsx/.csv import, eligibility flip, advisor auto-create |
 | `notification/`            | Not started | UC15 notifications                                                              |
 | `survey/`                  | Not started | UC16 feedback survey                                                            |
 | `audit/`                   | Not started | UC11 audit logging                                                              |
@@ -387,6 +406,7 @@ Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 | `postgresql`                          | JDBC driver (runtime)                             |
 | `lombok`                              | Boilerplate reduction (compile-time only)         |
 | `jjwt-api / jjwt-impl / jjwt-jackson` | JWT generation and validation (v0.12.6)           |
+| `fastexcel-reader`                    | UC10 BİLSİS `.xlsx` parsing (v0.18.4)             |
 
 Add new dependencies to `pom.xml`. Maven will download them automatically on the next run — no Docker rebuild needed for local dev.
 

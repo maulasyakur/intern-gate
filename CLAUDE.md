@@ -36,7 +36,7 @@ Project URL: https://gitlab.com/bbm384-26/indefatigables
 | UC07 | Coordinator finalizes internship | ✓ Done |
 | UC08 | Academic advisor approves multidisciplinary commitment | ✓ Done |
 | UC09 | Track internship status and history | Backend done, needs end-to-end verification |
-| UC10 | BİLSİS Excel import / student eligibility | Backend not started — frontend mock |
+| UC10 | BİLSİS Excel import / student eligibility | ✓ Done |
 | UC11 | Audit logging | Not started |
 | UC12 | FAQ and announcements | Backend not started — frontend mock |
 | UC13 | Password reset + mustChangePassword enforcement | mustChangePassword done; forgot-password backend not started — frontend mock |
@@ -112,7 +112,7 @@ Target: all 16 UCs implemented and demonstrated. Frontend mock pages for UC10–
 
 | UC | Remaining work |
 |----|----------------|
-| UC10 | BİLSİS Excel import: `semester/` package, parse upload, update `Student.isEligible` + `academicYear`. Frontend: wire coordinator upload page to `POST /api/v1/coordinator/semester/import`. |
+| UC10 | ✓ Done — `bilsis/` package parses BİLSİS .xlsx/.csv exports (fastexcel-reader) and flips `Student.isEligible` + `academicYear`; auto-creates missing advisors. Frontend: `/coordinator/student-list` and `/coordinator/statistics` wired. |
 | UC11 | User management CRUD + rule engine config (min duration, gap rules, deadlines). Frontend: wire admin user management and config pages. Audit logging out of scope for DEL5. |
 | UC12 | FAQ + announcements: `faq/` package (FaqEntry, Announcement entities + CRUD endpoints). Frontend: wire `faq-panel.tsx` to `GET /api/v1/faq` and `GET /api/v1/announcements`. |
 | UC13 | Forgot-password flow: `POST /auth/forgot-password` + `POST /auth/reset-password` (public, token-based). `mustChangePassword` redirect already done. Frontend pages exist (mock). |

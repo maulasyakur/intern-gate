@@ -33,7 +33,9 @@ abstract class com.indefatigables.interngate.user.Advisor$AdvisorBuilder {
 
 
 interface com.indefatigables.interngate.user.AdvisorRepository {
+	{method}  {abstract} +existsByEmail ( paramString1 : String ) : boolean
 	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+	{method}  {abstract} +findByFullNameIgnoreCase ( paramString1 : String , paramString2 : String ) : java.util.Optional
 }
 
 
@@ -94,7 +96,11 @@ abstract class com.indefatigables.interngate.user.Student$StudentBuilder {
 
 
 interface com.indefatigables.interngate.user.StudentRepository {
+	{method}  {abstract} +countByIsEligibleTrue () : long
+	{method}  {abstract} +countByIsEligibleTrueAndAcademicYear ( paramint1 : int ) : long
 	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+	{method}  {abstract} +findByEmailIgnoreCase ( paramString1 : String ) : java.util.Optional
+	{method}  {abstract} +findByStudentNumber ( paramString1 : String ) : java.util.Optional
 }
 
 
