@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import com.indefatigables.interngate.internship.registration.InternshipRegistration;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
+import com.indefatigables.interngate.internship.registration.InternshipType;
 import com.indefatigables.interngate.user.Admin;
 import com.indefatigables.interngate.user.Advisor;
 import com.indefatigables.interngate.user.AdvisorRepository;
@@ -162,6 +163,7 @@ public class DataSeeder implements ApplicationRunner {
                     .startDate(LocalDate.of(2025, 6, 2))
                     .endDate(LocalDate.of(2025, 8, 29))
                     .status(InternshipRegistrationStatus.ACTIVE)
+                    .internshipType(InternshipType.BBM325)
                     .build();
 
                 registrationRepository.save(activeReg);
