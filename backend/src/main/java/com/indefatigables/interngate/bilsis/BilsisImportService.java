@@ -125,7 +125,7 @@ public class BilsisImportService {
             if (isBlankRow(row)) continue;
             total++;
 
-            String studentNumber = cell(row, COL_STUDENT_NUMBER);
+            String studentNumber = stripLeadingB(cell(row, COL_STUDENT_NUMBER));
             String firstName = cell(row, COL_FIRST_NAME);
             String lastName = cell(row, COL_LAST_NAME);
             String email = cell(row, COL_EMAIL);
@@ -306,6 +306,13 @@ public class BilsisImportService {
     private String cell(String[] row, int idx) {
         if (idx >= row.length || row[idx] == null) return "";
         return row[idx].trim();
+    }
+
+    private String stripLeadingB(String studentNumber) {
+        if (studentNumber.length() > 1 && Character.toUpperCase(studentNumber.charAt(0)) == 'B') {
+            return studentNumber.substring(1);
+        }
+        return studentNumber;
     }
 
     private boolean isBlankRow(String[] row) {

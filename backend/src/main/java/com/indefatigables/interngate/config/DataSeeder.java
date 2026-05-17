@@ -66,7 +66,7 @@ public class DataSeeder implements ApplicationRunner {
                 .password(passwordEncoder.encode("Crowbar1998!"))
                 .role(Role.STUDENT)
                 .mustChangePassword(false)
-                .studentNumber("B2004199804")
+                .studentNumber("2004199804")
                 .academicYear(3)
                 .isEligible(true)
                 .build();
@@ -83,7 +83,7 @@ public class DataSeeder implements ApplicationRunner {
                 .password(passwordEncoder.encode("2ndYear!"))
                 .role(Role.STUDENT)
                 .mustChangePassword(false)
-                .studentNumber("B2001199804")
+                .studentNumber("2001199804")
                 .academicYear(2)
                 .isEligible(true)
                 .build();
@@ -100,7 +100,7 @@ public class DataSeeder implements ApplicationRunner {
                 .password(passwordEncoder.encode("3rdYear!"))
                 .role(Role.STUDENT)
                 .mustChangePassword(false)
-                .studentNumber("B2003199804")
+                .studentNumber("2003199804")
                 .academicYear(3)
                 .isEligible(true)
                 .build();
@@ -117,12 +117,29 @@ public class DataSeeder implements ApplicationRunner {
                 .password(passwordEncoder.encode("Test1234!"))
                 .role(Role.STUDENT)
                 .mustChangePassword(true)
-                .studentNumber("B2000000001")
+                .studentNumber("2000000001")
                 .academicYear(1)
                 .build();
 
             userRepository.save(firstYearStudent);
             System.out.println("[DataSeeder] Seeded first-year student account.");
+        }
+
+        if (userRepository.findByEmail("2ndyear-intern@cs.hacettepe.edu.tr").isEmpty()) {
+            Student student = Student.builder()
+                .firstName("2nd Year")
+                .lastName("Intern")
+                .email("2ndyear-intern@cs.hacettepe.edu.tr")
+                .password(passwordEncoder.encode("2ndYearIntern!"))
+                .role(Role.STUDENT)
+                .mustChangePassword(false)
+                .studentNumber("2201999990")
+                .academicYear(2)
+                .isEligible(true)
+                .build();
+
+            userRepository.save(student);
+            System.out.println("[DataSeeder] Seeded 2ndyear-intern student account.");
         }
 
         if (userRepository.findByEmail("advisor@cs.hacettepe.edu.tr").isEmpty()) {
@@ -163,7 +180,7 @@ public class DataSeeder implements ApplicationRunner {
                     .startDate(LocalDate.of(2025, 6, 2))
                     .endDate(LocalDate.of(2025, 8, 29))
                     .status(InternshipRegistrationStatus.ACTIVE)
-                    .internshipType(InternshipType.BBM325)
+                    .internshipType(InternshipType.BBM425)
                     .build();
 
                 registrationRepository.save(activeReg);
@@ -171,8 +188,26 @@ public class DataSeeder implements ApplicationRunner {
             }
         });
 
+        studentRepository.findByEmail("2ndyear-intern@cs.hacettepe.edu.tr").ifPresent(intern -> {
+            if (registrationRepository.findByStudent(intern).isEmpty()) {
+                InternshipRegistration activeReg = InternshipRegistration.builder()
+                    .student(intern)
+                    .companyName("Aperture Science Laboratories")
+                    .companyAddress("Upper Michigan, USA")
+                    .supervisorEmail("cave.johnson@aperture.science")
+                    .startDate(LocalDate.of(2025, 6, 2))
+                    .endDate(LocalDate.of(2025, 8, 29))
+                    .status(InternshipRegistrationStatus.ACTIVE)
+                    .internshipType(InternshipType.BBM325)
+                    .build();
+
+                registrationRepository.save(activeReg);
+                System.out.println("[DataSeeder] Seeded active internship registration for 2ndyear-intern.");
+            }
+        });
+
         advisorRepository.findByEmail("advisor@cs.hacettepe.edu.tr").ifPresent(iroh -> {
-            for (String studentEmail : List.of("g-freeman@cs.hacettepe.edu.tr", "3rdyear@cs.hacettepe.edu.tr")) {
+            for (String studentEmail : List.of("g-freeman@cs.hacettepe.edu.tr", "3rdyear@cs.hacettepe.edu.tr", "2ndyear-intern@cs.hacettepe.edu.tr")) {
                 studentRepository.findByEmail(studentEmail).ifPresent(student -> {
                     if (student.getAdvisor() == null) {
                         student.setAdvisor(iroh);
