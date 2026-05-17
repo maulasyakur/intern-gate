@@ -256,7 +256,9 @@ public class BilsisImportService {
 
     private String toTitleCase(String s) {
         if (s == null || s.isBlank()) return s;
-        String[] parts = s.toLowerCase(Locale.ROOT).split(" ");
+        // Strip U+0307 (COMBINING DOT ABOVE) that Locale.ROOT inserts when lowercasing Turkish İ — it makes
+        // Postgres LOWER() comparisons miss on subsequent imports and creates duplicate advisor rows.
+        String[] parts = s.toLowerCase(Locale.ROOT).replace("̇", "").split(" ");
         StringBuilder out = new StringBuilder();
         for (int i = 0; i < parts.length; i++) {
             if (i > 0) out.append(' ');
