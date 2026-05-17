@@ -112,7 +112,7 @@ Target: all 16 UCs implemented and demonstrated. Frontend mock pages for UC10–
 
 | UC | Remaining work |
 |----|----------------|
-| UC10 | ✓ Done — `bilsis/` package parses BİLSİS .xlsx/.csv exports (fastexcel-reader) and flips `Student.isEligible` + `academicYear`; auto-creates missing advisors. Frontend: `/coordinator/student-list` and `/coordinator/statistics` wired. |
+| UC10 | ✓ Done — `bilsis/` package parses BİLSİS .xlsx/.csv exports (fastexcel-reader) into a `bilsis_roster_entries` table per course. The active roster gates UC05 report submission via `InternshipReportService.assertStudentEnrolledInRequiredCourse`. `AuthService.register` consults the roster on signup to seed studentNumber/academicYear/advisor. Auto-creates missing advisors. Does NOT touch `Student.isEligible` — that flag is admin-toggleable only. Frontend: `/coordinator/student-list` and `/coordinator/statistics` wired. |
 | UC11 | User management CRUD + rule engine config (min duration, gap rules, deadlines). Frontend: wire admin user management and config pages. Audit logging out of scope for DEL5. |
 | UC12 | FAQ + announcements: `faq/` package (FaqEntry, Announcement entities + CRUD endpoints). Frontend: wire `faq-panel.tsx` to `GET /api/v1/faq` and `GET /api/v1/announcements`. |
 | UC13 | Forgot-password flow: `POST /auth/forgot-password` + `POST /auth/reset-password` (public, token-based). `mustChangePassword` redirect already done. Frontend pages exist (mock). |

@@ -46,7 +46,7 @@ type ImportSummary = {
   importedByEmail: string
 }
 
-type UnmatchedRow = {
+type PendingRegistrationRow = {
   rowNumber: number
   studentNumber: string
   email: string
@@ -58,10 +58,11 @@ type ImportResult = {
   label: string
   courseType: CourseType
   totalRows: number
-  matchedCount: number
-  unmatchedCount: number
+  rosterEntries: number
+  studentsUpdated: number
+  pendingRegistrationCount: number
   advisorsCreated: number
-  unmatchedRows: UnmatchedRow[]
+  pendingRegistrationRows: PendingRegistrationRow[]
 }
 
 export function CoordinatorEligibleStudents() {
@@ -104,10 +105,8 @@ export function CoordinatorEligibleStudents() {
       setSelectedFile(null)
       setSelectedCourse('')
       toast.success(
-        `Imported ${result.matchedCount} student${result.matchedCount === 1 ? '' : 's'}` +
-          (result.unmatchedCount > 0
-            ? ` — ${result.unmatchedCount} unmatched`
-            : '') +
+        `Imported ${result.rosterEntries} roster ${result.rosterEntries === 1 ? 'entry' : 'entries'}` +
+          ` — ${result.studentsUpdated} updated, ${result.pendingRegistrationCount} pending signup` +
           (result.advisorsCreated > 0
             ? ` (${result.advisorsCreated} advisor${result.advisorsCreated === 1 ? '' : 's'} created)`
             : '')
@@ -268,12 +267,12 @@ export function CoordinatorEligibleStudents() {
                 ),
               },
               {
-                header: 'Matched',
+                header: 'Students updated',
                 className: 'text-muted-foreground',
                 cell: (l: ImportSummary) => l.matchedCount,
               },
               {
-                header: 'Unmatched',
+                header: 'Pending signup',
                 className: 'text-muted-foreground',
                 cell: (l: ImportSummary) => l.unmatchedCount,
               },
@@ -347,14 +346,18 @@ export function CoordinatorEligibleStudents() {
           {lastResult && (
             <div className='space-y-2 text-sm'>
               <p>Total rows: {lastResult.totalRows}</p>
-              <p>Matched: {lastResult.matchedCount}</p>
-              <p>Unmatched: {lastResult.unmatchedCount}</p>
+              <p>Roster entries written: {lastResult.rosterEntries}</p>
+              <p>Existing students updated: {lastResult.studentsUpdated}</p>
+              <p>
+                Pending student self-registration:{' '}
+                {lastResult.pendingRegistrationCount}
+              </p>
               <p>Advisors created: {lastResult.advisorsCreated}</p>
-              {lastResult.unmatchedRows.length > 0 && (
+              {lastResult.pendingRegistrationRows.length > 0 && (
                 <div>
-                  <p className='font-medium mt-3'>Unmatched rows:</p>
+                  <p className='font-medium mt-3'>Awaiting self-registration:</p>
                   <ul className='mt-1 space-y-1 text-muted-foreground'>
-                    {lastResult.unmatchedRows.map((r) => (
+                    {lastResult.pendingRegistrationRows.map((r) => (
                       <li key={r.rowNumber}>
                         Row {r.rowNumber}: {r.studentNumber || '(no number)'} /{' '}
                         {r.email || '(no email)'} — {r.reason}

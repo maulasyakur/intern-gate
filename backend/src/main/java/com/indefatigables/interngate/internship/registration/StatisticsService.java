@@ -1,5 +1,6 @@
 package com.indefatigables.interngate.internship.registration;
 
+import com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository;
 import com.indefatigables.interngate.user.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ public class StatisticsService {
 
     private final InternshipRegistrationRepository registrationRepository;
     private final StudentRepository studentRepository;
+    private final BilsisRosterEntryRepository rosterRepository;
 
     @Transactional(readOnly = true)
     public StatisticsDTO getStatistics() {
@@ -37,10 +39,14 @@ public class StatisticsService {
         long eligibleY3 = studentRepository.countByIsEligibleTrueAndAcademicYear(3);
         long eligibleTotal = studentRepository.countByIsEligibleTrue();
 
+        long rosterBbm325 = rosterRepository.countByCourseTypeAndBilsisImport_ActiveTrue(InternshipType.BBM325);
+        long rosterBbm425 = rosterRepository.countByCourseTypeAndBilsisImport_ActiveTrue(InternshipType.BBM425);
+
         return new StatisticsDTO(
             byStatus,
             byCourseType,
             new StatisticsDTO.EligibleCounts(eligibleY2, eligibleY3, eligibleTotal),
+            new StatisticsDTO.RosterCounts(rosterBbm325, rosterBbm425),
             studentRepository.count(),
             registrationRepository.count()
         );

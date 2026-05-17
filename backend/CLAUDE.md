@@ -271,24 +271,32 @@ All endpoints require JWT + ADVISOR role.
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
-### UC10 — BİLSİS Import + Coordinator Statistics ✓
+### UC10 — BİLSİS Import + Roster Gate + Coordinator Statistics ✓
 
 `BilsisImportService` + `BilsisImportController` in `bilsis/`, `StatisticsService` + `StatisticsController` in `internship/registration/`.
 
+The import does **not** flip `Student.isEligible`. Instead, every CSV row becomes a `BilsisRosterEntry` keyed on `(courseType, studentNumber)`. The active roster for each course gates UC05 report submission. `AuthService.register` consults the roster on signup to seed new accounts.
+
 All endpoints require JWT + COORDINATOR role.
 
-| Method | Endpoint                                      | Description                                                                                                                                                                  |
-| ------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| POST   | `/api/v1/coordinator/bilsis/imports`          | Multipart upload (`file`, `label`, `courseType`). Parses `.xlsx` (fastexcel-reader) or `.csv`, matches by studentNumber → email fallback. Returns matched/unmatched summary. |
-| GET    | `/api/v1/coordinator/bilsis/imports`          | List previously uploaded imports, newest first. Only one import is `active` per `courseType`.                                                                                |
-| DELETE | `/api/v1/coordinator/bilsis/imports/{id}`     | Soft-delete an import row (does not undo prior eligibility flips).                                                                                                           |
-| GET    | `/api/v1/coordinator/statistics`              | Aggregate counts: registrations by status, by course type; eligible-student counts per academic year; totals.                                                                |
+| Method | Endpoint                                      | Description                                                                                                                                                                                |
+| ------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/v1/coordinator/bilsis/imports`          | Multipart upload (`file`, `label`, `courseType`). Parses `.xlsx` (fastexcel-reader) or `.csv`, upserts roster rows. For each row where a `Student` already exists, mirrors academicYear + advisor onto it. Deactivates the previous import for this course and deletes its roster entries. |
+| GET    | `/api/v1/coordinator/bilsis/imports`          | List previously uploaded imports, newest first. Only one import is `active` per `courseType`.                                                                                              |
+| DELETE | `/api/v1/coordinator/bilsis/imports/{id}`     | Removes the import + its roster entries. Existing `Student` rows are NOT reverted (academicYear / advisor stay as last seen).                                                              |
+| GET    | `/api/v1/coordinator/statistics`              | Aggregate counts: registrations by status / course type; eligible-student counts; **roster counts per course**; totals.                                                                    |
 
-Excel column mapping (column-order based, headers skipped): `[0] Öğrenci No` → `Student.studentNumber`, `[6] Sınıf` → `academicYear`, `[8] Danışman` → resolved/created `Advisor`, `[9] E-Posta` → fallback match key.
+Response shape (`ImportResult`): `{ importId, label, courseType, totalRows, rosterEntries, studentsUpdated, pendingRegistrationCount, advisorsCreated, pendingRegistrationRows }`. Rows where no `Student` exists yet become `pendingRegistrationRows` — the roster entry is still written, and the student will get their academicYear/advisor filled in when they self-register later.
 
-Advisor auto-create: titles like `Prof.Dr.`, `Doç.Dr.`, `Dr.`, `Öğr.Gör.` are stripped; last token = lastName, the rest = firstName; synthetic email `<firstName>.<lastName>@cs.hacettepe.edu.tr` (collision-suffixed), `password = null`, `mustChangePassword = true`.
+Excel column mapping (column-order based, headers skipped): `[0] Öğrenci No` → `studentNumber`, `[2] Adı` / `[3] Soyadı` → roster `firstName`/`lastName` (informational, never overwrites existing `User` rows), `[6] Sınıf` → `academicYear`, `[8] Danışman` → resolved/created `Advisor`, `[9] E-Posta` → email key for the UC01 lookup.
 
-**Eligibility default change:** `Student.isEligible` now defaults to `false`. `AuthService.register` already builds with `isEligible(false)` explicitly. `DataSeeder` explicitly sets `.isEligible(true)` for g-freeman, 2ndyear, 3rdyear (firstyear remains ineligible and is also gated by `academicYear == 1`). On an existing DB (no `down -v`), `UPDATE students SET is_eligible = true WHERE student_number IN ('B2004199804','B2001199804','B2003199804');` to keep the demo accounts usable.
+Advisor auto-create: titles like `Prof.Dr.`, `Doç.Dr.`, `Dr.`, `Öğr.Gör.` are stripped; last token = lastName, the rest = firstName; synthetic email `<firstName>.<lastName>@cs.hacettepe.edu.tr` (collision-suffixed), `password = null`, `mustChangePassword = true`. `toTitleCase` strips U+0307 (Java's `Locale.ROOT.toLowerCase` inserts a combining dot for Turkish İ) and the JPQL match also strips it on both sides — both fixes are required to avoid duplicate advisor rows.
+
+UC05 gate: `InternshipReportService.assertStudentEnrolledInRequiredCourse(student, registration.internshipType)` returns 403 with a clear message if the student isn't in the active roster for that course.
+
+UC01 seeding: `AuthService.register` queries `BilsisRosterEntryRepository.findAllActiveByEmail` and, if any roster entry matches, copies `studentNumber`, `academicYear`, `advisor` onto the new `Student` row. Otherwise defaults apply (`studentNumber = email prefix`, `academicYear = 1`, `advisor = null`).
+
+**`Student.isEligible` default is `false`**; `DataSeeder` explicitly sets `.isEligible(true)` for the demo accounts (firstyear stays false). Admin tooling (UC11) flips it for new students; BİLSİS import no longer touches it.
 
 ### UC07 — Coordinator Finalizes Internship ✓ (backend)
 
@@ -333,7 +341,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
 | `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
-| `bilsis/`                  | Done        | UC10 coordinator BİLSİS .xlsx/.csv import, eligibility flip, advisor auto-create |
+| `bilsis/`                  | Done        | UC10 BİLSİS .xlsx/.csv → `bilsis_roster_entries`; gates UC05 + seeds UC01 register |
 | `notification/`            | Not started | UC15 notifications                                                              |
 | `survey/`                  | Not started | UC16 feedback survey                                                            |
 | `audit/`                   | Not started | UC11 audit logging                                                              |

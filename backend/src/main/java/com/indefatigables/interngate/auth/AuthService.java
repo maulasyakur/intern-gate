@@ -1,9 +1,13 @@
 package com.indefatigables.interngate.auth;
 
+import com.indefatigables.interngate.bilsis.BilsisRosterEntry;
+import com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
 import com.indefatigables.interngate.user.User;
 import com.indefatigables.interngate.user.UserRepository;
+
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -20,17 +24,20 @@ public class AuthService {
     private final RefreshTokenRepository refreshTokenRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final BilsisRosterEntryRepository rosterRepository;
 
     public AuthService(
             UserRepository userRepository,
             RefreshTokenRepository refreshTokenRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService
+            JwtService jwtService,
+            BilsisRosterEntryRepository rosterRepository
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.rosterRepository = rosterRepository;
     }
 
     @Transactional
@@ -43,7 +50,13 @@ public class AuthService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already registered");
         }
 
-        String studentNumber = request.email().split("@")[0];
+        // Consult the active BİLSİS roster — if this student appears in any active import, seed their
+        // profile (studentNumber, academicYear, advisor) from the roster entry instead of using defaults.
+        List<BilsisRosterEntry> rosterEntries = rosterRepository.findAllActiveByEmail(request.email());
+        BilsisRosterEntry rosterEntry = rosterEntries.isEmpty() ? null : rosterEntries.get(0);
+
+        String studentNumber = rosterEntry != null ? rosterEntry.getStudentNumber() : request.email().split("@")[0];
+        int academicYear = rosterEntry != null && rosterEntry.getAcademicYear() > 0 ? rosterEntry.getAcademicYear() : 1;
 
         Student student = Student.builder()
             .firstName(request.firstName())
@@ -53,7 +66,8 @@ public class AuthService {
             .role(Role.STUDENT)
             .mustChangePassword(false)
             .studentNumber(studentNumber)
-            .academicYear(1)
+            .academicYear(academicYear)
+            .advisor(rosterEntry != null ? rosterEntry.getAdvisor() : null)
             .isEligible(false)
             .build();
 

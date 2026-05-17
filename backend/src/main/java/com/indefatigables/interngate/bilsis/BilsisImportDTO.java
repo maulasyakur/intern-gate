@@ -18,7 +18,7 @@ public class BilsisImportDTO {
         String importedByEmail
     ) {}
 
-    public record UnmatchedRow(
+    public record PendingRegistrationRow(
         int rowNumber,
         String studentNumber,
         String email,
@@ -30,9 +30,10 @@ public class BilsisImportDTO {
         String label,
         InternshipType courseType,
         int totalRows,
-        int matchedCount,
-        int unmatchedCount,
+        int rosterEntries,
+        int studentsUpdated,
+        int pendingRegistrationCount,
         int advisorsCreated,
-        List<UnmatchedRow> unmatchedRows
+        List<PendingRegistrationRow> pendingRegistrationRows
     ) {}
 }

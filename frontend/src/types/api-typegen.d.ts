@@ -700,14 +700,16 @@ export interface components {
             /** Format: int32 */
             totalRows?: number;
             /** Format: int32 */
-            matchedCount?: number;
+            rosterEntries?: number;
             /** Format: int32 */
-            unmatchedCount?: number;
+            studentsUpdated?: number;
+            /** Format: int32 */
+            pendingRegistrationCount?: number;
             /** Format: int32 */
             advisorsCreated?: number;
-            unmatchedRows?: components["schemas"]["UnmatchedRow"][];
+            pendingRegistrationRows?: components["schemas"]["PendingRegistrationRow"][];
         };
-        UnmatchedRow: {
+        PendingRegistrationRow: {
             /** Format: int32 */
             rowNumber?: number;
             studentNumber?: string;
@@ -808,6 +810,12 @@ export interface components {
             /** Format: int64 */
             total?: number;
         };
+        RosterCounts: {
+            /** Format: int64 */
+            bbm325?: number;
+            /** Format: int64 */
+            bbm425?: number;
+        };
         StatisticsDTO: {
             registrationsByStatus?: {
                 [key: string]: number;
@@ -816,6 +824,7 @@ export interface components {
                 [key: string]: number;
             };
             eligibleStudentCounts?: components["schemas"]["EligibleCounts"];
+            rosterCounts?: components["schemas"]["RosterCounts"];
             /** Format: int64 */
             totalStudents?: number;
             /** Format: int64 */

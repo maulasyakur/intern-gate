@@ -1,9 +1,11 @@
 package com.indefatigables.interngate.internship.report;
 
+import com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository;
 import com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService;
 import com.indefatigables.interngate.internship.registration.InternshipRegistration;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
+import com.indefatigables.interngate.internship.registration.InternshipType;
 import com.indefatigables.interngate.user.Student;
 import com.indefatigables.interngate.user.StudentRepository;
 import lombok.RequiredArgsConstructor;
@@ -31,6 +33,7 @@ public class InternshipReportService {
     private final InternshipReportRepository internshipReportRepository;
     private final InternshipRegistrationRepository internshipRegistrationRepository;
     private final StudentRepository studentRepository;
+    private final BilsisRosterEntryRepository rosterRepository;
     private final JavaMailSender mailSender;
 
     // TODO: inject SemesterService when available for real deadline logic
@@ -55,9 +58,9 @@ public class InternshipReportService {
         // period start.
         assertWithinSubmissionWindow();
 
-        // TODO: Replace stub with real enrollment check once a CourseEnrollmentService
-        // or repository exists. UC05 requires enrollment in BBM325 or BBM425.
-        assertStudentEnrolledInRequiredCourse(student);
+        // UC10 gate: the student must appear in the active BİLSİS roster for the course matching
+        // this registration's internshipType before they can submit a report.
+        assertStudentEnrolledInRequiredCourse(student, registration.getInternshipType());
 
         validateFile(file);
         validateNoDuplicateReport(registrationId);
@@ -127,16 +130,22 @@ public class InternshipReportService {
     }
 
     /**
-     * Stub — replace with a real enrollment check once a CourseEnrollmentService
-     * or repository exists.
-     * UC05: student must be registered for BBM325 or BBM425 this semester.
+     * UC10 ↔ UC05: report submission is gated on the student appearing in the currently active
+     * BİLSİS roster for the registration's course (BBM325 or BBM425). The coordinator imports the
+     * roster after course-enrollment closes each fall — without that import, no reports go through.
      */
-    private void assertStudentEnrolledInRequiredCourse(Student student) {
-        // TODO: implement using CourseEnrollmentService
-        // boolean enrolled = courseEnrollmentService
-        //         .isEnrolledIn(student, List.of("BBM325", "BBM425"));
-        // if (!enrolled) throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-        //         "You must be enrolled in BBM325 or BBM425 to submit a report");
+    private void assertStudentEnrolledInRequiredCourse(Student student, InternshipType courseType) {
+        if (courseType == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                "Registration has no internship type — cannot determine required course");
+        }
+        boolean enrolled = rosterRepository
+            .findActiveByEmailAndCourseType(student.getEmail(), courseType)
+            .isPresent();
+        if (!enrolled) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                "You must be enrolled in " + courseType + " in BİLSİS this semester before submitting a report.");
+        }
     }
 
     private void validateFile(MultipartFile file) {

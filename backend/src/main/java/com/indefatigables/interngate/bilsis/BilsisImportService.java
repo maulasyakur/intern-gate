@@ -46,6 +46,7 @@ public class BilsisImportService {
     );
 
     private final BilsisImportRepository importRepository;
+    private final BilsisRosterEntryRepository rosterRepository;
     private final StudentRepository studentRepository;
     private final AdvisorRepository advisorRepository;
 
@@ -60,6 +61,7 @@ public class BilsisImportService {
     public void delete(Long id) {
         BilsisImport entity = importRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Import not found"));
+        rosterRepository.deleteByImportId(id);
         importRepository.delete(entity);
     }
 
@@ -91,59 +93,9 @@ public class BilsisImportService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Failed to read file: " + e.getMessage());
         }
 
-        List<BilsisImportDTO.UnmatchedRow> unmatched = new ArrayList<>();
-        int matched = 0;
-        int total = 0;
-        Map<String, Advisor> advisorCache = new HashMap<>();
-        int advisorsCreatedBefore = (int) advisorRepository.count();
-
-        // Skip header row (row 0)
-        for (int i = 1; i < rows.size(); i++) {
-            String[] row = rows.get(i);
-            if (isBlankRow(row)) continue;
-            total++;
-
-            String studentNumber = cell(row, COL_STUDENT_NUMBER);
-            String email = cell(row, COL_EMAIL);
-            String academicYearRaw = cell(row, COL_ACADEMIC_YEAR);
-            String advisorName = cell(row, COL_ADVISOR);
-
-            Optional<Student> studentOpt = Optional.empty();
-            if (!studentNumber.isBlank()) {
-                studentOpt = studentRepository.findByStudentNumber(studentNumber);
-            }
-            if (studentOpt.isEmpty() && !email.isBlank()) {
-                studentOpt = studentRepository.findByEmailIgnoreCase(email);
-            }
-
-            if (studentOpt.isEmpty()) {
-                unmatched.add(new BilsisImportDTO.UnmatchedRow(
-                    i + 1, studentNumber, email, "No matching student account"
-                ));
-                continue;
-            }
-
-            Student student = studentOpt.get();
-            student.setEligible(true);
-            try {
-                int year = Integer.parseInt(academicYearRaw.trim());
-                if (year > 0 && year < 10) student.setAcademicYear(year);
-            } catch (NumberFormatException ignored) {
-                // leave academicYear as-is
-            }
-
-            if (!advisorName.isBlank()) {
-                Advisor advisor = resolveAdvisor(advisorName, advisorCache);
-                if (advisor != null) student.setAdvisor(advisor);
-            }
-
-            studentRepository.save(student);
-            matched++;
-        }
-
-        int advisorsCreated = (int) advisorRepository.count() - advisorsCreatedBefore;
-
+        // Deactivate and clear the previous active roster for this course type before writing the new one.
         importRepository.findByCourseTypeAndActiveTrue(courseType).ifPresent(prev -> {
+            rosterRepository.deleteByImportId(prev.getId());
             prev.setActive(false);
             importRepository.save(prev);
         });
@@ -152,11 +104,91 @@ public class BilsisImportService {
             .label(label)
             .courseType(courseType)
             .active(true)
-            .matchedCount(matched)
-            .unmatchedCount(unmatched.size())
+            .matchedCount(0)
+            .unmatchedCount(0)
             .importedAt(Instant.now())
             .importedByEmail(coordinatorEmail)
             .build();
+        entity = importRepository.save(entity);
+
+        List<BilsisImportDTO.PendingRegistrationRow> pending = new ArrayList<>();
+        int studentsUpdated = 0;
+        int rosterEntries = 0;
+        int total = 0;
+        Map<String, Advisor> advisorCache = new HashMap<>();
+        int advisorsCreatedBefore = (int) advisorRepository.count();
+        Instant importedAt = entity.getImportedAt();
+
+        // Skip header row (row 0)
+        for (int i = 1; i < rows.size(); i++) {
+            String[] row = rows.get(i);
+            if (isBlankRow(row)) continue;
+            total++;
+
+            String studentNumber = cell(row, COL_STUDENT_NUMBER);
+            String firstName = cell(row, COL_FIRST_NAME);
+            String lastName = cell(row, COL_LAST_NAME);
+            String email = cell(row, COL_EMAIL);
+            String academicYearRaw = cell(row, COL_ACADEMIC_YEAR);
+            String advisorName = cell(row, COL_ADVISOR);
+
+            if (studentNumber.isBlank()) {
+                pending.add(new BilsisImportDTO.PendingRegistrationRow(
+                    i + 1, studentNumber, email, "Student number missing"
+                ));
+                continue;
+            }
+
+            int year = 0;
+            try {
+                year = Integer.parseInt(academicYearRaw.trim());
+            } catch (NumberFormatException ignored) {
+                // leave 0 → roster entry stores 0
+            }
+
+            Advisor advisor = null;
+            if (!advisorName.isBlank()) {
+                advisor = resolveAdvisor(advisorName, advisorCache);
+            }
+
+            // Upsert roster entry keyed on (courseType, studentNumber)
+            BilsisRosterEntry rosterEntry = rosterRepository
+                .findByCourseTypeAndStudentNumber(courseType, studentNumber)
+                .orElseGet(BilsisRosterEntry::new);
+            rosterEntry.setStudentNumber(studentNumber);
+            rosterEntry.setEmail(email);
+            rosterEntry.setFirstName(firstName);
+            rosterEntry.setLastName(lastName);
+            rosterEntry.setAcademicYear(year);
+            rosterEntry.setCourseType(courseType);
+            rosterEntry.setAdvisor(advisor);
+            rosterEntry.setBilsisImport(entity);
+            rosterEntry.setImportedAt(importedAt);
+            rosterRepository.save(rosterEntry);
+            rosterEntries++;
+
+            // If a Student account already exists, mirror academicYear + advisor onto it.
+            Optional<Student> studentOpt = studentRepository.findByStudentNumber(studentNumber);
+            if (studentOpt.isEmpty() && !email.isBlank()) {
+                studentOpt = studentRepository.findByEmailIgnoreCase(email);
+            }
+            if (studentOpt.isPresent()) {
+                Student student = studentOpt.get();
+                if (year > 0 && year < 10) student.setAcademicYear(year);
+                if (advisor != null) student.setAdvisor(advisor);
+                studentRepository.save(student);
+                studentsUpdated++;
+            } else {
+                pending.add(new BilsisImportDTO.PendingRegistrationRow(
+                    i + 1, studentNumber, email, "Awaiting student self-registration"
+                ));
+            }
+        }
+
+        int advisorsCreated = (int) advisorRepository.count() - advisorsCreatedBefore;
+
+        entity.setMatchedCount(studentsUpdated);
+        entity.setUnmatchedCount(pending.size());
         importRepository.save(entity);
 
         return new BilsisImportDTO.ImportResult(
@@ -164,10 +196,11 @@ public class BilsisImportService {
             entity.getLabel(),
             entity.getCourseType(),
             total,
-            matched,
-            unmatched.size(),
+            rosterEntries,
+            studentsUpdated,
+            pending.size(),
             advisorsCreated,
-            unmatched
+            pending
         );
     }
 

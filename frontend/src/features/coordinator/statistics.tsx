@@ -16,6 +16,7 @@ type Statistics = {
   registrationsByStatus: Record<string, number>
   registrationsByCourseType: Record<string, number>
   eligibleStudentCounts: { bbm325: number; bbm425: number; total: number }
+  rosterCounts: { bbm325: number; bbm425: number }
   totalStudents: number
   totalRegistrations: number
 }
@@ -82,7 +83,7 @@ export function CoordinatorStatistics() {
         <StatCard
           label='Eligible Students'
           value={data.eligibleStudentCounts.total}
-          sub={`${data.totalStudents} students total`}
+          sub={`${data.totalStudents} students total · BBM325 roster: ${data.rosterCounts.bbm325} · BBM425 roster: ${data.rosterCounts.bbm425}`}
           icon={GraduationCap}
           color='green'
         />
@@ -116,12 +117,14 @@ export function CoordinatorStatistics() {
                   registrations:
                     data.registrationsByCourseType['BBM325'] ?? 0,
                   eligible: data.eligibleStudentCounts.bbm325,
+                  roster: data.rosterCounts.bbm325,
                 },
                 {
                   course: 'BBM425',
                   registrations:
                     data.registrationsByCourseType['BBM425'] ?? 0,
                   eligible: data.eligibleStudentCounts.bbm425,
+                  roster: data.rosterCounts.bbm425,
                 },
               ]}
               rowKey='course'
@@ -139,6 +142,11 @@ export function CoordinatorStatistics() {
                   header: 'Eligible Students',
                   className: 'text-muted-foreground',
                   cell: (r) => r.eligible,
+                },
+                {
+                  header: 'BİLSİS Roster',
+                  className: 'text-muted-foreground',
+                  cell: (r) => r.roster,
                 },
               ]}
               emptyMessage=''

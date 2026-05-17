@@ -258,6 +258,7 @@ class com.indefatigables.interngate.internship.registration.StatisticsDTO {
 	{method} +hashCode () : int
 	{method} +registrationsByCourseType () : java.util.Map
 	{method} +registrationsByStatus () : java.util.Map
+	{method} +rosterCounts () : com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts
 	{method} +toString () : String
 	{method} +totalRegistrations () : long
 	{method} +totalStudents () : long
@@ -277,7 +278,19 @@ class com.indefatigables.interngate.internship.registration.StatisticsDTO$Eligib
 }
 
 
+class com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts {
+	{field} -bbm325 : long
+	{field} -bbm425 : long
+	{method} +bbm325 () : long
+	{method} +bbm425 () : long
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
 class com.indefatigables.interngate.internship.registration.StatisticsService {
+	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
 	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
 	{method} +getStatistics () : com.indefatigables.interngate.internship.registration.StatisticsDTO
 }
@@ -298,6 +311,7 @@ com.indefatigables.interngate.internship.registration.InternshipRegistrationServ
 com.indefatigables.interngate.internship.registration.ReviewRequest *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
 com.indefatigables.interngate.internship.registration.StatisticsController *--  com.indefatigables.interngate.internship.registration.StatisticsService : statisticsService
 com.indefatigables.interngate.internship.registration.StatisticsDTO *--  com.indefatigables.interngate.internship.registration.StatisticsDTO$EligibleCounts : eligibleStudentCounts
+com.indefatigables.interngate.internship.registration.StatisticsDTO *--  com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts : rosterCounts
 com.indefatigables.interngate.internship.registration.StatisticsService *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository : registrationRepository
 
 hide fields
