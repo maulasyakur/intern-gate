@@ -47,7 +47,7 @@ export function CoordinatorStatistics() {
     },
   })
 
-  if (isLoading || !data) {
+  if (isLoading) {
     return (
       <>
         <div className='mb-4'>
@@ -55,6 +55,18 @@ export function CoordinatorStatistics() {
           <h1 className='text-2xl font-bold tracking-tight'>Statistics</h1>
         </div>
         <p className='text-muted-foreground'>Loading…</p>
+      </>
+    )
+  }
+
+  if (!data) {
+    return (
+      <>
+        <div className='mb-4'>
+          <p className='text-sm text-muted-foreground'>Coordinator Portal</p>
+          <h1 className='text-2xl font-bold tracking-tight'>Statistics</h1>
+        </div>
+        <p className='text-muted-foreground'>Result not found</p>
       </>
     )
   }

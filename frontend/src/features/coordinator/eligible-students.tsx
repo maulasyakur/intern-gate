@@ -90,11 +90,13 @@ export function CoordinatorEligibleStudents() {
       const { data, error } = await $api.POST(
         '/api/v1/coordinator/bilsis/imports',
         {
-          body: formData as unknown as {
-            file: string
-            label: string
-            courseType: string
+          params: {
+            query: {
+              label: labelInput || '2025-2026 Fall',
+              courseType: selectedCourse,
+            },
           },
+          body: formData as unknown as { file: string },
         }
       )
       if (error) throw error
