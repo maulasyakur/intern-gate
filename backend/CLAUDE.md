@@ -271,6 +271,33 @@ All endpoints require JWT + ADVISOR role.
 Commitment PDFs stored at `uploads/multidisciplinary-docs/{studentId}/{registrationId}/{uuid}_{filename}`. Configure via `commitment.upload.dir` property.
 Ownership check: advisor can only act on registrations where `student.advisor.email == advisorEmail`.
 
+### UC10 — BİLSİS Import + Roster Gate + Coordinator Statistics ✓
+
+`BilsisImportService` + `BilsisImportController` in `bilsis/`, `StatisticsService` + `StatisticsController` in `internship/registration/`.
+
+The import does **not** flip `Student.isEligible`. Instead, every CSV row becomes a `BilsisRosterEntry` keyed on `(courseType, studentNumber)`. The active roster for each course gates UC05 report submission. `AuthService.register` consults the roster on signup to seed new accounts.
+
+All endpoints require JWT + COORDINATOR role.
+
+| Method | Endpoint                                      | Description                                                                                                                                                                                |
+| ------ | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/v1/coordinator/bilsis/imports`          | Multipart upload (`file`, `label`, `courseType`). Parses `.xlsx` (fastexcel-reader) or `.csv`, upserts roster rows. For each row where a `Student` already exists, mirrors academicYear + advisor onto it. Deactivates the previous import for this course and deletes its roster entries. |
+| GET    | `/api/v1/coordinator/bilsis/imports`          | List previously uploaded imports, newest first. Only one import is `active` per `courseType`.                                                                                              |
+| DELETE | `/api/v1/coordinator/bilsis/imports/{id}`     | Removes the import + its roster entries. Existing `Student` rows are NOT reverted (academicYear / advisor stay as last seen).                                                              |
+| GET    | `/api/v1/coordinator/statistics`              | Aggregate counts: registrations by status / course type; eligible-student counts; **roster counts per course**; totals.                                                                    |
+
+Response shape (`ImportResult`): `{ importId, label, courseType, totalRows, rosterEntries, studentsUpdated, pendingRegistrationCount, advisorsCreated, pendingRegistrationRows }`. Rows where no `Student` exists yet become `pendingRegistrationRows` — the roster entry is still written, and the student will get their academicYear/advisor filled in when they self-register later.
+
+Excel column mapping (column-order based, headers skipped): `[0] Öğrenci No` → `studentNumber`, `[2] Adı` / `[3] Soyadı` → roster `firstName`/`lastName` (informational, never overwrites existing `User` rows), `[6] Sınıf` → `academicYear`, `[8] Danışman` → resolved/created `Advisor`, `[9] E-Posta` → email key for the UC01 lookup.
+
+Advisor auto-create: titles like `Prof.Dr.`, `Doç.Dr.`, `Dr.`, `Öğr.Gör.` are stripped; last token = lastName, the rest = firstName; synthetic email `<firstName>.<lastName>@cs.hacettepe.edu.tr` (collision-suffixed), `password = null`, `mustChangePassword = true`. `toTitleCase` strips U+0307 (Java's `Locale.ROOT.toLowerCase` inserts a combining dot for Turkish İ) and the JPQL match also strips it on both sides — both fixes are required to avoid duplicate advisor rows.
+
+UC05 gate: `InternshipReportService.assertStudentEnrolledInRequiredCourse(student, registration.internshipType)` returns 403 with a clear message if the student isn't in the active roster for that course.
+
+UC01 seeding: `AuthService.register` queries `BilsisRosterEntryRepository.findAllActiveByEmail` and, if any roster entry matches, copies `studentNumber`, `academicYear`, `advisor` onto the new `Student` row. Otherwise defaults apply (`studentNumber = email prefix`, `academicYear = 1`, `advisor = null`).
+
+**`Student.isEligible` default is `false`**; `DataSeeder` explicitly sets `.isEligible(true)` for the demo accounts (firstyear stays false). Admin tooling (UC11) flips it for new students; BİLSİS import no longer touches it.
+
 ### UC07 — Coordinator Finalizes Internship ✓ (backend)
 
 `FinalizationService` + `FinalizationController` in `internship/finalization/`.
@@ -314,7 +341,7 @@ Each feature lives in its own sub-package. Follow this layout inside every packa
 | `advisor/`                 | Done        | UC08 advisor commitment review                                                  |
 | `internship/finalization/` | Done        | UC07 coordinator finalization                                                   |
 | `company/`                 | Not started | Company, CompanySupervisor                                                      |
-| `semester/`                | Not started | UC10 coordinator BİLSİS import, semester config                                 |
+| `bilsis/`                  | Done        | UC10 BİLSİS .xlsx/.csv → `bilsis_roster_entries`; gates UC05 + seeds UC01 register |
 | `notification/`            | Not started | UC15 notifications                                                              |
 | `survey/`                  | Not started | UC16 feedback survey                                                            |
 | `audit/`                   | Not started | UC11 audit logging                                                              |
@@ -387,6 +414,7 @@ Or do a full DB reset (`docker compose down -v`) to recreate the table fresh.
 | `postgresql`                          | JDBC driver (runtime)                             |
 | `lombok`                              | Boilerplate reduction (compile-time only)         |
 | `jjwt-api / jjwt-impl / jjwt-jackson` | JWT generation and validation (v0.12.6)           |
+| `fastexcel-reader`                    | UC10 BİLSİS `.xlsx` parsing (v0.18.4)             |
 
 Add new dependencies to `pom.xml`. Maven will download them automatically on the next run — no Docker rebuild needed for local dev.
 
@@ -409,6 +437,20 @@ docker compose up --build
 - **No profile endpoints** — UC14 (view/edit profile) has no backend implementation yet.
 - **Student duplicate internship check is incomplete** — the `existsByStudentIdAndCompanyNameIgnoreCase` check only prevents the same company name, but doesn't handle cases where a student already has an active/approved internship at a different company for the same period.
 - **`isEligible` defaults to `true`** — `Student.isEligible` defaults to `true` including for newly registered students. Once UC10 lands, new registrations should default to `false`; `DataSeeder` must explicitly set `true` for seeded students.
+
+### UC10 scope decisions deferred for the May 21 demo
+
+Captured here so they aren't lost if InternGate continues post-course. Each item is small in isolation but adds spec-faithfulness if the project goes further.
+
+- **Student picks course type in UC02, server validates prereqs.** Today `InternshipRegistrationService` derives `internshipType` from `Student.academicYear` (2→BBM325, 3→BBM425). The frontend already has `/student/register-internship/bbm325` and `/bbm425` URLs — they're decorative. Make the backend trust the URL choice (or a request body field) and reject BBM425 submissions when the student has no FINALIZED_SUCCESSFUL BBM325 registration. Without this, a 3rd-year repeating BBM325 (failed/never-did the 2nd-year-summer internship) can't register the right course.
+- **`Student.academicYear` doesn't auto-advance.** A 1st-year who self-registers stays `academicYear=1` until *something* writes a new value. UC10 import does write it when the student is on a roster, but rosters arrive *after* the registration window. Either: (a) admin tools (UC11) expose a year-edit, (b) UC02 stops gating on `academicYear` and relies entirely on course-prereq + isEligible, or (c) a "promote my year" self-service ahead of registration windows.
+- **UC10 spec items we didn't implement.** USE_CASES.md UC10 also calls out: "monitor document submission compliance per student", "track statistics such as approval rates and company distribution", "define academic semester date ranges", "send direct feedback messages to students". We covered the import + roster + minimal aggregate stats. The other four are coordinator-tooling work — natural homes are the existing `coordinator/` frontend area + new `semester/` and `notification/` packages.
+- **`assertWithinSubmissionWindow()` is still a no-op.** Spec says reports must be submitted within 1 month of the following course period's start. Needs a `SemesterService` (date ranges per academic semester) that UC10 should also write to when configuring deadlines.
+- **JWT refresh on present-but-expired access token.** Access tokens expire in 15 min; `frontend/src/lib/api.ts` middleware only refreshes when the token is *empty*. An expired-but-present token gets attached and 403s. Fix: decode JWT client-side, check `exp` against `Date.now()/1000`, route through the same single-flight refresh path.
+- **Turkish casing in JPQL.** We strip U+0307 (combining dot above) on advisor name comparisons via `LOWER(REPLACE(...))`. Other string columns (student first/last name in search/filter contexts) aren't normalized. A small `@PrePersist` hook or a domain-level `TurkishNormalizer` utility would prevent future surprises.
+- **Roster history is not retained.** Re-uploading a course deletes the previous active import's roster entries. That's intentional for UC05's "is the student in *this* semester's roster" query, but it means no audit trail of past cohorts. If retention becomes a requirement, switch `BilsisRosterEntry.bilsisImport.active` filter to a date-window query and stop deleting on deactivation.
+- **`bilsis_imports.matched_count` / `unmatched_count` columns are mis-named.** They now hold `studentsUpdated` / `pendingRegistrationCount` respectively. Migrating the column names is cheap but touches the entity, repo, and DTO mapper — skipped to minimize blast radius for the demo.
+- **No UI for browsing pending-registration roster rows.** Today the coordinator only sees them in the post-upload result dialog (transient). A small page that lists "students on the active roster who haven't created an account yet" would close the loop on UC10's "monitor document submission compliance" intent. Already supported by the data — needs a `GET /api/v1/coordinator/bilsis/imports/{id}/roster?status=pending` endpoint plus a table.
 
 ## Commit Message Format
 

@@ -100,9 +100,10 @@ class com.indefatigables.interngate.internship.report.InternshipReportService {
 	{field} -evaluationService : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService
 	{field} -internshipRegistrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
 	{field} -mailSender : org.springframework.mail.javamail.JavaMailSender
+	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
 	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
 	{field} -uploadDir : String
-	{method} -assertStudentEnrolledInRequiredCourse ( paramStudent1 : com.indefatigables.interngate.user.Student ) : void
+	{method} -assertStudentEnrolledInRequiredCourse ( paramStudent1 : com.indefatigables.interngate.user.Student , paramInternshipType2 : com.indefatigables.interngate.internship.registration.InternshipType ) : void
 	{method} -assertWithinSubmissionWindow () : void
 	{method} -getActiveRegistration ( paramStudent1 : com.indefatigables.interngate.user.Student , paramLong2 : Long ) : com.indefatigables.interngate.internship.registration.InternshipRegistration
 	{method} +getMyReports ( paramString1 : String ) : java.util.List

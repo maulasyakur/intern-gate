@@ -1,13 +1,9 @@
 import { useState } from 'react'
-import {
-  FileSpreadsheet,
-  Eye,
-  Trash2,
-  Upload,
-  Download,
-} from 'lucide-react'
+import { FileSpreadsheet, Eye, Trash2, Upload } from 'lucide-react'
 import { format } from 'date-fns'
 import { toast } from 'sonner'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { $api } from '@/lib/api'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -26,36 +22,119 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
 import { FileUpload } from '@/components/file-upload'
 import { SimpleTable } from '@/components/simple-table'
 import { StatCard } from '@/components/stat-card'
 
-type EligibleListEntry = {
+type CourseType = 'BBM325' | 'BBM425'
+
+type ImportSummary = {
   id: number
-  semester: string
-  course: 'BBM325' | 'BBM425'
-  studentCount: number
-  uploadDate: string
-  isActive: boolean
+  label: string
+  courseType: CourseType
+  active: boolean
+  matchedCount: number
+  unmatchedCount: number
+  importedAt: string
+  importedByEmail: string
 }
 
-const mockLists: EligibleListEntry[] = [
-  { id: 1, semester: '2025-2026 Fall', course: 'BBM325', studentCount: 48, uploadDate: '2025-09-10', isActive: true },
-  { id: 2, semester: '2025-2026 Fall', course: 'BBM425', studentCount: 32, uploadDate: '2025-09-10', isActive: true },
-  { id: 3, semester: '2025-2026 Spring', course: 'BBM325', studentCount: 52, uploadDate: '2026-02-15', isActive: false },
-  { id: 4, semester: '2025-2026 Spring', course: 'BBM425', studentCount: 28, uploadDate: '2026-02-15', isActive: false },
-  { id: 5, semester: '2024-2025 Fall', course: 'BBM325', studentCount: 45, uploadDate: '2024-09-12', isActive: false },
-  { id: 6, semester: '2024-2025 Fall', course: 'BBM425', studentCount: 30, uploadDate: '2024-09-12', isActive: false },
-]
+type PendingRegistrationRow = {
+  rowNumber: number
+  studentNumber: string
+  email: string
+  reason: string
+}
+
+type ImportResult = {
+  importId: number
+  label: string
+  courseType: CourseType
+  totalRows: number
+  rosterEntries: number
+  studentsUpdated: number
+  pendingRegistrationCount: number
+  advisorsCreated: number
+  pendingRegistrationRows: PendingRegistrationRow[]
+}
 
 export function CoordinatorEligibleStudents() {
-  const [lists, setLists] = useState<EligibleListEntry[]>(mockLists)
+  const queryClient = useQueryClient()
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
-  const [selectedCourse, setSelectedCourse] = useState<string>('')
-  const [semesterInput, setSemesterInput] = useState('2025-2026 Fall')
+  const [selectedCourse, setSelectedCourse] = useState<CourseType | ''>('')
+  const [labelInput, setLabelInput] = useState('2025-2026 Fall')
+  const [lastResult, setLastResult] = useState<ImportResult | null>(null)
 
-  const totalStudents = lists.reduce((sum, l) => sum + l.studentCount, 0)
-  const activeLists = lists.filter((l) => l.isActive).length
+  const { data: lists = [], isLoading } = useQuery({
+    queryKey: ['bilsis-imports'],
+    queryFn: async () => {
+      const { data } = await $api.GET('/api/v1/coordinator/bilsis/imports')
+      return (data as ImportSummary[]) ?? []
+    },
+  })
+
+  const uploadMutation = useMutation({
+    mutationFn: async () => {
+      if (!selectedFile || !selectedCourse) throw new Error('missing input')
+      const formData = new FormData()
+      formData.append('file', selectedFile)
+      formData.append('label', labelInput || '2025-2026 Fall')
+      formData.append('courseType', selectedCourse)
+      const { data, error } = await $api.POST(
+        '/api/v1/coordinator/bilsis/imports',
+        {
+          params: {
+            query: {
+              label: labelInput || '2025-2026 Fall',
+              courseType: selectedCourse,
+            },
+          },
+          body: formData as unknown as { file: string },
+        }
+      )
+      if (error) throw error
+      return data as ImportResult
+    },
+    onSuccess: (result) => {
+      setLastResult(result)
+      setSelectedFile(null)
+      setSelectedCourse('')
+      toast.success(
+        `Imported ${result.rosterEntries} roster ${result.rosterEntries === 1 ? 'entry' : 'entries'}` +
+          ` — ${result.studentsUpdated} updated, ${result.pendingRegistrationCount} pending signup` +
+          (result.advisorsCreated > 0
+            ? ` (${result.advisorsCreated} advisor${result.advisorsCreated === 1 ? '' : 's'} created)`
+            : '')
+      )
+      queryClient.invalidateQueries({ queryKey: ['bilsis-imports'] })
+    },
+    onError: (err: unknown) => {
+      const msg = (err as { message?: string })?.message || 'Upload failed'
+      toast.error(msg)
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await $api.DELETE(
+        '/api/v1/coordinator/bilsis/imports/{id}',
+        { params: { path: { id } } }
+      )
+      if (error) throw error
+    },
+    onSuccess: () => {
+      toast.success('Import deleted')
+      queryClient.invalidateQueries({ queryKey: ['bilsis-imports'] })
+    },
+    onError: () => toast.error('Failed to delete import'),
+  })
 
   const handleUpload = () => {
     if (!selectedFile) {
@@ -66,54 +145,57 @@ export function CoordinatorEligibleStudents() {
       toast.error('Please select a course')
       return
     }
-
-    const newEntry: EligibleListEntry = {
-      id: Date.now(),
-      semester: semesterInput || '2025-2026 Fall',
-      course: selectedCourse as 'BBM325' | 'BBM425',
-      studentCount: Math.floor(Math.random() * 30) + 20,
-      uploadDate: format(new Date(), 'yyyy-MM-dd'),
-      isActive: true,
-    }
-    setLists((prev) => [newEntry, ...prev])
-    setSelectedFile(null)
-    setSelectedCourse('')
-    toast.success(`Eligible list for ${selectedCourse} uploaded successfully (mock)`)
+    uploadMutation.mutate()
   }
+
+  const totalStudents = lists.reduce(
+    (sum, l) => sum + (l.matchedCount ?? 0),
+    0
+  )
+  const activeLists = lists.filter((l) => l.active).length
 
   return (
     <>
       <div className='mb-4 flex items-center justify-between'>
         <div>
           <p className='text-sm text-muted-foreground'>Coordinator Portal</p>
-          <h1 className='text-2xl font-bold tracking-tight'>Eligible Student Lists</h1>
+          <h1 className='text-2xl font-bold tracking-tight'>
+            Eligible Student Lists
+          </h1>
         </div>
       </div>
 
       <div className='mb-4 grid gap-4 sm:grid-cols-3'>
-        <StatCard label='Total Lists' value={lists.length} sub='All uploaded lists' icon={FileSpreadsheet} color='blue' />
-        <StatCard label='Total Students' value={totalStudents} sub='Across all semesters' icon={FileSpreadsheet} color='green' />
-        <StatCard label='Active Lists' value={activeLists} sub='Currently in use' icon={FileSpreadsheet} color='purple' />
+        <StatCard
+          label='Total Imports'
+          value={lists.length}
+          sub='All uploaded lists'
+          icon={FileSpreadsheet}
+          color='blue'
+        />
+        <StatCard
+          label='Matched Students'
+          value={totalStudents}
+          sub='Across all imports'
+          icon={FileSpreadsheet}
+          color='green'
+        />
+        <StatCard
+          label='Active Lists'
+          value={activeLists}
+          sub='Currently in use'
+          icon={FileSpreadsheet}
+          color='purple'
+        />
       </div>
 
       <Card className='mb-4'>
         <CardHeader>
-          <div className='flex items-center justify-between'>
-            <div>
-              <CardTitle>Upload BİLSİS Export</CardTitle>
-              <CardDescription>
-                Upload an Excel or CSV file exported from BİLSİS containing eligible students for BBM325 or BBM425
-              </CardDescription>
-            </div>
-            <Button
-              variant='outline'
-              size='sm'
-              onClick={() => toast.success('Template downloaded (mock)')}
-            >
-              <Download className='mr-2 h-4 w-4' />
-              Template
-            </Button>
-          </div>
+          <CardTitle>Upload BİLSİS Export</CardTitle>
+          <CardDescription>
+            Upload an Excel (.xlsx) or CSV file exported from BİLSİS for BBM325
+            or BBM425. Matched students will be marked eligible.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <div className='space-y-4'>
@@ -126,7 +208,10 @@ export function CoordinatorEligibleStudents() {
             <div className='grid gap-4 sm:grid-cols-2'>
               <div className='space-y-2'>
                 <Label htmlFor='course'>Course</Label>
-                <Select value={selectedCourse} onValueChange={setSelectedCourse}>
+                <Select
+                  value={selectedCourse}
+                  onValueChange={(v) => setSelectedCourse(v as CourseType)}
+                >
                   <SelectTrigger id='course'>
                     <SelectValue placeholder='Select course' />
                   </SelectTrigger>
@@ -137,18 +222,22 @@ export function CoordinatorEligibleStudents() {
                 </Select>
               </div>
               <div className='space-y-2'>
-                <Label htmlFor='semester'>Semester</Label>
+                <Label htmlFor='label'>Semester Label</Label>
                 <Input
-                  id='semester'
-                  value={semesterInput}
-                  onChange={(e) => setSemesterInput(e.target.value)}
+                  id='label'
+                  value={labelInput}
+                  onChange={(e) => setLabelInput(e.target.value)}
                   placeholder='e.g. 2025-2026 Fall'
                 />
               </div>
             </div>
-            <Button onClick={handleUpload} className='w-full sm:w-auto'>
+            <Button
+              onClick={handleUpload}
+              disabled={uploadMutation.isPending}
+              className='w-full sm:w-auto'
+            >
               <Upload className='mr-2 h-4 w-4' />
-              Upload List
+              {uploadMutation.isPending ? 'Uploading…' : 'Upload List'}
             </Button>
           </div>
         </CardContent>
@@ -157,7 +246,9 @@ export function CoordinatorEligibleStudents() {
       <Card>
         <CardHeader>
           <CardTitle>Imported Lists</CardTitle>
-          <CardDescription>Previously uploaded eligible student lists</CardDescription>
+          <CardDescription>
+            Previously uploaded eligible student lists
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <SimpleTable
@@ -166,41 +257,53 @@ export function CoordinatorEligibleStudents() {
             columns={[
               {
                 header: 'Semester',
-                cell: (l: EligibleListEntry) => <span className='font-medium'>{l.semester}</span>,
+                cell: (l: ImportSummary) => (
+                  <span className='font-medium'>{l.label}</span>
+                ),
               },
               {
                 header: 'Course',
                 className: 'text-muted-foreground',
-                cell: (l: EligibleListEntry) => <Badge variant='outline'>{l.course}</Badge>,
+                cell: (l: ImportSummary) => (
+                  <Badge variant='outline'>{l.courseType}</Badge>
+                ),
               },
               {
-                header: 'Students',
+                header: 'Students updated',
                 className: 'text-muted-foreground',
-                cell: (l: EligibleListEntry) => l.studentCount,
+                cell: (l: ImportSummary) => l.matchedCount,
+              },
+              {
+                header: 'Pending signup',
+                className: 'text-muted-foreground',
+                cell: (l: ImportSummary) => l.unmatchedCount,
               },
               {
                 header: 'Uploaded',
                 className: 'text-muted-foreground',
-                cell: (l: EligibleListEntry) => l.uploadDate,
+                cell: (l: ImportSummary) =>
+                  format(new Date(l.importedAt), 'yyyy-MM-dd HH:mm'),
               },
               {
                 header: 'Status',
-                cell: (l: EligibleListEntry) => (
-                  <Badge variant={l.isActive ? 'default' : 'secondary'}>
-                    {l.isActive ? 'Active' : 'Inactive'}
+                cell: (l: ImportSummary) => (
+                  <Badge variant={l.active ? 'default' : 'secondary'}>
+                    {l.active ? 'Active' : 'Inactive'}
                   </Badge>
                 ),
               },
               {
                 header: '',
-                cell: (l: EligibleListEntry) => (
+                cell: (l: ImportSummary) => (
                   <div className='flex gap-1'>
                     <Button
                       size='icon'
                       variant='ghost'
                       onClick={(e) => {
                         e.stopPropagation()
-                        toast.info(`Viewing ${l.course} list for ${l.semester} (mock)`)
+                        toast.info(
+                          `${l.label} · ${l.courseType} · ${l.matchedCount} matched / ${l.unmatchedCount} unmatched`
+                        )
                       }}
                     >
                       <Eye className='h-4 w-4' />
@@ -208,10 +311,10 @@ export function CoordinatorEligibleStudents() {
                     <Button
                       size='icon'
                       variant='ghost'
+                      disabled={deleteMutation.isPending}
                       onClick={(e) => {
                         e.stopPropagation()
-                        setLists((prev) => prev.filter((x) => x.id !== l.id))
-                        toast.success('List deleted (mock)')
+                        deleteMutation.mutate(l.id)
                       }}
                     >
                       <Trash2 className='h-4 w-4' />
@@ -220,10 +323,55 @@ export function CoordinatorEligibleStudents() {
                 ),
               },
             ]}
-            emptyMessage='No eligible lists uploaded yet'
+            emptyMessage={
+              isLoading ? 'Loading…' : 'No eligible lists uploaded yet'
+            }
           />
         </CardContent>
       </Card>
+
+      <Dialog
+        open={lastResult !== null}
+        onOpenChange={(open) => {
+          if (!open) setLastResult(null)
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Import Result</DialogTitle>
+            <DialogDescription>
+              {lastResult
+                ? `${lastResult.label} · ${lastResult.courseType}`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+          {lastResult && (
+            <div className='space-y-2 text-sm'>
+              <p>Total rows: {lastResult.totalRows}</p>
+              <p>Roster entries written: {lastResult.rosterEntries}</p>
+              <p>Existing students updated: {lastResult.studentsUpdated}</p>
+              <p>
+                Pending student self-registration:{' '}
+                {lastResult.pendingRegistrationCount}
+              </p>
+              <p>Advisors created: {lastResult.advisorsCreated}</p>
+              {lastResult.pendingRegistrationRows.length > 0 && (
+                <div>
+                  <p className='font-medium mt-3'>Awaiting self-registration:</p>
+                  <ul className='mt-1 space-y-1 text-muted-foreground'>
+                    {lastResult.pendingRegistrationRows.map((r) => (
+                      <li key={r.rowNumber}>
+                        Row {r.rowNumber}: {r.studentNumber || '(no number)'} /{' '}
+                        {r.email || '(no email)'} — {r.reason}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   )
 }

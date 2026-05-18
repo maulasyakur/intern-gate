@@ -36,7 +36,7 @@ Project URL: https://gitlab.com/bbm384-26/indefatigables
 | UC07 | Coordinator finalizes internship | ✓ Done |
 | UC08 | Academic advisor approves multidisciplinary commitment | ✓ Done |
 | UC09 | Track internship status and history | Backend done, needs end-to-end verification |
-| UC10 | BİLSİS Excel import / student eligibility | Backend not started — frontend mock |
+| UC10 | BİLSİS Excel import / student eligibility | ✓ Done |
 | UC11 | Audit logging | Not started |
 | UC12 | FAQ and announcements | Backend not started — frontend mock |
 | UC13 | Password reset + mustChangePassword enforcement | mustChangePassword done; forgot-password backend not started — frontend mock |
@@ -112,7 +112,7 @@ Target: all 16 UCs implemented and demonstrated. Frontend mock pages for UC10–
 
 | UC | Remaining work |
 |----|----------------|
-| UC10 | BİLSİS Excel import: `semester/` package, parse upload, update `Student.isEligible` + `academicYear`. Frontend: wire coordinator upload page to `POST /api/v1/coordinator/semester/import`. |
+| UC10 | ✓ Done — `bilsis/` package parses BİLSİS .xlsx/.csv exports (fastexcel-reader) into a `bilsis_roster_entries` table per course. The active roster gates UC05 report submission via `InternshipReportService.assertStudentEnrolledInRequiredCourse`. `AuthService.register` consults the roster on signup to seed studentNumber/academicYear/advisor. Auto-creates missing advisors. Does NOT touch `Student.isEligible` — that flag is admin-toggleable only. Frontend: `/coordinator/student-list` and `/coordinator/statistics` wired. **Demo-scope deferrals (UC02 course-picker, year auto-advance, submission-window, etc.) documented in `backend/CLAUDE.md` → "UC10 scope decisions deferred for the May 21 demo".** |
 | UC11 | User management CRUD + rule engine config (min duration, gap rules, deadlines). Frontend: wire admin user management and config pages. Audit logging out of scope for DEL5. |
 | UC12 | FAQ + announcements: `faq/` package (FaqEntry, Announcement entities + CRUD endpoints). Frontend: wire `faq-panel.tsx` to `GET /api/v1/faq` and `GET /api/v1/announcements`. |
 | UC13 | Forgot-password flow: `POST /auth/forgot-password` + `POST /auth/reset-password` (public, token-based). `mustChangePassword` redirect already done. Frontend pages exist (mock). |

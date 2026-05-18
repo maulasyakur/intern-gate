@@ -25,6 +25,7 @@ class com.indefatigables.interngate.auth.AuthResponse {
 
 class com.indefatigables.interngate.auth.AuthService {
 	{field} -passwordEncoder : org.springframework.security.crypto.password.PasswordEncoder
+	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
 	{field} -userRepository : com.indefatigables.interngate.user.UserRepository
 	{method} +changePassword ( paramString1 : String , paramChangePasswordRequest2 : com.indefatigables.interngate.auth.ChangePasswordRequest ) : void
 	{method} -createAuthResponse ( paramUser1 : com.indefatigables.interngate.user.User ) : com.indefatigables.interngate.auth.AuthResponse

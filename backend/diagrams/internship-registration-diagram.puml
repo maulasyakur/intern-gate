@@ -83,11 +83,25 @@ class com.indefatigables.interngate.internship.registration.InternshipRegistrati
 
 
 interface com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository {
+	{method}  {abstract} +countGroupedByCourseType () : java.util.List
+	{method}  {abstract} +countGroupedByStatus () : java.util.List
 	{method}  {abstract} +existsByStudentIdAndCompanyNameIgnoreCase ( paramLong1 : Long , paramString2 : String ) : boolean
 	{method}  {abstract} +findByIdAndStudent ( paramLong1 : Long , paramStudent2 : com.indefatigables.interngate.user.Student ) : java.util.Optional
 	{method}  {abstract} +findByStatus ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus ) : java.util.List
 	{method}  {abstract} +findByStatusAndStudentAdvisorEmail ( paramInternshipRegistrationStatus1 : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus , paramString2 : String ) : java.util.List
 	{method}  {abstract} +findByStudent ( paramStudent1 : com.indefatigables.interngate.user.Student ) : java.util.List
+}
+
+
+interface com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository$CourseTypeCount {
+	{method}  {abstract} +getCount () : long
+	{method}  {abstract} +getCourseType () : com.indefatigables.interngate.internship.registration.InternshipType
+}
+
+
+interface com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository$StatusCount {
+	{method}  {abstract} +getCount () : long
+	{method}  {abstract} +getStatus () : com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus
 }
 
 
@@ -229,6 +243,59 @@ class com.indefatigables.interngate.internship.registration.ReviewRequest {
 }
 
 
+class com.indefatigables.interngate.internship.registration.StatisticsController {
+	{method} +get () : com.indefatigables.interngate.internship.registration.StatisticsDTO
+}
+
+
+class com.indefatigables.interngate.internship.registration.StatisticsDTO {
+	{field} -registrationsByCourseType : java.util.Map
+	{field} -registrationsByStatus : java.util.Map
+	{field} -totalRegistrations : long
+	{field} -totalStudents : long
+	{method} +eligibleStudentCounts () : com.indefatigables.interngate.internship.registration.StatisticsDTO$EligibleCounts
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +registrationsByCourseType () : java.util.Map
+	{method} +registrationsByStatus () : java.util.Map
+	{method} +rosterCounts () : com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts
+	{method} +toString () : String
+	{method} +totalRegistrations () : long
+	{method} +totalStudents () : long
+}
+
+
+class com.indefatigables.interngate.internship.registration.StatisticsDTO$EligibleCounts {
+	{field} -bbm325 : long
+	{field} -bbm425 : long
+	{field} -total : long
+	{method} +bbm325 () : long
+	{method} +bbm425 () : long
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+	{method} +total () : long
+}
+
+
+class com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts {
+	{field} -bbm325 : long
+	{field} -bbm425 : long
+	{method} +bbm325 () : long
+	{method} +bbm425 () : long
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.internship.registration.StatisticsService {
+	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
+	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
+	{method} +getStatistics () : com.indefatigables.interngate.internship.registration.StatisticsDTO
+}
+
+
 
 
 com.indefatigables.interngate.internship.registration.InternshipRegistration -->  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
@@ -242,6 +309,10 @@ com.indefatigables.interngate.internship.registration.InternshipRegistrationResp
 com.indefatigables.interngate.internship.registration.InternshipRegistrationResponseDTO$InternshipRegistrationResponseDTOBuilder -->  com.indefatigables.interngate.internship.registration.InternshipType : internshipType
 com.indefatigables.interngate.internship.registration.InternshipRegistrationService *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository : internshipRegistrationRepository
 com.indefatigables.interngate.internship.registration.ReviewRequest *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus : status
+com.indefatigables.interngate.internship.registration.StatisticsController *--  com.indefatigables.interngate.internship.registration.StatisticsService : statisticsService
+com.indefatigables.interngate.internship.registration.StatisticsDTO *--  com.indefatigables.interngate.internship.registration.StatisticsDTO$EligibleCounts : eligibleStudentCounts
+com.indefatigables.interngate.internship.registration.StatisticsDTO *--  com.indefatigables.interngate.internship.registration.StatisticsDTO$RosterCounts : rosterCounts
+com.indefatigables.interngate.internship.registration.StatisticsService *--  com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository : registrationRepository
 
 hide fields
 hide methods
