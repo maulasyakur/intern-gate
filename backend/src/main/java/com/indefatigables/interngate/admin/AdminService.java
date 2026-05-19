@@ -136,11 +136,8 @@ public class AdminService {
             user.setEmail(request.getEmail());
         }
 
-        // Update role if changed (requires casting to new type)
         if (user.getRole() != request.getRole()) {
-            // Role change is complex - for now, just update the role field
-            // In production, you might want to restrict role changes or handle them differently
-            user.setRole(request.getRole());
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Role changes are not supported");
         }
 
         // Update student-specific fields
@@ -269,22 +266,6 @@ public class AdminService {
     }
 
     private void sendWelcomeEmail(User user, String tempPassword) {
-        String bodyHtml = String.format("""
-            <p>An administrator has created an account for you in the InternGate system.</p>
-            <p><strong>Your login credentials:</strong></p>
-            <ul>
-                <li>Email: %s</li>
-                <li>Temporary Password: <code style="background: #f3f4f6; padding: 2px 6px; border-radius: 3px;">%s</code></li>
-            </ul>
-            <p>For security reasons, you will be required to change your password on first login.</p>
-            <p><a href="http://localhost:3000/auth/sign-in" style="color: #dc2626; font-weight: bold;">Login to InternGate</a></p>
-            """, user.getEmail(), tempPassword);
-
-        emailService.sendConfirmationMail(
-                user.getEmail(),
-                "Welcome to InternGate - Your Account Has Been Created",
-                "Hi " + user.getFirstName() + ",",
-                bodyHtml
-        );
+        emailService.sendAdminCreatedAccount(user.getEmail(), user.getFirstName(), tempPassword);
     }
 }

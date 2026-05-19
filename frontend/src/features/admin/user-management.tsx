@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Ban,
@@ -323,8 +323,7 @@ function EditUserDialog({
     isEligible: user?.isEligible,
   })
 
-  // Update form when user changes
-  useState(() => {
+  useEffect(() => {
     if (user) {
       setForm({
         firstName: user.firstName,
@@ -336,7 +335,7 @@ function EditUserDialog({
         isEligible: user.isEligible,
       })
     }
-  })
+  }, [user])
 
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateUserForm) => {
