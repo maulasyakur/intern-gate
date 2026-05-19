@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.indefatigables.interngate.admin.RuleConfigRepository;
 import com.indefatigables.interngate.mail.EmailService;
 import com.indefatigables.interngate.token.SupervisorToken;
 import com.indefatigables.interngate.token.SupervisorTokenRepository;
@@ -37,6 +38,7 @@ public class InternshipRegistrationService {
     private final StudentRepository studentRepository;
     private final SupervisorTokenRepository supervisorTokenRepository;
     private final EmailService emailService;
+    private final RuleConfigRepository ruleConfigRepository;
 
     // TODO: replace with holidays fetched from semester config once UC10 is implemented
     private static final Set<LocalDate> PUBLIC_HOLIDAYS = Set.of();
@@ -271,9 +273,13 @@ public class InternshipRegistrationService {
     }
 
     private void validateMinimumWorkingDays(LocalDate startDate, LocalDate endDate) {
+        int minDays = ruleConfigRepository.findTopByOrderByIdDesc()
+                .map(c -> c.getMinInternshipDurationDays())
+                .orElse(20);
         long workingDays = countWorkingDays(startDate, endDate);
-        if (workingDays < 20) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Internship must be at least 20 working days");
+        if (workingDays < minDays) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Internship must be at least " + minDays + " working days");
         }
     }
 

@@ -146,6 +146,7 @@ abstract class com.indefatigables.interngate.user.User$UserBuilder {
 
 interface com.indefatigables.interngate.user.UserRepository {
 	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
+	{method}  {abstract} +findByRole ( paramRole1 : com.indefatigables.interngate.user.Role ) : java.util.List
 }
 
 

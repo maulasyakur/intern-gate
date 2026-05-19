@@ -230,6 +230,20 @@ public class EmailService {
         send(to, "Internship Finalized — Successful ✓ — InternGate", "Hi " + firstName + ",", body);
     }
 
+    public void sendAdminCreatedAccount(String to, String firstName, String tempPassword) {
+        String body = """
+                <p>An administrator has created an account for you in the InternGate system.</p>
+                <p><strong>Your login credentials:</strong></p>
+                <ul>
+                  <li>Email: %s</li>
+                  <li>Temporary Password: <code style="background:#f3f4f6;padding:2px 6px;border-radius:3px;">%s</code></li>
+                </ul>
+                <p>For security reasons, you will be required to change your password on first login.</p>
+                <p><a href="http://localhost:3000/auth/sign-in" style="color:#5b52d6;font-weight:bold;">Login to InternGate</a></p>
+                """.formatted(to, tempPassword);
+        send(to, "Welcome to InternGate — Your Account Has Been Created", "Hi " + firstName + ",", body);
+    }
+
     public void sendFinalizationUnsuccessfulToStudent(String to, String firstName, String companyName, String feedback) {
         String body = """
                 <p>Your internship at <strong>%s</strong> has been reviewed and marked as

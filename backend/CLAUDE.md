@@ -421,6 +421,7 @@ Add new dependencies to `pom.xml`. Maven will download them automatically on the
 ## Other Commands
 
 ```bash
+./mvnw compile -q       # fast compilation check (no tests, no JAR)
 ./mvnw clean package    # build JAR at target/interngate-*.jar
 ./mvnw test             # run tests (skipped inside Docker builds by design)
 
@@ -430,6 +431,7 @@ docker compose up --build
 
 ## Known Issues / Tech Debt
 
+- **No in-place role changes** — `User` uses JPA table-per-class inheritance; each subtype lives in its own table (`students`, `coordinators`, etc.). Calling `user.setRole(newRole)` only updates the column — the row stays in the original table. Role migration requires delete + re-create of the correct subtype.
 - **`ReviewRequest.status` field is unused** — the `status` field in `ReviewRequest` DTO is dead weight. The status is determined by which endpoint is called (approve/reject/revision), not the request body. Remove it.
 - **`getPendingRegistrations()` missing `@Transactional(readOnly = true)`** — read-only transaction annotation should be added for consistency and potential performance benefit.
 - **UC05 email notifications are inline** — `InternshipReportService` sends emails directly via `JavaMailSender` instead of going through `EmailService`. Should be migrated for consistent branding.

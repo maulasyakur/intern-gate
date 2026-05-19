@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   Ban,
   CheckCircle2,
   MoreHorizontal,
   Pencil,
   Plus,
+  Trash2,
   UserRound,
   Users,
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { $api } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -37,6 +41,16 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,30 +83,44 @@ import {
   DataTableColumnHeader,
   DataTableToolbar,
 } from '@/components/data-table'
+import { Checkbox } from '@/components/ui/checkbox'
 
 type UserRole = 'STUDENT' | 'COORDINATOR' | 'ADVISOR' | 'ADMIN'
-type UserStatus = 'active' | 'inactive' | 'pending'
 
-const mockUsers = [
-  { id: 1, name: 'Admin User', email: 'admin@cs.hacettepe.edu.tr', role: 'ADMIN' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '28 Apr 2026' },
-  { id: 2, name: 'John Coordinator', email: 'coordinator@cs.hacettepe.edu.tr', role: 'COORDINATOR' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '27 Apr 2026' },
-  { id: 3, name: 'Sarah Advisor', email: 'advisor@cs.hacettepe.edu.tr', role: 'ADVISOR' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '26 Apr 2026' },
-  { id: 4, name: 'Gordon Freeman', email: 'g-freeman@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '28 Apr 2026' },
-  { id: 5, name: 'Alyx Vance', email: 'alyx.vance@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '27 Apr 2026' },
-  { id: 6, name: 'Eli Maxwell', email: 'eli.maxwell@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Electrical Engineering', status: 'inactive' as UserStatus, lastActive: '15 Mar 2026' },
-  { id: 7, name: 'Isaac Kleiner', email: 'isaac.kleiner@cs.hacettepe.edu.tr', role: 'ADVISOR' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '25 Apr 2026' },
-  { id: 8, name: 'Wallace Breen', email: 'walter.breen@cs.hacettepe.edu.tr', role: 'COORDINATOR' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '26 Apr 2026' },
-  { id: 9, name: 'Judith Mossman', email: 'judith.mossman@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'pending' as UserStatus, lastActive: '-' },
-  { id: 10, name: 'Barney Calhoun', email: 'barney.calhoun@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '24 Apr 2026' },
-  { id: 11, name: 'Arne Magnusson', email: 'arne.magnusson@cs.hacettepe.edu.tr', role: 'ADVISOR' as UserRole, department: 'Electrical Engineering', status: 'active' as UserStatus, lastActive: '23 Apr 2026' },
-  { id: 12, name: 'Odessa Cubbage', email: 'odessa.cubbage@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'inactive' as UserStatus, lastActive: '10 Feb 2026' },
-  { id: 13, name: 'Richard Keller', email: 'richard.keller@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '28 Apr 2026' },
-  { id: 14, name: 'Gina Cross', email: 'gina.cross@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Computer Engineering', status: 'pending' as UserStatus, lastActive: '-' },
-  { id: 15, name: 'Colette Green', email: 'colette.green@cs.hacettepe.edu.tr', role: 'STUDENT' as UserRole, department: 'Electrical Engineering', status: 'active' as UserStatus, lastActive: '22 Apr 2026' },
-  { id: 16, name: 'Rosenberg', email: 'rosenberg@cs.hacettepe.edu.tr', role: 'COORDINATOR' as UserRole, department: 'Computer Engineering', status: 'active' as UserStatus, lastActive: '20 Apr 2026' },
-]
+type User = {
+  id: number
+  firstName: string
+  lastName: string
+  email: string
+  role: UserRole
+  createdAt: string
+  mustChangePassword: boolean
+  studentNumber?: string
+  academicYear?: number
+  isEligible?: boolean
+}
 
-type User = (typeof mockUsers)[0]
+type CreateUserForm = {
+  firstName: string
+  lastName: string
+  email: string
+  role: UserRole
+  studentNumber?: string
+  academicYear?: number
+  isEligible?: boolean
+}
+
+type UpdateUserForm = {
+  firstName: string
+  lastName: string
+  email: string
+  role: UserRole
+  studentNumber?: string
+  academicYear?: number
+  isEligible?: boolean
+}
+
+const columnHelper = createColumnHelper<User>()
 
 function RoleBadge({ role }: { role: UserRole }) {
   const roleClasses = {
@@ -104,50 +132,56 @@ function RoleBadge({ role }: { role: UserRole }) {
   return <Badge className={roleClasses[role]}>{role}</Badge>
 }
 
-function StatusIndicator({ status }: { status: UserStatus }) {
-  return (
-    <div className='flex items-center gap-1.5'>
-      <div
-        className={`h-2 w-2 rounded-full ${
-          status === 'active'
-            ? 'bg-green-500'
-            : status === 'pending'
-              ? 'bg-amber-500'
-              : 'bg-red-500'
-        }`}
-      />
-      <span className='text-sm capitalize'>{status}</span>
-    </div>
-  )
-}
-
-function AddUserDialog({ onAdd }: { onAdd: (user: User) => void }) {
+function AddUserDialog() {
+  const queryClient = useQueryClient()
   const [open, setOpen] = useState(false)
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [role, setRole] = useState<UserRole>('STUDENT')
-  const [department, setDepartment] = useState('')
+  const [form, setForm] = useState<CreateUserForm>({
+    firstName: '',
+    lastName: '',
+    email: '',
+    role: 'STUDENT',
+    academicYear: 1,
+    isEligible: false,
+  })
+
+  const createMutation = useMutation({
+    mutationFn: async (data: CreateUserForm) => {
+      const { data: response, error } = await $api.POST('/api/v1/admin/users', {
+        body: data,
+      })
+      if (error) throw error
+      return response
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('User created successfully. Welcome email sent with temporary password.')
+      setForm({
+        firstName: '',
+        lastName: '',
+        email: '',
+        role: 'STUDENT',
+        academicYear: 1,
+        isEligible: false,
+      })
+      setOpen(false)
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to create user')
+    },
+  })
 
   const handleSubmit = () => {
-    if (!name.trim() || !email.trim()) {
-      toast.error('Name and email are required')
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim()) {
+      toast.error('First name, last name, and email are required')
       return
     }
-    onAdd({
-      id: Date.now(),
-      name: name.trim(),
-      email: email.trim(),
-      role,
-      department: department.trim() || 'Computer Engineering',
-      status: 'pending',
-      lastActive: '-',
-    })
-    setName('')
-    setEmail('')
-    setRole('STUDENT')
-    setDepartment('')
-    setOpen(false)
-    toast.success('User created (mock)')
+
+    if (form.role === 'STUDENT' && !form.studentNumber?.trim()) {
+      toast.error('Student number is required for students')
+      return
+    }
+
+    createMutation.mutate(form)
   }
 
   return (
@@ -158,25 +192,50 @@ function AddUserDialog({ onAdd }: { onAdd: (user: User) => void }) {
           Add User
         </Button>
       </DialogTrigger>
-      <DialogContent>
+      <DialogContent className='max-w-md'>
         <DialogHeader>
           <DialogTitle>Add New User</DialogTitle>
           <DialogDescription>
-            Create a new user account and assign their role in the system.
+            Create a new user account. A temporary password will be sent to their email.
           </DialogDescription>
         </DialogHeader>
         <div className='grid gap-4 py-4'>
-          <div className='grid gap-2'>
-            <Label htmlFor='name'>Full Name</Label>
-            <Input id='name' value={name} onChange={(e) => setName(e.target.value)} placeholder='Enter full name' />
+          <div className='grid grid-cols-2 gap-4'>
+            <div className='grid gap-2'>
+              <Label htmlFor='firstName'>First Name</Label>
+              <Input
+                id='firstName'
+                value={form.firstName}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+                placeholder='John'
+              />
+            </div>
+            <div className='grid gap-2'>
+              <Label htmlFor='lastName'>Last Name</Label>
+              <Input
+                id='lastName'
+                value={form.lastName}
+                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+                placeholder='Doe'
+              />
+            </div>
           </div>
           <div className='grid gap-2'>
             <Label htmlFor='email'>Email</Label>
-            <Input id='email' value={email} onChange={(e) => setEmail(e.target.value)} type='email' placeholder='user@cs.hacettepe.edu.tr' />
+            <Input
+              id='email'
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              type='email'
+              placeholder='user@cs.hacettepe.edu.tr'
+            />
           </div>
           <div className='grid gap-2'>
             <Label htmlFor='role'>Role</Label>
-            <Select value={role} onValueChange={(v: UserRole) => setRole(v)}>
+            <Select
+              value={form.role}
+              onValueChange={(v: UserRole) => setForm({ ...form, role: v })}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -188,14 +247,57 @@ function AddUserDialog({ onAdd }: { onAdd: (user: User) => void }) {
               </SelectContent>
             </Select>
           </div>
-          <div className='grid gap-2'>
-            <Label htmlFor='department'>Department</Label>
-            <Input id='department' value={department} onChange={(e) => setDepartment(e.target.value)} placeholder='Computer Engineering' />
-          </div>
+
+          {form.role === 'STUDENT' && (
+            <>
+              <div className='grid gap-2'>
+                <Label htmlFor='studentNumber'>Student Number</Label>
+                <Input
+                  id='studentNumber'
+                  value={form.studentNumber || ''}
+                  onChange={(e) => setForm({ ...form, studentNumber: e.target.value })}
+                  placeholder='b21xxxxxxx'
+                />
+              </div>
+              <div className='grid gap-2'>
+                <Label htmlFor='academicYear'>Academic Year</Label>
+                <Select
+                  value={String(form.academicYear || 1)}
+                  onValueChange={(v) => setForm({ ...form, academicYear: parseInt(v) })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='1'>1st Year</SelectItem>
+                    <SelectItem value='2'>2nd Year</SelectItem>
+                    <SelectItem value='3'>3rd Year</SelectItem>
+                    <SelectItem value='4'>4th Year</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='flex items-center gap-2'>
+                <Checkbox
+                  id='isEligible'
+                  checked={form.isEligible || false}
+                  onCheckedChange={(checked) =>
+                    setForm({ ...form, isEligible: checked === true })
+                  }
+                />
+                <Label htmlFor='isEligible' className='cursor-pointer'>
+                  Eligible for internship
+                </Label>
+              </div>
+            </>
+          )}
         </div>
         <DialogFooter>
-          <Button variant='outline' onClick={() => setOpen(false)}>Cancel</Button>
-          <Button onClick={handleSubmit}>Create User</Button>
+          <Button variant='outline' onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={createMutation.isPending}>
+            {createMutation.isPending ? 'Creating...' : 'Create User'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -206,101 +308,234 @@ function EditUserDialog({
   user,
   open,
   onOpenChange,
-  onSave,
 }: {
   user: User | null
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSave: (user: User) => void
 }) {
-  const [name, setName] = useState(user?.name ?? '')
-  const [role, setRole] = useState<UserRole>(user?.role ?? 'STUDENT')
-  const [department, setDepartment] = useState(user?.department ?? '')
+  const queryClient = useQueryClient()
+  const [form, setForm] = useState<UpdateUserForm>({
+    firstName: user?.firstName || '',
+    lastName: user?.lastName || '',
+    email: user?.email || '',
+    role: user?.role || 'STUDENT',
+    studentNumber: user?.studentNumber,
+    academicYear: user?.academicYear,
+    isEligible: user?.isEligible,
+  })
+
+  useEffect(() => {
+    if (user) {
+      setForm({
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email,
+        role: user.role,
+        studentNumber: user.studentNumber,
+        academicYear: user.academicYear,
+        isEligible: user.isEligible,
+      })
+    }
+  }, [user])
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: UpdateUserForm) => {
+      if (!user) return
+      const { data: response, error } = await $api.PUT('/api/v1/admin/users/{id}', {
+        params: { path: { id: user.id } },
+        body: data,
+      })
+      if (error) throw error
+      return response
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('User updated successfully')
+      onOpenChange(false)
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to update user')
+    },
+  })
+
+  const handleSubmit = () => {
+    if (!form.firstName.trim() || !form.lastName.trim() || !form.email.trim()) {
+      toast.error('First name, last name, and email are required')
+      return
+    }
+
+    if (form.role === 'STUDENT' && !form.studentNumber?.trim()) {
+      toast.error('Student number is required for students')
+      return
+    }
+
+    updateMutation.mutate(form)
+  }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent key={user?.id ?? 'edit'}>
+      <DialogContent className='max-w-md'>
         <DialogHeader>
           <DialogTitle>Edit User</DialogTitle>
-          <DialogDescription>Update user details and role.</DialogDescription>
+          <DialogDescription>Update user information and settings.</DialogDescription>
         </DialogHeader>
         <div className='grid gap-4 py-4'>
-          <div className='grid gap-2'>
-            <Label>Email</Label>
-            <Input value={user?.email ?? ''} disabled className='bg-muted' />
+          <div className='grid grid-cols-2 gap-4'>
+            <div className='grid gap-2'>
+              <Label htmlFor='edit-firstName'>First Name</Label>
+              <Input
+                id='edit-firstName'
+                value={form.firstName}
+                onChange={(e) => setForm({ ...form, firstName: e.target.value })}
+              />
+            </div>
+            <div className='grid gap-2'>
+              <Label htmlFor='edit-lastName'>Last Name</Label>
+              <Input
+                id='edit-lastName'
+                value={form.lastName}
+                onChange={(e) => setForm({ ...form, lastName: e.target.value })}
+              />
+            </div>
           </div>
           <div className='grid gap-2'>
-            <Label htmlFor='edit-name'>Full Name</Label>
-            <Input id='edit-name' value={name} onChange={(e) => setName(e.target.value)} />
+            <Label htmlFor='edit-email'>Email</Label>
+            <Input
+              id='edit-email'
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              type='email'
+            />
           </div>
           <div className='grid gap-2'>
-            <Label htmlFor='edit-role'>Role</Label>
-            <Select value={role} onValueChange={(v: UserRole) => setRole(v)}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='STUDENT'>Student</SelectItem>
-                <SelectItem value='COORDINATOR'>Coordinator</SelectItem>
-                <SelectItem value='ADVISOR'>Advisor</SelectItem>
-                <SelectItem value='ADMIN'>Admin</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>Role</Label>
+            <div className='rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground'>
+              {user?.role}
+            </div>
           </div>
-          <div className='grid gap-2'>
-            <Label htmlFor='edit-dept'>Department</Label>
-            <Input id='edit-dept' value={department} onChange={(e) => setDepartment(e.target.value)} />
-          </div>
+
+          {form.role === 'STUDENT' && (
+            <>
+              <div className='grid gap-2'>
+                <Label htmlFor='edit-studentNumber'>Student Number</Label>
+                <Input
+                  id='edit-studentNumber'
+                  value={form.studentNumber || ''}
+                  onChange={(e) => setForm({ ...form, studentNumber: e.target.value })}
+                />
+              </div>
+              <div className='grid gap-2'>
+                <Label htmlFor='edit-academicYear'>Academic Year</Label>
+                <Select
+                  value={String(form.academicYear || 1)}
+                  onValueChange={(v) => setForm({ ...form, academicYear: parseInt(v) })}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value='1'>1st Year</SelectItem>
+                    <SelectItem value='2'>2nd Year</SelectItem>
+                    <SelectItem value='3'>3rd Year</SelectItem>
+                    <SelectItem value='4'>4th Year</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className='flex items-center gap-2'>
+                <Checkbox
+                  id='edit-isEligible'
+                  checked={form.isEligible || false}
+                  onCheckedChange={(checked) =>
+                    setForm({ ...form, isEligible: checked === true })
+                  }
+                />
+                <Label htmlFor='edit-isEligible' className='cursor-pointer'>
+                  Eligible for internship
+                </Label>
+              </div>
+            </>
+          )}
         </div>
         <DialogFooter>
-          <Button variant='outline' onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={() => {
-            if (user) {
-              onSave({ ...user, name: name.trim(), role, department: department.trim() })
-              onOpenChange(false)
-              toast.success('User updated (mock)')
-            }
-          }}>Save</Button>
+          <Button variant='outline' onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button onClick={handleSubmit} disabled={updateMutation.isPending}>
+            {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
 
-const columnHelper = createColumnHelper<User>()
-
-export function AdminUserManagement() {
-  const [users, setUsers] = useState<User[]>(mockUsers)
+export function UserManagement() {
+  const queryClient = useQueryClient()
+  const currentUserEmail = useAuthStore((s) => s.auth.user?.email)
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState('')
   const [editUser, setEditUser] = useState<User | null>(null)
   const [editDialogOpen, setEditDialogOpen] = useState(false)
+  const [deleteUser, setDeleteUser] = useState<User | null>(null)
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
 
-  const stats = useMemo(() => ({
-    total: users.length,
-    active: users.filter((u) => u.status === 'active').length,
-    pending: users.filter((u) => u.status === 'pending').length,
-    inactive: users.filter((u) => u.status === 'inactive').length,
-  }), [users])
+  // Fetch users
+  const { data: users = [], isLoading } = useQuery({
+    queryKey: ['admin', 'users'],
+    queryFn: async () => {
+      const { data, error } = await $api.GET('/api/v1/admin/users')
+      if (error) throw error
+      return data || []
+    },
+  })
 
-  const handleAddUser = (newUser: User) => {
-    setUsers((prev) => [...prev, newUser])
+  // Delete mutation
+  const deleteMutation = useMutation({
+    mutationFn: async (userId: number) => {
+      const { error } = await $api.DELETE('/api/v1/admin/users/{id}', {
+        params: { path: { id: userId } },
+      })
+      if (error) throw error
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['admin', 'users'] })
+      toast.success('User deleted successfully')
+      setDeleteDialogOpen(false)
+      setDeleteUser(null)
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to delete user')
+    },
+  })
+
+  const handleDelete = () => {
+    if (deleteUser) {
+      deleteMutation.mutate(deleteUser.id)
+    }
   }
 
-  const handleEditUser = (updated: User) => {
-    setUsers((prev) => prev.map((u) => (u.id === updated.id ? updated : u)))
-  }
-
-  const handleToggleStatus = (user: User) => {
-    const newStatus = user.status === 'active' ? 'inactive' : 'active'
-    setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, status: newStatus } : u)))
-    toast.success(`User ${newStatus === 'active' ? 'activated' : 'deactivated'} (mock)`)
-  }
+  const stats = useMemo(() => {
+    const total = users.length
+    const byRole = users.reduce(
+      (acc, user) => {
+        acc[user.role] = (acc[user.role] || 0) + 1
+        return acc
+      },
+      {} as Record<string, number>
+    )
+    return {
+      total,
+      students: byRole.STUDENT || 0,
+      coordinators: byRole.COORDINATOR || 0,
+      advisors: byRole.ADVISOR || 0,
+      admins: byRole.ADMIN || 0,
+    }
+  }, [users])
 
   const columns = useMemo(
     () => [
-      columnHelper.accessor('name', {
+      columnHelper.accessor('firstName', {
         header: 'User',
         cell: (info) => {
           const user = info.row.original
@@ -310,28 +545,36 @@ export function AdminUserManagement() {
                 <UserRound className='h-4 w-4' />
               </div>
               <div>
-                <div className='text-sm font-medium'>{user.name}</div>
+                <div className='text-sm font-medium'>
+                  {user.firstName} {user.lastName}
+                </div>
                 <div className='text-xs text-muted-foreground'>{user.email}</div>
+                {user.studentNumber && (
+                  <div className='text-xs text-muted-foreground'>{user.studentNumber}</div>
+                )}
               </div>
             </div>
           )
         },
-      }),
-      columnHelper.accessor('department', {
-        header: ({ column }) => <DataTableColumnHeader column={column} title='Department' />,
       }),
       columnHelper.accessor('role', {
         header: ({ column }) => <DataTableColumnHeader column={column} title='Role' />,
         cell: (info) => <RoleBadge role={info.getValue()} />,
         filterFn: 'arrIncludesSome',
       }),
-      columnHelper.accessor('status', {
-        header: ({ column }) => <DataTableColumnHeader column={column} title='Status' />,
-        cell: (info) => <StatusIndicator status={info.getValue()} />,
-        filterFn: 'arrIncludesSome',
+      columnHelper.accessor('academicYear', {
+        header: ({ column }) => <DataTableColumnHeader column={column} title='Year' />,
+        cell: (info) => {
+          const year = info.getValue()
+          return year ? <span className='text-sm'>{year}</span> : <span className='text-sm text-muted-foreground'>—</span>
+        },
       }),
-      columnHelper.accessor('lastActive', {
-        header: ({ column }) => <DataTableColumnHeader column={column} title='Last Active' />,
+      columnHelper.accessor('createdAt', {
+        header: ({ column }) => <DataTableColumnHeader column={column} title='Created' />,
+        cell: (info) => {
+          const date = new Date(info.getValue())
+          return <span className='text-sm'>{date.toLocaleDateString()}</span>
+        },
       }),
       columnHelper.display({
         id: 'actions',
@@ -343,30 +586,33 @@ export function AdminUserManagement() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align='end'>
-              <DropdownMenuItem onClick={() => {
-                setEditUser(row.original)
-                setEditDialogOpen(true)
-              }}>
+              <DropdownMenuItem
+                onClick={() => {
+                  setEditUser(row.original)
+                  setEditDialogOpen(true)
+                }}
+              >
                 <Pencil className='mr-2 h-4 w-4' />
                 Edit
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => handleToggleStatus(row.original)}
-                className={row.original.status === 'active' ? 'text-destructive' : 'text-green-600'}
+                onClick={() => {
+                  setDeleteUser(row.original)
+                  setDeleteDialogOpen(true)
+                }}
+                disabled={row.original.email === currentUserEmail}
+                className='text-destructive'
               >
-                {row.original.status === 'active' ? (
-                  <><Ban className='mr-2 h-4 w-4' />Deactivate</>
-                ) : (
-                  <><CheckCircle2 className='mr-2 h-4 w-4' />Activate</>
-                )}
+                <Trash2 className='mr-2 h-4 w-4' />
+                Delete
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         ),
       }),
     ],
-    []
+    [currentUserEmail]
   )
 
   const table = useReactTable({
@@ -382,6 +628,10 @@ export function AdminUserManagement() {
     getPaginationRowModel: getPaginationRowModel(),
   })
 
+  if (isLoading) {
+    return <div className='p-8 text-center'>Loading users...</div>
+  }
+
   return (
     <>
       <div className='mb-4 flex items-center justify-between'>
@@ -392,10 +642,34 @@ export function AdminUserManagement() {
       </div>
 
       <div className='mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4'>
-        <StatCard label='Total Users' value={stats.total} sub='All registered users' icon={Users} color='blue' />
-        <StatCard label='Active Users' value={stats.active} sub='Currently active' icon={CheckCircle2} color='green' />
-        <StatCard label='Pending' value={stats.pending} sub='Awaiting confirmation' icon={XCircle} color='red' />
-        <StatCard label='Inactive' value={stats.inactive} sub='Deactivated accounts' icon={Ban} color='amber' />
+        <StatCard
+          label='Total Users'
+          value={stats.total}
+          sub='All registered users'
+          icon={Users}
+          color='blue'
+        />
+        <StatCard
+          label='Students'
+          value={stats.students}
+          sub='Student accounts'
+          icon={CheckCircle2}
+          color='purple'
+        />
+        <StatCard
+          label='Staff'
+          value={stats.coordinators + stats.advisors}
+          sub='Coordinators & Advisors'
+          icon={XCircle}
+          color='green'
+        />
+        <StatCard
+          label='Admins'
+          value={stats.admins}
+          sub='Administrator accounts'
+          icon={Ban}
+          color='red'
+        />
       </div>
 
       <Card>
@@ -405,7 +679,7 @@ export function AdminUserManagement() {
               <CardTitle>All Users</CardTitle>
               <CardDescription>Manage users, roles, and account status</CardDescription>
             </div>
-            <AddUserDialog onAdd={handleAddUser} />
+            <AddUserDialog />
           </div>
         </CardHeader>
         <CardContent>
@@ -413,7 +687,7 @@ export function AdminUserManagement() {
             <DataTableToolbar
               table={table}
               searchPlaceholder='Search by name...'
-              searchKey='name'
+              searchKey='firstName'
               filters={[
                 {
                   columnId: 'role',
@@ -425,15 +699,6 @@ export function AdminUserManagement() {
                     { label: 'Student', value: 'STUDENT' },
                   ],
                 },
-                {
-                  columnId: 'status',
-                  title: 'Status',
-                  options: [
-                    { label: 'Active', value: 'active' },
-                    { label: 'Pending', value: 'pending' },
-                    { label: 'Inactive', value: 'inactive' },
-                  ],
-                },
               ]}
             />
             <div className='rounded-md border'>
@@ -443,7 +708,9 @@ export function AdminUserManagement() {
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => (
                         <TableHead key={header.id}>
-                          {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
+                          {header.isPlaceholder
+                            ? null
+                            : flexRender(header.column.columnDef.header, header.getContext())}
                         </TableHead>
                       ))}
                     </TableRow>
@@ -479,8 +746,30 @@ export function AdminUserManagement() {
         user={editUser}
         open={editDialogOpen}
         onOpenChange={setEditDialogOpen}
-        onSave={handleEditUser}
       />
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete User</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {deleteUser?.firstName} {deleteUser?.lastName}? This
+              action cannot be undone and will permanently remove their account and all associated
+              data.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDelete}
+              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              disabled={deleteMutation.isPending}
+            >
+              {deleteMutation.isPending ? 'Deleting...' : 'Delete User'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   )
 }

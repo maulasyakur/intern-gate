@@ -19,6 +19,13 @@ interngate/
 
 Project URL: https://gitlab.com/bbm384-26/indefatigables
 
+Use `glab` CLI for MR operations (not `gh`):
+```bash
+glab mr view <number>           # MR details + description
+glab mr diff <number>           # full diff (large diffs auto-saved to file)
+glab mr checkout <number>       # check out MR branch locally
+```
+
 ## MCP Configuration
 
 `.mcp.json` is project-scoped. Postgres MCP reads credentials from `.env` via bash wrapper — set `PG_HOST`, `PG_PORT`, `PG_USER`, `PG_PASSWORD`, `PG_DATABASE` in `.env` before using postgres MCP tools.

@@ -1,15 +1,8 @@
 import { useState } from 'react'
-import {
-  CalendarCheck,
-  Clock,
-  Gavel,
-  Pencil,
-  Save,
-  SlidersHorizontal,
-  Users,
-} from 'lucide-react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { Settings, Save, RotateCcw } from 'lucide-react'
 import { toast } from 'sonner'
-import { Badge } from '@/components/ui/badge'
+import { $api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -18,138 +11,103 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 
 type RuleConfig = {
-  bbm325MinDays: number
-  bbm425MinDays: number
-  semesterGapEnabled: boolean
-  gapSemesters: number
-  reportDeadlineOffsetDays: number
-  maxConcurrentInternships: number
-  academicYearValidation: boolean
-  firstYearBlock: boolean
-  duplicateOrgBlock: boolean
-  maxRevisionAttempts: number
+  id: number
+  minInternshipDurationDays: number
+  requireSemesterGap: boolean
+  reportDeadlineDays: number
+  evaluationDeadlineDays: number
+  lastUpdatedAt: string
 }
 
-const defaultConfig: RuleConfig = {
-  bbm325MinDays: 90,
-  bbm425MinDays: 20,
-  semesterGapEnabled: true,
-  gapSemesters: 2,
-  reportDeadlineOffsetDays: 30,
-  maxConcurrentInternships: 1,
-  academicYearValidation: true,
-  firstYearBlock: true,
-  duplicateOrgBlock: true,
-  maxRevisionAttempts: 3,
-}
+export function RuleConfiguration() {
+  const queryClient = useQueryClient()
+  const [hasChanges, setHasChanges] = useState(false)
+  const [formData, setFormData] = useState<Partial<RuleConfig>>({})
 
-function ConfigCard({
-  icon: Icon,
-  title,
-  description,
-  children,
-}: {
-  icon: React.ElementType
-  title: string
-  description: string
-  children: React.ReactNode
-}) {
-  return (
-    <Card>
-      <CardHeader className='pb-3'>
-        <div className='flex items-center gap-3'>
-          <div className='flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10'>
-            <Icon className='h-5 w-5 text-primary' />
-          </div>
-          <div>
-            <CardTitle className='text-base'>{title}</CardTitle>
-            <CardDescription>{description}</CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>{children}</CardContent>
-    </Card>
-  )
-}
+  // Fetch current config
+  const { data: config, isLoading } = useQuery({
+    queryKey: ['admin', 'config'],
+    queryFn: async () => {
+      const { data, error } = await $api.GET('/api/v1/admin/config')
+      if (error) throw error
+      if (data) {
+        setFormData({
+          minInternshipDurationDays: data.minInternshipDurationDays,
+          requireSemesterGap: data.requireSemesterGap,
+          reportDeadlineDays: data.reportDeadlineDays,
+          evaluationDeadlineDays: data.evaluationDeadlineDays,
+        })
+      }
+      return data
+    },
+  })
 
-function NumericEditDialog({
-  open,
-  onOpenChange,
-  label,
-  value,
-  onSave,
-  suffix,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  label: string
-  value: number
-  onSave: (v: number) => void
-  suffix?: string
-}) {
-  const [localValue, setLocalValue] = useState(String(value))
+  // Update mutation
+  const updateMutation = useMutation({
+    mutationFn: async (data: Partial<RuleConfig>) => {
+      const { data: response, error } = await $api.PUT('/api/v1/admin/config', {
+        body: {
+          minInternshipDurationDays: data.minInternshipDurationDays!,
+          requireSemesterGap: data.requireSemesterGap!,
+          reportDeadlineDays: data.reportDeadlineDays!,
+          evaluationDeadlineDays: data.evaluationDeadlineDays!,
+        },
+      })
+      if (error) throw error
+      return response
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(['admin', 'config'], data)
+      toast.success('Rule configuration updated successfully')
+      setHasChanges(false)
+    },
+    onError: (error: any) => {
+      toast.error(error.message || 'Failed to update configuration')
+    },
+  })
 
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Edit {label}</DialogTitle>
-          <DialogDescription>Update the rule parameter value.</DialogDescription>
-        </DialogHeader>
-        <div className='py-4'>
-          <Label>{label}</Label>
-          <div className='mt-2 flex items-center gap-2'>
-            <Input
-              type='number'
-              value={localValue}
-              onChange={(e) => setLocalValue(e.target.value)}
-            />
-            {suffix && <span className='text-sm text-muted-foreground'>{suffix}</span>}
-          </div>
-        </div>
-        <DialogFooter>
-          <Button variant='outline' onClick={() => onOpenChange(false)}>Cancel</Button>
-          <Button onClick={() => {
-            const num = parseInt(localValue, 10)
-            if (isNaN(num) || num < 1) {
-              toast.error('Value must be a positive number')
-              return
-            }
-            onSave(num)
-            onOpenChange(false)
-            toast.success(`${label} updated (mock)`)
-          }}><Save className='mr-2 h-4 w-4' />Save</Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-export function AdminRuleConfiguration() {
-  const [config, setConfig] = useState<RuleConfig>(defaultConfig)
-  const [editField, setEditField] = useState<{ label: string; key: keyof RuleConfig; suffix?: string } | null>(null)
-  const [editOpen, setEditOpen] = useState(false)
-
-  const handleNumericSave = (key: keyof RuleConfig) => (value: number) => {
-    setConfig((prev) => ({ ...prev, [key]: value }))
+  const handleChange = (field: keyof RuleConfig, value: number | boolean) => {
+    setFormData((prev) => ({ ...prev, [field]: value }))
+    setHasChanges(true)
   }
 
-  const handleToggle = (key: keyof RuleConfig) => {
-    setConfig((prev) => ({ ...prev, [key]: !prev[key] }))
-    toast.success('Rule toggled (mock)')
+  const handleReset = () => {
+    if (config) {
+      setFormData({
+        minInternshipDurationDays: config.minInternshipDurationDays,
+        requireSemesterGap: config.requireSemesterGap,
+        reportDeadlineDays: config.reportDeadlineDays,
+        evaluationDeadlineDays: config.evaluationDeadlineDays,
+      })
+      setHasChanges(false)
+    }
+  }
+
+  const handleSave = () => {
+    // Validation
+    if (!formData.minInternshipDurationDays || formData.minInternshipDurationDays < 1) {
+      toast.error('Minimum internship duration must be at least 1 day')
+      return
+    }
+    if (!formData.reportDeadlineDays || formData.reportDeadlineDays < 1) {
+      toast.error('Report deadline must be at least 1 day')
+      return
+    }
+    if (!formData.evaluationDeadlineDays || formData.evaluationDeadlineDays < 1) {
+      toast.error('Evaluation deadline must be at least 1 day')
+      return
+    }
+
+    updateMutation.mutate(formData)
+  }
+
+  if (isLoading) {
+    return <div className='p-8 text-center'>Loading configuration...</div>
   }
 
   return (
@@ -159,137 +117,132 @@ export function AdminRuleConfiguration() {
           <p className='text-sm text-muted-foreground'>Admin Portal</p>
           <h1 className='text-2xl font-bold tracking-tight'>Rule Configuration</h1>
         </div>
-        <Badge variant='outline' className='gap-1 text-sm'>
-          <SlidersHorizontal className='h-3.5 w-3.5' />
-          10 parameters
-        </Badge>
+        <div className='flex gap-2'>
+          {hasChanges && (
+            <Button variant='outline' onClick={handleReset}>
+              <RotateCcw className='mr-2 h-4 w-4' />
+              Reset
+            </Button>
+          )}
+          <Button onClick={handleSave} disabled={!hasChanges || updateMutation.isPending}>
+            <Save className='mr-2 h-4 w-4' />
+            {updateMutation.isPending ? 'Saving...' : 'Save Changes'}
+          </Button>
+        </div>
       </div>
 
-      <div className='grid gap-4 md:grid-cols-2'>
-        <ConfigCard icon={Clock} title='Minimum Duration' description='Minimum working days required per internship type'>
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>BBM325</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'BBM325 Min Days', key: 'bbm325MinDays', suffix: 'days' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.bbm325MinDays}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
+      <div className='grid gap-6'>
+        <Card>
+          <CardHeader>
+            <div className='flex items-center gap-2'>
+              <Settings className='h-5 w-5 text-muted-foreground' />
+              <div>
+                <CardTitle>Internship Rules</CardTitle>
+                <CardDescription>
+                  Configure validation rules for internship applications
+                </CardDescription>
+              </div>
             </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>BBM425</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'BBM425 Min Days', key: 'bbm425MinDays', suffix: 'days' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.bbm425MinDays}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
+          </CardHeader>
+          <CardContent className='grid gap-6'>
+            <div className='grid gap-3'>
+              <Label htmlFor='minDuration'>Minimum Internship Duration (days)</Label>
+              <Input
+                id='minDuration'
+                type='number'
+                min='1'
+                max='365'
+                value={formData.minInternshipDurationDays || ''}
+                onChange={(e) =>
+                  handleChange('minInternshipDurationDays', parseInt(e.target.value))
+                }
+              />
+              <p className='text-sm text-muted-foreground'>
+                The minimum number of working days required for a valid internship. Default: 20
+                days.
+              </p>
             </div>
-          </div>
-        </ConfigCard>
 
-        <ConfigCard icon={Gavel} title='Semester Gap Rule' description='Enforce minimum gap between internship semesters'>
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Enforce gap rule</span>
-              <Switch checked={config.semesterGapEnabled} onCheckedChange={() => handleToggle('semesterGapEnabled')} />
+            <div className='flex items-center justify-between rounded-lg border p-4'>
+              <div className='space-y-0.5'>
+                <Label htmlFor='semesterGap'>Require Semester Gap</Label>
+                <p className='text-sm text-muted-foreground'>
+                  Enforce that BBM325 and BBM425 internships must be completed in different
+                  semesters
+                </p>
+              </div>
+              <Switch
+                id='semesterGap'
+                checked={formData.requireSemesterGap || false}
+                onCheckedChange={(checked) => handleChange('requireSemesterGap', checked)}
+              />
             </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Minimum gap</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'Gap Semesters', key: 'gapSemesters', suffix: 'semesters' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.gapSemesters}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
-            </div>
-          </div>
-        </ConfigCard>
+          </CardContent>
+        </Card>
 
-        <ConfigCard icon={CalendarCheck} title='Report Deadlines' description='Submission deadline policy for internship reports'>
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Deadline offset (after course end)</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'Report Deadline Offset', key: 'reportDeadlineOffsetDays', suffix: 'days' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.reportDeadlineOffsetDays}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
+        <Card>
+          <CardHeader>
+            <CardTitle>Submission Deadlines</CardTitle>
+            <CardDescription>
+              Configure deadline policies for report and evaluation submissions
+            </CardDescription>
+          </CardHeader>
+          <CardContent className='grid gap-6'>
+            <div className='grid gap-3'>
+              <Label htmlFor='reportDeadline'>Report Submission Deadline (days)</Label>
+              <Input
+                id='reportDeadline'
+                type='number'
+                min='1'
+                max='180'
+                value={formData.reportDeadlineDays || ''}
+                onChange={(e) =>
+                  handleChange('reportDeadlineDays', parseInt(e.target.value))
+                }
+              />
+              <p className='text-sm text-muted-foreground'>
+                Number of days students have to submit their internship report after the
+                internship end date. Default: 30 days.
+              </p>
             </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Max revision attempts</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'Max Revision Attempts', key: 'maxRevisionAttempts', suffix: 'attempts' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.maxRevisionAttempts}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
-            </div>
-          </div>
-        </ConfigCard>
 
-        <ConfigCard icon={Users} title='Student Validation' description='Rules for student eligibility and registration'>
-          <div className='space-y-3'>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Academic year validation</span>
-              <Switch checked={config.academicYearValidation} onCheckedChange={() => handleToggle('academicYearValidation')} />
+            <div className='grid gap-3'>
+              <Label htmlFor='evaluationDeadline'>Evaluation Submission Deadline (days)</Label>
+              <Input
+                id='evaluationDeadline'
+                type='number'
+                min='1'
+                max='90'
+                value={formData.evaluationDeadlineDays || ''}
+                onChange={(e) =>
+                  handleChange('evaluationDeadlineDays', parseInt(e.target.value))
+                }
+              />
+              <p className='text-sm text-muted-foreground'>
+                Number of days supervisors have to submit evaluation documents after the student
+                submits their report. Default: 7 days.
+              </p>
             </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Block first-year students</span>
-              <Switch checked={config.firstYearBlock} onCheckedChange={() => handleToggle('firstYearBlock')} />
-            </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Block duplicate organization</span>
-              <Switch checked={config.duplicateOrgBlock} onCheckedChange={() => handleToggle('duplicateOrgBlock')} />
-            </div>
-            <div className='flex items-center justify-between'>
-              <span className='text-sm'>Max concurrent internships</span>
-              <Button variant='ghost' size='sm' className='gap-2' onClick={() => {
-                setEditField({ label: 'Max Concurrent Internships', key: 'maxConcurrentInternships', suffix: 'internships' })
-                setEditOpen(true)
-              }}>
-                <span className='font-medium'>{config.maxConcurrentInternships}</span>
-                <Pencil className='h-3 w-3' />
-              </Button>
-            </div>
-          </div>
-        </ConfigCard>
+          </CardContent>
+        </Card>
+
+        {config && (
+          <Card>
+            <CardHeader>
+              <CardTitle>Current Configuration</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className='text-sm text-muted-foreground'>
+                Last updated:{' '}
+                {new Date(config.lastUpdatedAt).toLocaleString('en-US', {
+                  dateStyle: 'long',
+                  timeStyle: 'short',
+                })}
+              </div>
+            </CardContent>
+          </Card>
+        )}
       </div>
-
-      <Card className='mt-4'>
-        <CardHeader>
-          <CardTitle className='text-base'>Parameter Audit</CardTitle>
-          <CardDescription>All rule changes are logged for compliance review</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className='text-sm text-muted-foreground'>
-            Rule configuration changes are automatically recorded in the{' '}
-            <a href='/admin/audit-logs' className='text-primary underline underline-offset-2'>
-              Audit Logs
-            </a>
-            .
-          </p>
-        </CardContent>
-      </Card>
-
-      {editField && (
-        <NumericEditDialog
-          key={editField.key + String(config[editField.key])}
-          open={editOpen}
-          onOpenChange={setEditOpen}
-          label={editField.label}
-          value={config[editField.key] as number}
-          onSave={handleNumericSave(editField.key)}
-          suffix={editField.suffix}
-        />
-      )}
     </>
   )
 }
