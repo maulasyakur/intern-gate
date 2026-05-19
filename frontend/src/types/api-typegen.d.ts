@@ -132,6 +132,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateUser"];
+        post?: never;
+        delete: operations["deleteUser"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getConfig"];
+        put: operations["updateConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/supervisor/verify": {
         parameters: {
             query?: never;
@@ -347,6 +379,22 @@ export interface paths {
          * @description Change the password for the authenticated user
          */
         post: operations["changePassword"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listUsers"];
+        put?: never;
+        post: operations["createUser"];
         delete?: never;
         options?: never;
         head?: never;
@@ -594,6 +642,57 @@ export interface components {
         AdvisorFeedbackRequest: {
             feedback: string;
         };
+        UpdateUserRequest: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            /** @enum {string} */
+            role: "STUDENT" | "COORDINATOR" | "ADVISOR" | "ADMIN";
+            studentNumber?: string;
+            /** Format: int32 */
+            academicYear?: number;
+            isEligible?: boolean;
+        };
+        UserResponse: {
+            /** Format: int64 */
+            id?: number;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            /** @enum {string} */
+            role?: "STUDENT" | "COORDINATOR" | "ADVISOR" | "ADMIN";
+            /** Format: date-time */
+            createdAt?: string;
+            mustChangePassword?: boolean;
+            studentNumber?: string;
+            /** Format: int32 */
+            academicYear?: number;
+            isEligible?: boolean;
+            /** Format: int64 */
+            advisorId?: number;
+        };
+        RuleConfigRequest: {
+            /** Format: int32 */
+            minInternshipDurationDays: number;
+            requireSemesterGap: boolean;
+            /** Format: int32 */
+            reportDeadlineDays: number;
+            /** Format: int32 */
+            evaluationDeadlineDays: number;
+        };
+        RuleConfigResponse: {
+            /** Format: int64 */
+            id?: number;
+            /** Format: int32 */
+            minInternshipDurationDays?: number;
+            requireSemesterGap?: boolean;
+            /** Format: int32 */
+            reportDeadlineDays?: number;
+            /** Format: int32 */
+            evaluationDeadlineDays?: number;
+            /** Format: date-time */
+            lastUpdatedAt?: string;
+        };
         SupervisorVerifyRequest: {
             token: string;
             otp: string;
@@ -756,6 +855,19 @@ export interface components {
             currentPassword: string;
             newPassword: string;
         };
+        CreateUserRequest: {
+            firstName: string;
+            lastName: string;
+            email: string;
+            /** @enum {string} */
+            role: "STUDENT" | "COORDINATOR" | "ADVISOR" | "ADMIN";
+            studentNumber?: string;
+            /** Format: int32 */
+            academicYear?: number;
+            isEligible?: boolean;
+            /** Format: int64 */
+            advisorId?: number;
+        };
         FinalizationResponseDTO: {
             /** Format: int64 */
             registrationId?: number;
@@ -864,6 +976,22 @@ export interface components {
             advisorFeedback?: string;
             /** Format: date-time */
             createdAt?: string;
+        };
+        UserListResponse: {
+            /** Format: int64 */
+            id?: number;
+            firstName?: string;
+            lastName?: string;
+            email?: string;
+            /** @enum {string} */
+            role?: "STUDENT" | "COORDINATOR" | "ADVISOR" | "ADMIN";
+            /** Format: date-time */
+            createdAt?: string;
+            mustChangePassword?: boolean;
+            studentNumber?: string;
+            /** Format: int32 */
+            academicYear?: number;
+            isEligible?: boolean;
         };
     };
     responses: never;
@@ -1058,6 +1186,100 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    updateUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserResponse"];
+                };
+            };
+        };
+    };
+    deleteUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    getConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleConfigResponse"];
+                };
+            };
+        };
+    };
+    updateConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleConfigRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RuleConfigResponse"];
+                };
             };
         };
     };
@@ -1396,6 +1618,52 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listUsers: {
+        parameters: {
+            query?: {
+                role?: "STUDENT" | "COORDINATOR" | "ADVISOR" | "ADMIN";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserListResponse"][];
+                };
+            };
+        };
+    };
+    createUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateUserRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["UserResponse"];
+                };
             };
         };
     };
