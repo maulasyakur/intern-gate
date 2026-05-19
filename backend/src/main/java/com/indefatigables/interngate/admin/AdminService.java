@@ -1,5 +1,6 @@
 package com.indefatigables.interngate.admin;
 
+import com.indefatigables.interngate.auth.RefreshTokenRepository;
 import com.indefatigables.interngate.user.*;
 import com.indefatigables.interngate.mail.EmailService;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ public class AdminService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final RuleConfigRepository ruleConfigRepository;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Transactional(readOnly = true)
     public List<UserListResponse> listUsers(Role role) {
@@ -165,11 +167,11 @@ public class AdminService {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
-        // Guard: cannot delete self
         if (user.getEmail().equals(currentUserEmail)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Cannot delete your own account");
         }
 
+        refreshTokenRepository.deleteByUser(user);
         userRepository.delete(user);
     }
 

@@ -88,6 +88,7 @@ src/
 ### Routing
 
 - **TanStack Router** with file-based routing. The plugin auto-generates `routeTree.gen.ts` — never edit this file.
+- `(parentheses)` in route folder names = **pathless layout group** — the folder name is NOT part of the URL. `(auth)/sign-in.tsx` renders at `/sign-in`, not `/auth/sign-in`. Relevant for backend code constructing frontend URLs (email links, redirects).
 - Auth-guarded pages live under `_authenticated/` layout route. Its `route.tsx` checks for a valid `accessToken` in the Zustand store.
 - Role-based redirects happen at `/` (`routes/index.tsx`): coordinators → `/coordinator`, students → `/student`, advisors → `/advisor`.
 - Supervisor routes (`/supervisor/verify`, `/supervisor/evaluate`) are public — no auth guard, no layout wrapper.

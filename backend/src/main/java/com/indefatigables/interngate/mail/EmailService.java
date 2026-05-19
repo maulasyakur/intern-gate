@@ -3,6 +3,7 @@ package com.indefatigables.interngate.mail;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,11 @@ public class EmailService {
 
     private final JavaMailSender mailSender;
 
+    @Value("${interngate.app.url:http://localhost:3000}")
+    private String appUrl;
+
     public void sendSupervisorToken(String to, String token, String otp) {
-        String verifyUrl = "http://localhost:3000/supervisor/verify?token=" + token;
+        String verifyUrl = appUrl + "/supervisor/verify?token=" + token;
         String body = """
                 <p>An internship application has been submitted and requires your review and confirmation.</p>
                 <p>Please click the button below to access the application. You will be prompted to enter
@@ -140,7 +144,7 @@ public class EmailService {
     }
 
     public void sendSupervisorEvaluationRequest(String to, String token, String otp, String studentName) {
-        String evaluationUrl = "http://localhost:3000/supervisor/evaluate?token=" + token;
+        String evaluationUrl = appUrl + "/supervisor/evaluate?token=" + token;
         String body = """
         <p>The student <strong>%s</strong> has submitted their internship report.</p>
         <p>As their supervisor, you are required to evaluate their performance and the report content.</p>
@@ -239,8 +243,8 @@ public class EmailService {
                   <li>Temporary Password: <code style="background:#f3f4f6;padding:2px 6px;border-radius:3px;">%s</code></li>
                 </ul>
                 <p>For security reasons, you will be required to change your password on first login.</p>
-                <p><a href="http://localhost:3000/auth/sign-in" style="color:#5b52d6;font-weight:bold;">Login to InternGate</a></p>
-                """.formatted(to, tempPassword);
+                <p><a href="%s/sign-in" style="color:#5b52d6;font-weight:bold;">Login to InternGate</a></p>
+                """.formatted(to, tempPassword, appUrl);
         send(to, "Welcome to InternGate — Your Account Has Been Created", "Hi " + firstName + ",", body);
     }
 
