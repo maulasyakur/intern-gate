@@ -216,6 +216,8 @@ Two stubs remain (documented with TODOs):
 
 All emails are sent as **HTML** using `MimeMessage` + `MimeMessageHelper`. A shared private `buildHtml(greeting, bodyHtml)` method wraps every email in a consistent branded layout (purple header bar, white card body, footer). Google Fonts Inter is linked in the head.
 
+Frontend URL in email links: use the `appUrl` field (`@Value("${interngate.app.url:http://localhost:3000}")`). Do not hardcode `localhost:3000`. Set `APP_URL` env var in Docker/production.
+
 Methods:
 
 - `sendSupervisorToken(to, token, otp)` — CTA button linking to verify page + highlighted OTP code block
@@ -431,6 +433,7 @@ docker compose up --build
 
 ## Known Issues / Tech Debt
 
+- **Deleting a user requires clearing refresh tokens first** — `refresh_tokens.user_id` has a FK with no cascade. Call `refreshTokenRepository.deleteByUser(user)` before `userRepository.delete(user)`. See `AdminService.deleteUser()` for the pattern.
 - **No in-place role changes** — `User` uses JPA table-per-class inheritance; each subtype lives in its own table (`students`, `coordinators`, etc.). Calling `user.setRole(newRole)` only updates the column — the row stays in the original table. Role migration requires delete + re-create of the correct subtype.
 - **`ReviewRequest.status` field is unused** — the `status` field in `ReviewRequest` DTO is dead weight. The status is determined by which endpoint is called (approve/reject/revision), not the request body. Remove it.
 - **`getPendingRegistrations()` missing `@Transactional(readOnly = true)`** — read-only transaction annotation should be added for consistency and potential performance benefit.
