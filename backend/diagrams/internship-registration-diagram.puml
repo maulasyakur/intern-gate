@@ -185,6 +185,7 @@ class com.indefatigables.interngate.internship.registration.InternshipRegistrati
 	{field} -commitmentUploadDir : String
 	{field} -emailService : com.indefatigables.interngate.mail.EmailService
 	{field} -expiryMinutes : int
+	{field} -ruleConfigRepository : com.indefatigables.interngate.admin.RuleConfigRepository
 	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
 	{field} -supervisorTokenRepository : com.indefatigables.interngate.token.SupervisorTokenRepository
 	{method} +approve ( paramLong1 : Long ) : void
