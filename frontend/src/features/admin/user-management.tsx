@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { $api } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth-store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -407,21 +408,10 @@ function EditUserDialog({
             />
           </div>
           <div className='grid gap-2'>
-            <Label htmlFor='edit-role'>Role</Label>
-            <Select
-              value={form.role}
-              onValueChange={(v: UserRole) => setForm({ ...form, role: v })}
-            >
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value='STUDENT'>Student</SelectItem>
-                <SelectItem value='COORDINATOR'>Coordinator</SelectItem>
-                <SelectItem value='ADVISOR'>Advisor</SelectItem>
-                <SelectItem value='ADMIN'>Admin</SelectItem>
-              </SelectContent>
-            </Select>
+            <Label>Role</Label>
+            <div className='rounded-md border bg-muted px-3 py-2 text-sm text-muted-foreground'>
+              {user?.role}
+            </div>
           </div>
 
           {form.role === 'STUDENT' && (
@@ -481,6 +471,7 @@ function EditUserDialog({
 
 export function UserManagement() {
   const queryClient = useQueryClient()
+  const currentUserEmail = useAuthStore((s) => s.auth.user?.email)
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [globalFilter, setGlobalFilter] = useState('')
@@ -610,6 +601,7 @@ export function UserManagement() {
                   setDeleteUser(row.original)
                   setDeleteDialogOpen(true)
                 }}
+                disabled={row.original.email === currentUserEmail}
                 className='text-destructive'
               >
                 <Trash2 className='mr-2 h-4 w-4' />
@@ -620,7 +612,7 @@ export function UserManagement() {
         ),
       }),
     ],
-    []
+    [currentUserEmail]
   )
 
   const table = useReactTable({
