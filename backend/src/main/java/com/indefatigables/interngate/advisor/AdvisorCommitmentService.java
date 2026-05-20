@@ -60,6 +60,10 @@ public class AdvisorCommitmentService {
         requireStatus(reg, InternshipRegistrationStatus.AWAITING_ADVISOR);
 
         registrationService.triggerSupervisorFlow(reg);
+        emailService.sendAdvisorApprovedToStudent(
+                reg.getStudent().getEmail(),
+                reg.getStudent().getFirstName(),
+                reg.getCompanyName());
     }
 
     @Transactional

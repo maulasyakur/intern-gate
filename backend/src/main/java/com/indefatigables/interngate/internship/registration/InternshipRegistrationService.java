@@ -51,6 +51,9 @@ public class InternshipRegistrationService {
     @Value("${commitment.upload.dir:uploads/multidisciplinary-docs}")
     private String commitmentUploadDir;
 
+    @Value("${interngate.coordinator.email:coordinator@university.edu}")
+    private String coordinatorEmail;
+
     public List<InternshipRegistrationResponseDTO> getPendingRegistrations() {
         return internshipRegistrationRepository.findByStatus(InternshipRegistrationStatus.PENDING).stream()
                 .map(InternshipRegistrationMapper::toResponseDTO)
@@ -72,6 +75,11 @@ public class InternshipRegistrationService {
             }
             reg.setStatus(InternshipRegistrationStatus.AWAITING_ADVISOR);
             internshipRegistrationRepository.save(reg);
+            emailService.sendCoordinatorApprovedToStudent(
+                    reg.getStudent().getEmail(),
+                    reg.getStudent().getFirstName(),
+                    reg.getCompanyName(),
+                    true);
 
             Advisor advisor = reg.getStudent().getAdvisor();
             if (advisor != null) {
@@ -81,6 +89,11 @@ public class InternshipRegistrationService {
             }
         } else {
             triggerSupervisorFlow(reg);
+            emailService.sendCoordinatorApprovedToStudent(
+                    reg.getStudent().getEmail(),
+                    reg.getStudent().getFirstName(),
+                    reg.getCompanyName(),
+                    false);
         }
     }
 
@@ -98,6 +111,11 @@ public class InternshipRegistrationService {
         reg.setStatus(InternshipRegistrationStatus.REJECTED);
         reg.setCoordinatorFeedback(feedback);
         internshipRegistrationRepository.save(reg);
+        emailService.sendCoordinatorRejectedToStudent(
+                reg.getStudent().getEmail(),
+                reg.getStudent().getFirstName(),
+                reg.getCompanyName(),
+                feedback);
     }
 
     @Transactional
@@ -114,6 +132,11 @@ public class InternshipRegistrationService {
         reg.setStatus(InternshipRegistrationStatus.REVISION_REQUIRED);
         reg.setCoordinatorFeedback(feedback);
         internshipRegistrationRepository.save(reg);
+        emailService.sendCoordinatorRevisionToStudent(
+                reg.getStudent().getEmail(),
+                reg.getStudent().getFirstName(),
+                reg.getCompanyName(),
+                feedback);
     }
 
     @Transactional
@@ -145,6 +168,16 @@ public class InternshipRegistrationService {
                 .build();
 
         InternshipRegistration saved = internshipRegistrationRepository.save(registration);
+        String studentName = student.getFirstName() + " " + student.getLastName();
+        emailService.sendRegistrationSubmittedToStudent(
+                student.getEmail(),
+                student.getFirstName(),
+                saved.getCompanyName());
+        emailService.sendRegistrationSubmittedToCoordinator(
+                coordinatorEmail,
+                studentName,
+                saved.getCompanyName(),
+                saved.getInternshipType().name());
         return InternshipRegistrationMapper.toResponseDTO(saved);
     }
 

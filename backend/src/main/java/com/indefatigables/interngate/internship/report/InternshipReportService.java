@@ -6,13 +6,12 @@ import com.indefatigables.interngate.internship.registration.InternshipRegistrat
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository;
 import com.indefatigables.interngate.internship.registration.InternshipRegistrationStatus;
 import com.indefatigables.interngate.internship.registration.InternshipType;
+import com.indefatigables.interngate.mail.EmailService;
 import com.indefatigables.interngate.user.Student;
 import com.indefatigables.interngate.user.StudentRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -34,7 +33,7 @@ public class InternshipReportService {
     private final InternshipRegistrationRepository internshipRegistrationRepository;
     private final StudentRepository studentRepository;
     private final BilsisRosterEntryRepository rosterRepository;
-    private final JavaMailSender mailSender;
+    private final EmailService emailService;
 
     // TODO: inject SemesterService when available for real deadline logic
     // private final SemesterService semesterService;
@@ -187,35 +186,18 @@ public class InternshipReportService {
     }
 
     private void sendNotifications(Student student, InternshipRegistration registration) {
-        // 1. Notify student
-        SimpleMailMessage studentMail = new SimpleMailMessage();
-        studentMail.setTo(student.getEmail());
-        studentMail.setSubject("Internship Report Submitted");
-        studentMail.setText("Hi " + student.getFirstName() + ",\n\n" +
-                "Your internship report for " + registration.getCompanyName() +
-                " has been successfully submitted. The coordinator will review it shortly.\n\nInternGate");
-        mailSender.send(studentMail);
-
-        // 2. Notify supervisor
-        SimpleMailMessage supervisorMail = new SimpleMailMessage();
-        supervisorMail.setTo(registration.getSupervisorEmail());
-        supervisorMail.setSubject("Student Internship Report Submitted — Evaluation Required");
-        supervisorMail.setText("Dear Supervisor,\n\n" +
-                student.getFirstName() + " " + student.getLastName() +
-                " has submitted their internship report for the internship at " +
-                registration.getCompanyName() +
-                ". Please submit your evaluation documents.\n\nInternGate");
-        mailSender.send(supervisorMail);
-
-        // 3. Notify coordinator (was missing — added per review feedback)
-        SimpleMailMessage coordinatorMail = new SimpleMailMessage();
-        coordinatorMail.setTo(coordinatorEmail);
-        coordinatorMail.setSubject("New Internship Report Submitted — Review Required");
-        coordinatorMail.setText("Dear Coordinator,\n\n" +
-                student.getFirstName() + " " + student.getLastName() +
-                " has submitted their internship report for the internship at " +
-                registration.getCompanyName() +
-                ". Please review it at your earliest convenience.\n\nInternGate");
-        mailSender.send(coordinatorMail);
+        String studentName = student.getFirstName() + " " + student.getLastName();
+        emailService.sendReportSubmittedToStudent(
+                student.getEmail(),
+                student.getFirstName(),
+                registration.getCompanyName());
+        emailService.sendReportSubmittedToSupervisor(
+                registration.getSupervisorEmail(),
+                studentName,
+                registration.getCompanyName());
+        emailService.sendReportSubmittedToCoordinator(
+                coordinatorEmail,
+                studentName,
+                registration.getCompanyName());
     }
 }

@@ -1,7 +1,7 @@
 'use client'
 
-import * as React from 'react'
 import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   HelpCircle,
   Plus,
@@ -32,110 +32,24 @@ import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Input } from '@/components/ui/input'
 import { Badge } from '@/components/ui/badge'
+import { $api } from '@/lib/api'
 
 import { useAuthStore } from '@/stores/auth-store'
 
 type Announcement = {
-  id: string
+  id: number
   title: string
   body: string
-  createdAt: Date
-  expiresAt: Date | null
-  createdBy: string
+  publishedAt: string
+  expiresAt: string | null
 }
 
 type FaqItem = {
-  id: string
+  id: number
   question: string
   answer: string
   displayOrder: number
 }
-
-const mockAnnouncements: Announcement[] = [
-  {
-    id: '1',
-    title: 'BBM425 Internship Deadline: June 15, 2026',
-    body: 'All third-year students (BBM425) must submit their commitment documents by June 15, 2026. Late submissions will not be accepted without a documented excuse.',
-    createdAt: new Date('2026-05-01'),
-    expiresAt: new Date('2026-06-15'),
-    createdBy: 'Coordinator',
-  },
-  {
-    id: '2',
-    title: 'New: Multidisciplinary Internship Policy Update',
-    body: 'Starting Fall 2026, all multidisciplinary internships require pre-approval from the Academic Advisor before submission. Please consult with your assigned advisor early.',
-    createdAt: new Date('2026-04-20'),
-    expiresAt: null,
-    createdBy: 'Coordinator',
-  },
-  {
-    id: '3',
-    title: 'Supervisor Evaluation Form Updated',
-    body: 'The supervisor evaluation form has been updated to include a new section on digital competency assessment. Supervisors will see the updated form when reviewing student reports.',
-    createdAt: new Date('2026-04-10'),
-    expiresAt: null,
-    createdBy: 'Admin',
-  },
-]
-
-const mockFaqItems: FaqItem[] = [
-  {
-    id: '1',
-    question: 'How do I apply for an internship?',
-    answer:
-      'Navigate to "Register Internship" from the sidebar or click "New Application" on the dashboard. Fill in the required details including company information and submit your application for coordinator approval.',
-    displayOrder: 1,
-  },
-  {
-    id: '2',
-    question: 'What documents do I need to submit?',
-    answer:
-      'You will need to submit your internship report in PDF format. For BBM425 (third-year) students, a multidisciplinary commitment document approved by your advisor is also required.',
-    displayOrder: 2,
-  },
-  {
-    id: '3',
-    question: 'How long does the approval process take?',
-    answer:
-      'The coordinator typically reviews applications within 3-5 business days. You will receive email notifications about the status of your application.',
-    displayOrder: 3,
-  },
-  {
-    id: '4',
-    question: 'Can I change my internship company after approval?',
-    answer:
-      'Once your internship is approved, changes require a new application. Please withdraw your current registration and submit a new one. Contact your coordinator for exceptional cases.',
-    displayOrder: 4,
-  },
-  {
-    id: '5',
-    question: 'What happens if I miss the report deadline?',
-    answer:
-      'Missing the deadline may result in an unsuccessful internship outcome. Contact your coordinator immediately if you anticipate any delays.',
-    displayOrder: 5,
-  },
-  {
-    id: '6',
-    question: 'How many working days are required?',
-    answer:
-      'BBM325 requires 90 working days and BBM425 requires 20 working days. You can track your progress on the dashboard.',
-    displayOrder: 6,
-  },
-  {
-    id: '7',
-    question: 'How does the supervisor confirmation work?',
-    answer:
-      'Once your registration is approved by the coordinator, your company supervisor will receive an email with a unique link and a 6-digit OTP. They must verify and confirm your internship start.',
-    displayOrder: 7,
-  },
-  {
-    id: '8',
-    question: 'What is a multidisciplinary internship?',
-    answer:
-      'A multidisciplinary internship involves components from multiple academic disciplines. Third-year students must submit a commitment document signed by their academic advisor for these internships.',
-    displayOrder: 8,
-  },
-]
 
 function isCoordinatorOrAdmin(user: AuthUser | null): boolean {
   return (
@@ -163,7 +77,9 @@ function AnnouncementFormDialog({
   const [title, setTitle] = useState(initialData?.title ?? '')
   const [body, setBody] = useState(initialData?.body ?? '')
   const [expiresAt, setExpiresAt] = useState(
-    initialData?.expiresAt ? format(initialData.expiresAt, 'yyyy-MM-dd') : ''
+    initialData?.expiresAt
+      ? format(new Date(initialData.expiresAt), 'yyyy-MM-dd')
+      : ''
   )
 
   return (
@@ -330,11 +246,11 @@ function AnnouncementCard({
               </CardTitle>
               <div className='mt-1 flex items-center gap-2'>
                 <Badge variant='outline' className='text-xs'>
-                  {format(announcement.createdAt, 'MMM d, yyyy')}
+                  {format(new Date(announcement.publishedAt), 'MMM d, yyyy')}
                 </Badge>
                 {announcement.expiresAt && (
                   <Badge variant='secondary' className='text-xs'>
-                    Expires {format(announcement.expiresAt, 'MMM d')}
+                    Expires {format(new Date(announcement.expiresAt), 'MMM d')}
                   </Badge>
                 )}
                 {isExpired && (
@@ -368,17 +284,23 @@ function AnnouncementCard({
         </div>
       </CardHeader>
       <CardContent className='pt-0'>
-        <p className='text-sm text-muted-foreground'>{announcement.body}</p>
-        <button
-          type='button'
-          onClick={() => setExpanded(!expanded)}
-          className='mt-2 flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground'
-        >
-          <span>{expanded ? 'Show less' : 'Read more'}</span>
-          <ChevronDown
-            className={`h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
-          />
-        </button>
+        <p className='text-sm text-muted-foreground'>
+          {expanded
+            ? announcement.body
+            : `${announcement.body.slice(0, 240)}${announcement.body.length > 240 ? '...' : ''}`}
+        </p>
+        {announcement.body.length > 240 && (
+          <button
+            type='button'
+            onClick={() => setExpanded(!expanded)}
+            className='mt-2 flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground'
+          >
+            <span>{expanded ? 'Show less' : 'Read more'}</span>
+            <ChevronDown
+              className={`h-3 w-3 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            />
+          </button>
+        )}
       </CardContent>
     </Card>
   )
@@ -451,10 +373,149 @@ export function FaqPanel() {
   const auth = useAuthStore((state) => state.auth)
   const user = auth.user
   const canEdit = isCoordinatorOrAdmin(user)
+  const queryClient = useQueryClient()
 
-  const [announcements, setAnnouncements] =
-    useState<Announcement[]>(mockAnnouncements)
-  const [faqItems, setFaqItems] = useState<FaqItem[]>(mockFaqItems)
+  const {
+    data: announcements = [],
+    isLoading: isAnnouncementsLoading,
+    isError: isAnnouncementsError,
+  } = useQuery({
+    queryKey: ['announcements'],
+    queryFn: async () => {
+      const { data, error } = await ($api as any).GET('/api/v1/announcements')
+      if (error) throw new Error('Failed to fetch announcements')
+      return (data ?? []) as Announcement[]
+    },
+  })
+
+  const {
+    data: faqItems = [],
+    isLoading: isFaqLoading,
+    isError: isFaqError,
+  } = useQuery({
+    queryKey: ['faq-entries'],
+    queryFn: async () => {
+      const { data, error } = await ($api as any).GET('/api/v1/faq')
+      if (error) throw new Error('Failed to fetch FAQ entries')
+      return (data ?? []) as FaqItem[]
+    },
+  })
+
+  const createAnnouncementMutation = useMutation({
+    mutationFn: async (data: { title: string; body: string; expiresAt: string }) => {
+      const { error } = await ($api as any).POST('/api/v1/announcements', {
+        body: {
+          title: data.title,
+          body: data.body,
+          expiresAt: data.expiresAt ? `${data.expiresAt}T23:59:59` : null,
+        },
+      })
+      if (error) throw new Error('Failed to post announcement')
+    },
+    onSuccess: () => {
+      toast.success('Announcement posted')
+      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+    },
+    onError: () => toast.error('Failed to post announcement'),
+  })
+
+  const updateAnnouncementMutation = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+    }: {
+      id: number
+      data: { title: string; body: string; expiresAt: string }
+    }) => {
+      const { error } = await ($api as any).PUT('/api/v1/announcements/{id}', {
+        params: { path: { id } },
+        body: {
+          title: data.title,
+          body: data.body,
+          expiresAt: data.expiresAt ? `${data.expiresAt}T23:59:59` : null,
+        },
+      })
+      if (error) throw new Error('Failed to update announcement')
+    },
+    onSuccess: () => {
+      toast.success('Announcement updated')
+      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+    },
+    onError: () => toast.error('Failed to update announcement'),
+  })
+
+  const deleteAnnouncementMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await ($api as any).DELETE('/api/v1/announcements/{id}', {
+        params: { path: { id } },
+      })
+      if (error) throw new Error('Failed to delete announcement')
+    },
+    onSuccess: () => {
+      toast.success('Announcement deleted')
+      queryClient.invalidateQueries({ queryKey: ['announcements'] })
+    },
+    onError: () => toast.error('Failed to delete announcement'),
+  })
+
+  const createFaqMutation = useMutation({
+    mutationFn: async (data: { question: string; answer: string }) => {
+      const { error } = await ($api as any).POST('/api/v1/faq', {
+        body: {
+          question: data.question,
+          answer: data.answer,
+          displayOrder: faqItems.length + 1,
+        },
+      })
+      if (error) throw new Error('Failed to add FAQ entry')
+    },
+    onSuccess: () => {
+      toast.success('FAQ entry added')
+      queryClient.invalidateQueries({ queryKey: ['faq-entries'] })
+    },
+    onError: () => toast.error('Failed to add FAQ entry'),
+  })
+
+  const updateFaqMutation = useMutation({
+    mutationFn: async ({
+      id,
+      data,
+      displayOrder,
+    }: {
+      id: number
+      data: { question: string; answer: string }
+      displayOrder: number
+    }) => {
+      const { error } = await ($api as any).PUT('/api/v1/faq/{id}', {
+        params: { path: { id } },
+        body: {
+          question: data.question,
+          answer: data.answer,
+          displayOrder,
+        },
+      })
+      if (error) throw new Error('Failed to update FAQ entry')
+    },
+    onSuccess: () => {
+      toast.success('FAQ entry updated')
+      queryClient.invalidateQueries({ queryKey: ['faq-entries'] })
+    },
+    onError: () => toast.error('Failed to update FAQ entry'),
+  })
+
+  const deleteFaqMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const { error } = await ($api as any).DELETE('/api/v1/faq/{id}', {
+        params: { path: { id } },
+      })
+      if (error) throw new Error('Failed to delete FAQ entry')
+    },
+    onSuccess: () => {
+      toast.success('FAQ entry deleted')
+      queryClient.invalidateQueries({ queryKey: ['faq-entries'] })
+    },
+    onError: () => toast.error('Failed to delete FAQ entry'),
+  })
 
   const [announcementDialogOpen, setAnnouncementDialogOpen] = useState(false)
   const [announcementEditData, setAnnouncementEditData] = useState<
@@ -485,38 +546,16 @@ export function FaqPanel() {
     expiresAt: string
   }) => {
     if (announcementDialogMode === 'create') {
-      setAnnouncements((prev) => [
-        {
-          id: crypto.randomUUID(),
-          title: data.title,
-          body: data.body,
-          createdAt: new Date(),
-          expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
-          createdBy: user?.email ?? 'Unknown',
-        },
-        ...prev,
-      ])
-      toast.success('Announcement posted')
-    } else {
-      setAnnouncements((prev) =>
-        prev.map((a) =>
-          a.id === announcementEditData?.id
-            ? {
-                ...a,
-                title: data.title,
-                body: data.body,
-                expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
-              }
-            : a
-        )
-      )
-      toast.success('Announcement updated')
+      createAnnouncementMutation.mutate(data)
+      return
     }
+
+    if (!announcementEditData) return
+    updateAnnouncementMutation.mutate({ id: announcementEditData.id, data })
   }
 
-  const handleDeleteAnnouncement = (id: string) => {
-    setAnnouncements((prev) => prev.filter((a) => a.id !== id))
-    toast.success('Announcement deleted')
+  const handleDeleteAnnouncement = (id: number) => {
+    deleteAnnouncementMutation.mutate(id)
   }
 
   const openCreateFaq = () => {
@@ -533,32 +572,23 @@ export function FaqPanel() {
 
   const handleFaqSubmit = (data: { question: string; answer: string }) => {
     if (faqDialogMode === 'create') {
-      setFaqItems((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          question: data.question,
-          answer: data.answer,
-          displayOrder: prev.length + 1,
-        },
-      ])
-      toast.success('FAQ entry added')
-    } else {
-      setFaqItems((prev) =>
-        prev.map((f) =>
-          f.id === faqEditData?.id
-            ? { ...f, question: data.question, answer: data.answer }
-            : f
-        )
-      )
-      toast.success('FAQ entry updated')
+      createFaqMutation.mutate(data)
+      return
     }
+
+    if (!faqEditData) return
+    updateFaqMutation.mutate({
+      id: faqEditData.id,
+      data,
+      displayOrder: faqEditData.displayOrder,
+    })
   }
 
-  const handleDeleteFaq = (id: string) => {
-    setFaqItems((prev) => prev.filter((f) => f.id !== id))
-    toast.success('FAQ entry deleted')
+  const handleDeleteFaq = (id: number) => {
+    deleteFaqMutation.mutate(id)
   }
+
+  const isLoading = isAnnouncementsLoading || isFaqLoading
 
   return (
     <>
@@ -576,6 +606,22 @@ export function FaqPanel() {
           </Button>
         )}
       </div>
+
+      {isLoading && (
+        <Card className='mb-6'>
+          <CardContent className='pt-6 text-sm text-muted-foreground'>
+            Loading FAQ and announcements...
+          </CardContent>
+        </Card>
+      )}
+
+      {(isAnnouncementsError || isFaqError) && (
+        <Card className='mb-6 border-destructive/40'>
+          <CardContent className='pt-6 text-sm text-destructive'>
+            Failed to load FAQ data. Please refresh the page.
+          </CardContent>
+        </Card>
+      )}
 
       {announcements.length > 0 && (
         <div className='mb-6 space-y-3'>
@@ -616,15 +662,21 @@ export function FaqPanel() {
           </div>
         </CardHeader>
         <CardContent>
-          {faqItems.map((item) => (
-            <FaqItemRow
-              key={item.id}
-              item={item}
-              canEdit={canEdit}
-              onEdit={() => openEditFaq(item)}
-              onDelete={() => handleDeleteFaq(item.id)}
-            />
-          ))}
+          {faqItems.length === 0 ? (
+            <p className='text-sm text-muted-foreground'>
+              No FAQ entries available yet.
+            </p>
+          ) : (
+            faqItems.map((item) => (
+              <FaqItemRow
+                key={item.id}
+                item={item}
+                canEdit={canEdit}
+                onEdit={() => openEditFaq(item)}
+                onDelete={() => handleDeleteFaq(item.id)}
+              />
+            ))
+          )}
         </CardContent>
       </Card>
 
