@@ -41,6 +41,57 @@ public class EmailService {
         send(to, "Internship Acceptance Required — InternGate", "Dear Supervisor,", body);
     }
 
+    public void sendRegistrationSubmittedToStudent(String to, String firstName, String companyName) {
+        String body = """
+                <p>Your internship application for <strong>%s</strong> has been submitted successfully.</p>
+                <p>The coordinator will review your application and you will be notified once a decision is made.</p>
+                """.formatted(companyName);
+        send(to, "Application Submitted — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendRegistrationSubmittedToCoordinator(String to, String studentName, String companyName, String internshipType) {
+        String body = """
+                <p>A new internship application has been submitted by <strong>%s</strong>.</p>
+                <p><strong>Company:</strong> %s<br/><strong>Course:</strong> %s</p>
+                <p>Please review the application in InternGate.</p>
+                """.formatted(studentName, companyName, internshipType);
+        send(to, "New Internship Application Submitted — InternGate", "Dear Coordinator,", body);
+    }
+
+    public void sendCoordinatorApprovedToStudent(String to, String firstName, String companyName, boolean awaitingAdvisor) {
+        String followUp = awaitingAdvisor
+                ? "Your application has now moved to <strong>Academic Advisor Review</strong>."
+                : "Your supervisor will receive a verification link and one-time code shortly.";
+        String body = """
+                <p>Your internship application for <strong>%s</strong> has been <strong>approved</strong> by the coordinator.</p>
+                <p>%s</p>
+                """.formatted(companyName, followUp);
+        send(to, "Application Approved — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendCoordinatorRejectedToStudent(String to, String firstName, String companyName, String feedback) {
+        String body = """
+                <p>Your internship application for <strong>%s</strong> has been <strong>rejected</strong> by the coordinator.</p>
+                <div style="background:#fff5f5;border-left:4px solid #e05252;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;">Coordinator Feedback</p>
+                  <p style="margin:0;color:#3b2a2a;">%s</p>
+                </div>
+                """.formatted(companyName, feedback);
+        send(to, "Application Rejected — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendCoordinatorRevisionToStudent(String to, String firstName, String companyName, String feedback) {
+        String body = """
+                <p>Your internship application for <strong>%s</strong> requires <strong>revision</strong>.</p>
+                <div style="background:#fffbf0;border-left:4px solid #f0a500;border-radius:4px;padding:14px 18px;margin:20px 0;">
+                  <p style="margin:0 0 4px;font-size:12px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:0.06em;">Coordinator Feedback</p>
+                  <p style="margin:0;color:#3b2a00;">%s</p>
+                </div>
+                <p>Please update and resubmit your application in InternGate.</p>
+                """.formatted(companyName, feedback);
+        send(to, "Application Revision Requested — InternGate", "Hi " + firstName + ",", body);
+    }
+
     public void sendSupervisorConfirmedToStudent(String to, String firstName, String companyName) {
         String body = """
                 <p>Great news — the supervisor at <strong>%s</strong> has confirmed your internship acceptance.</p>
@@ -176,6 +227,30 @@ public class EmailService {
         send(to, "New Evaluation Submitted — InternGate", "Dear Coordinator,", body);
     }
 
+    public void sendReportSubmittedToStudent(String to, String firstName, String companyName) {
+        String body = """
+                <p>Your internship report for <strong>%s</strong> has been submitted successfully.</p>
+                <p>Your supervisor will now be asked to complete the evaluation.</p>
+                """.formatted(companyName);
+        send(to, "Internship Report Submitted — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendReportSubmittedToSupervisor(String to, String studentName, String companyName) {
+        String body = """
+                <p><strong>%s</strong> has submitted their internship report for <strong>%s</strong>.</p>
+                <p>Please complete the evaluation process when you receive the verification link and one-time code.</p>
+                """.formatted(studentName, companyName);
+        send(to, "Student Internship Report Submitted — InternGate", "Dear Supervisor,", body);
+    }
+
+    public void sendReportSubmittedToCoordinator(String to, String studentName, String companyName) {
+        String body = """
+                <p><strong>%s</strong> has submitted an internship report for <strong>%s</strong>.</p>
+                <p>The report and evaluation will be available for final review after supervisor submission.</p>
+                """.formatted(studentName, companyName);
+        send(to, "New Internship Report Submitted — InternGate", "Dear Coordinator,", body);
+    }
+
     public void sendAdvisorCommitmentReview(String to, String studentName, Boolean isMultidisciplinary, Long registrationId) {
         String docType = Boolean.TRUE.equals(isMultidisciplinary)
                 ? "Multidisciplinary Internship Commitment Document"
@@ -212,6 +287,14 @@ public class EmailService {
                 <p>Please upload a revised document via InternGate to continue.</p>
                 """.formatted(feedback);
         send(to, "Commitment Document Revision Required — InternGate", "Hi " + firstName + ",", body);
+    }
+
+    public void sendAdvisorApprovedToStudent(String to, String firstName, String companyName) {
+        String body = """
+                <p>Your academic advisor has <strong>approved</strong> your commitment document for <strong>%s</strong>.</p>
+                <p>The supervisor confirmation step has now been initiated.</p>
+                """.formatted(companyName);
+        send(to, "Advisor Approved Commitment — InternGate", "Hi " + firstName + ",", body);
     }
 
     public void sendDocumentResubmittedToAdvisor(String to, String studentName) {
@@ -261,5 +344,4 @@ public class EmailService {
         send(to, "Internship Finalized — Unsuccessful — InternGate", "Hi " + firstName + ",", body);
     }
 }
-
 
