@@ -1,7 +1,7 @@
 package com.indefatigables.interngate.user;
 
 import jakarta.validation.Valid;
-import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,15 +19,15 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public UserProfileResponseDTO getMyProfile(Authentication authentication) {
-        return userService.getCurrentUserProfile(authentication.getName());
+    public UserProfileResponseDTO getMyProfile(@AuthenticationPrincipal String email) {
+        return userService.getCurrentUserProfile(email);
     }
 
     @PutMapping("/me")
     public UserProfileResponseDTO updateMyProfile(
-        Authentication authentication,
+        @AuthenticationPrincipal String email,
         @Valid @RequestBody UpdateUserProfileRequestDTO request
     ) {
-        return userService.updateCurrentUserProfile(authentication.getName(), request);
+        return userService.updateCurrentUserProfile(email, request);
     }
 }

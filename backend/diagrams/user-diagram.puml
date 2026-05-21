@@ -105,10 +105,12 @@ interface com.indefatigables.interngate.user.StudentRepository {
 
 
 class com.indefatigables.interngate.user.UpdateUserProfileRequestDTO {
-	{field} -phoneNumber : String
+	{field} -firstName : String
+	{field} -lastName : String
 	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +firstName () : String
 	{method} +hashCode () : int
-	{method} +phoneNumber () : String
+	{method} +lastName () : String
 	{method} +toString () : String
 }
 
@@ -157,13 +159,14 @@ abstract class com.indefatigables.interngate.user.User$UserBuilder {
 
 
 class com.indefatigables.interngate.user.UserController {
-	{method} +getMyProfile ( paramAuthentication1 : org.springframework.security.core.Authentication ) : com.indefatigables.interngate.user.UserProfileResponseDTO
-	{method} +updateMyProfile ( paramAuthentication1 : org.springframework.security.core.Authentication , paramUpdateUserProfileRequestDTO2 : com.indefatigables.interngate.user.UpdateUserProfileRequestDTO ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+	{method} +getMyProfile ( paramString1 : String ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+	{method} +updateMyProfile ( paramString1 : String , paramUpdateUserProfileRequestDTO2 : com.indefatigables.interngate.user.UpdateUserProfileRequestDTO ) : com.indefatigables.interngate.user.UserProfileResponseDTO
 }
 
 
 class com.indefatigables.interngate.user.UserProfileResponseDTO {
 	{field} -academicYear : Integer
+	{field} -createdAt : java.time.LocalDateTime
 	{field} -email : String
 	{field} -firstName : String
 	{field} -fullName : String
@@ -171,7 +174,9 @@ class com.indefatigables.interngate.user.UserProfileResponseDTO {
 	{field} -isEligible : Boolean
 	{field} -lastName : String
 	{field} -phoneNumber : String
+	{field} -studentNumber : String
 	{method} +academicYear () : Integer
+	{method} +createdAt () : java.time.LocalDateTime
 	{method} +email () : String
 	{method} +equals ( paramObject1 : Object ) : boolean
 	{method} +firstName () : String
@@ -182,6 +187,7 @@ class com.indefatigables.interngate.user.UserProfileResponseDTO {
 	{method} +lastName () : String
 	{method} +phoneNumber () : String
 	{method} +role () : com.indefatigables.interngate.user.Role
+	{method} +studentNumber () : String
 	{method} +toString () : String
 }
 

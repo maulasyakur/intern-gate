@@ -22,14 +22,8 @@ import type { components } from '@/types/api-typegen'
 type Profile = components['schemas']['UserProfileResponse']
 
 const formSchema = z.object({
-  phoneNumber: z
-    .string()
-    .regex(
-      /^[0-9+()\-\s]*$/,
-      'Phone number can only contain digits, spaces, +, -, and parentheses'
-    )
-    .optional()
-    .or(z.literal('')),
+  firstName: z.string().min(1, 'First name is required'),
+  lastName: z.string().min(1, 'Last name is required'),
 })
 
 export function ProfileForm({
@@ -55,7 +49,8 @@ export function ProfileForm({
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     values: {
-      phoneNumber: profile?.phoneNumber ?? '',
+      firstName: profile?.firstName ?? '',
+      lastName: profile?.lastName ?? '',
     },
   })
 
@@ -63,7 +58,7 @@ export function ProfileForm({
     setIsSaving(true)
 
     const { data: updated, error } = await $api.PUT('/api/v1/users/me', {
-      body: { phoneNumber: data.phoneNumber || undefined },
+      body: { firstName: data.firstName, lastName: data.lastName },
     })
 
     setIsSaving(false)
@@ -122,33 +117,33 @@ export function ProfileForm({
           {...props}
         >
           <div className='grid gap-4 sm:grid-cols-2'>
-            <FormItem>
-              <FormLabel>First Name</FormLabel>
-              <FormControl>
-                <Input value={profile?.firstName ?? ''} readOnly />
-              </FormControl>
-            </FormItem>
-            <FormItem>
-              <FormLabel>Last Name</FormLabel>
-              <FormControl>
-                <Input value={profile?.lastName ?? ''} readOnly />
-              </FormControl>
-            </FormItem>
+            <FormField
+              control={form.control}
+              name='firstName'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>First Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name='lastName'
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Last Name</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
           </div>
-
-          <FormField
-            control={form.control}
-            name='phoneNumber'
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Phone Number</FormLabel>
-                <FormControl>
-                  <Input placeholder='+90 5XX XXX XXXX' {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
 
           <div className='border-t pt-4'>
             <h4 className='mb-3 text-sm font-medium'>Account Information</h4>
@@ -159,6 +154,10 @@ export function ProfileForm({
               </div>
               {isStudent && (
                 <>
+                  <div className='flex justify-between'>
+                    <dt className='text-muted-foreground'>Student Number</dt>
+                    <dd>{profile?.studentNumber ?? '-'}</dd>
+                  </div>
                   <div className='flex justify-between'>
                     <dt className='text-muted-foreground'>Academic Year</dt>
                     <dd>{profile?.academicYear ?? '-'}</dd>

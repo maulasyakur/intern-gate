@@ -1,7 +1,9 @@
 package com.indefatigables.interngate.user;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class UserService {
@@ -22,12 +24,8 @@ public class UserService {
     public UserProfileResponseDTO updateCurrentUserProfile(String email, UpdateUserProfileRequestDTO request) {
         User user = findUserByEmail(email);
 
-        String phoneNumber = request.phoneNumber();
-        if (phoneNumber != null && phoneNumber.isBlank()) {
-            phoneNumber = null;
-        }
-
-        user.setPhoneNumber(phoneNumber);
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
         User savedUser = userRepository.save(user);
 
         return toProfileResponse(savedUser);
@@ -35,16 +33,18 @@ public class UserService {
 
     private User findUserByEmail(String email) {
         return userRepository.findByEmail(email)
-            .orElseThrow(() -> new IllegalArgumentException("User not found"));
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     private UserProfileResponseDTO toProfileResponse(User user) {
         Integer academicYear = null;
         Boolean isEligible = null;
+        String studentNumber = null;
 
         if (user instanceof Student student) {
             academicYear = student.getAcademicYear();
             isEligible = student.isEligible();
+            studentNumber = student.getStudentNumber();
         }
 
         return new UserProfileResponseDTO(
@@ -56,7 +56,9 @@ public class UserService {
             user.getPhoneNumber(),
             user.getRole(),
             academicYear,
-            isEligible
+            isEligible,
+            user.getCreatedAt(),
+            studentNumber
         );
     }
 }

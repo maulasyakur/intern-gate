@@ -927,9 +927,13 @@ export interface components {
             /** Format: int32 */
             academicYear?: number;
             isEligible?: boolean;
+            /** Format: date-time */
+            createdAt?: string;
+            studentNumber?: string;
         };
         UpdateUserProfileRequest: {
-            phoneNumber?: string;
+            firstName: string;
+            lastName: string;
         };
         CreateUserRequest: {
             firstName: string;
