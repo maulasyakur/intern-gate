@@ -183,6 +183,7 @@ class com.indefatigables.interngate.internship.registration.InternshipRegistrati
 	{field} {static} -PUBLIC_HOLIDAYS : java.util.Set
 	{field} {static} -SECURE_RANDOM : java.security.SecureRandom
 	{field} -commitmentUploadDir : String
+	{field} -coordinatorEmail : String
 	{field} -emailService : com.indefatigables.interngate.mail.EmailService
 	{field} -expiryMinutes : int
 	{field} -ruleConfigRepository : com.indefatigables.interngate.admin.RuleConfigRepository

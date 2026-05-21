@@ -97,9 +97,9 @@ class com.indefatigables.interngate.internship.report.InternshipReportResponseDT
 class com.indefatigables.interngate.internship.report.InternshipReportService {
 	{field} {static} -MAX_FILE_SIZE : long
 	{field} -coordinatorEmail : String
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
 	{field} -evaluationService : com.indefatigables.interngate.internship.evaluation.SupervisorEvaluationService
 	{field} -internshipRegistrationRepository : com.indefatigables.interngate.internship.registration.InternshipRegistrationRepository
-	{field} -mailSender : org.springframework.mail.javamail.JavaMailSender
 	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
 	{field} -studentRepository : com.indefatigables.interngate.user.StudentRepository
 	{field} -uploadDir : String

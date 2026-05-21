@@ -2,9 +2,11 @@
 
 class com.indefatigables.interngate.auth.AuthController {
 	{method} +changePassword ( paramString1 : String , paramChangePasswordRequest2 : com.indefatigables.interngate.auth.ChangePasswordRequest ) : void
+	{method} +forgotPassword ( paramForgotPasswordRequest1 : com.indefatigables.interngate.auth.ForgotPasswordRequest ) : org.springframework.http.ResponseEntity
 	{method} +login ( paramLoginRequest1 : com.indefatigables.interngate.auth.LoginRequest ) : com.indefatigables.interngate.auth.AuthResponse
 	{method} +refreshToken ( paramRefreshTokenRequest1 : com.indefatigables.interngate.auth.RefreshTokenRequest ) : com.indefatigables.interngate.auth.AuthResponse
 	{method} +register ( paramRegisterRequest1 : com.indefatigables.interngate.auth.RegisterRequest ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +resetPassword ( paramResetPasswordRequest1 : com.indefatigables.interngate.auth.ResetPasswordRequest ) : org.springframework.http.ResponseEntity
 }
 
 
@@ -24,15 +26,18 @@ class com.indefatigables.interngate.auth.AuthResponse {
 
 
 class com.indefatigables.interngate.auth.AuthService {
+	{field} -emailService : com.indefatigables.interngate.mail.EmailService
 	{field} -passwordEncoder : org.springframework.security.crypto.password.PasswordEncoder
 	{field} -rosterRepository : com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository
 	{field} -userRepository : com.indefatigables.interngate.user.UserRepository
 	{method} +changePassword ( paramString1 : String , paramChangePasswordRequest2 : com.indefatigables.interngate.auth.ChangePasswordRequest ) : void
 	{method} -createAuthResponse ( paramUser1 : com.indefatigables.interngate.user.User ) : com.indefatigables.interngate.auth.AuthResponse
 	{method} +findByEmail ( paramString1 : String ) : com.indefatigables.interngate.user.User
+	{method} +forgotPassword ( paramForgotPasswordRequest1 : com.indefatigables.interngate.auth.ForgotPasswordRequest ) : void
 	{method} +login ( paramLoginRequest1 : com.indefatigables.interngate.auth.LoginRequest ) : com.indefatigables.interngate.auth.AuthResponse
 	{method} +refreshAuth ( paramString1 : String ) : com.indefatigables.interngate.auth.AuthResponse
 	{method} +register ( paramRegisterRequest1 : com.indefatigables.interngate.auth.RegisterRequest ) : com.indefatigables.interngate.auth.AuthResponse
+	{method} +resetPassword ( paramResetPasswordRequest1 : com.indefatigables.interngate.auth.ResetPasswordRequest ) : void
 }
 
 
@@ -43,6 +48,15 @@ class com.indefatigables.interngate.auth.ChangePasswordRequest {
 	{method} +equals ( paramObject1 : Object ) : boolean
 	{method} +hashCode () : int
 	{method} +newPassword () : String
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.ForgotPasswordRequest {
+	{field} -email : String
+	{method} +email () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
 	{method} +toString () : String
 }
 
@@ -75,6 +89,25 @@ class com.indefatigables.interngate.auth.LoginRequest {
 	{method} +hashCode () : int
 	{method} +password () : String
 	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.auth.PasswordResetToken {
+	{field} +expiresAt : java.time.LocalDateTime
+	{field} +id : Long
+	{field} +token : String
+	{field} +used : boolean
+	{field} +user : com.indefatigables.interngate.user.User
+	{method} #canEqual ( paramObject1 : Object ) : boolean
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +toString () : String
+}
+
+
+interface com.indefatigables.interngate.auth.PasswordResetTokenRepository {
+	{method}  {abstract} +deleteByUser ( paramUser1 : com.indefatigables.interngate.user.User ) : void
+	{method}  {abstract} +findByToken ( paramString1 : String ) : java.util.Optional
 }
 
 
@@ -144,10 +177,22 @@ class com.indefatigables.interngate.auth.RegisterRequest {
 }
 
 
+class com.indefatigables.interngate.auth.ResetPasswordRequest {
+	{field} -newPassword : String
+	{field} -token : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +hashCode () : int
+	{method} +newPassword () : String
+	{method} +toString () : String
+	{method} +token () : String
+}
+
+
 
 
 com.indefatigables.interngate.auth.AuthController *--  com.indefatigables.interngate.auth.AuthService : authService
 com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.JwtService : jwtService
+com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.PasswordResetTokenRepository : passwordResetTokenRepository
 com.indefatigables.interngate.auth.AuthService *--  com.indefatigables.interngate.auth.RefreshTokenRepository : refreshTokenRepository
 com.indefatigables.interngate.auth.JwtAuthFilter *--  com.indefatigables.interngate.auth.JwtService : jwtService
 
