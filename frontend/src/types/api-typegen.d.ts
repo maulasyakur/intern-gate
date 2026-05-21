@@ -1622,7 +1622,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/json": {
+                        message: string;
+                    };
                 };
             };
         };
@@ -1646,7 +1648,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": string;
+                    "application/json": {
+                        message: string;
+                    };
                 };
             };
         };

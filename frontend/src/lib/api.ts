@@ -14,6 +14,8 @@ const middleware: Middleware = {
     if (schemaPath === '/api/v1/auth/refresh-token') return request
     if (schemaPath === '/api/v1/auth/login') return request
     if (schemaPath === '/api/v1/auth/register') return request
+    if (schemaPath === '/api/v1/auth/forgot-password') return request
+    if (schemaPath === '/api/v1/auth/reset-password') return request
 
     const {
       auth: { accessToken, refreshToken, setAccessToken },
