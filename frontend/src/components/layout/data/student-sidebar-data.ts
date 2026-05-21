@@ -2,8 +2,6 @@ import {
   LayoutDashboard,
   HelpCircle,
   Bell,
-  Palette,
-  Settings,
   UserCog,
   Briefcase,
   Calendar,
@@ -69,20 +67,9 @@ export const studentSidebarData: SidebarData = {
       title: 'Support',
       items: [
         {
-          title: 'Settings',
-          icon: Settings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: UserCog,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-          ],
+          title: 'Profile Settings',
+          url: '/settings',
+          icon: UserCog,
         },
         {
           title: 'Help Center',

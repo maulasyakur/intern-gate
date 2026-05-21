@@ -4,7 +4,8 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ArrowRight, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { sleep, cn } from '@/lib/utils'
+import { cn } from '@/lib/utils'
+import { $api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -17,9 +18,7 @@ import {
 import { Input } from '@/components/ui/input'
 
 const formSchema = z.object({
-  email: z.email({
-    error: (iss) => (iss.input === '' ? 'Please enter your email' : undefined),
-  }),
+  email: z.string().email('Please enter a valid email'),
 })
 
 export function ForgotPasswordForm({
@@ -36,19 +35,23 @@ export function ForgotPasswordForm({
     defaultValues: { email: '' },
   })
 
-  async function onSubmit(_data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
-    toast.promise(sleep(2000), {
-      loading: 'Sending email...',
-      success: () => {
-        setIsLoading(false)
-        form.reset()
-        onSuccess?.()
-        return 'If an account exists, a reset link has been sent'
-      },
-      error: 'Error',
+    const { error } = await $api.POST('/api/v1/auth/forgot-password', {
+      body: { email: data.email },
     })
+
+    setIsLoading(false)
+
+    if (error) {
+      toast.error('Something went wrong. Please try again.')
+      return
+    }
+
+    form.reset()
+    onSuccess?.()
+    toast.success('If an account exists, a reset link has been sent')
   }
 
   return (
