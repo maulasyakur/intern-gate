@@ -133,7 +133,7 @@ public class EmailService {
     }
 
     public void sendPasswordResetLink(String to, String resetToken) {
-      String resetUrl = "http://localhost:3000/auth/reset-password?token=" + resetToken;
+      String resetUrl = "http://localhost:3000/reset-password?token=" + resetToken;
       String body = """
             <p>A password reset was requested for your InternGate account.</p>
             <p>Please click the button below to choose a new password. This link expires in 1 hour.</p>
