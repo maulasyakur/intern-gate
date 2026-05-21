@@ -152,6 +152,7 @@ public class AuthService {
 
             // delete existing token for user
             passwordResetTokenRepository.deleteByUser(user);
+            passwordResetTokenRepository.flush();
 
             PasswordResetToken token = new PasswordResetToken();
             token.setToken(java.util.UUID.randomUUID().toString());
