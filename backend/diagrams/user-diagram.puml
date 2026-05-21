@@ -104,6 +104,17 @@ interface com.indefatigables.interngate.user.StudentRepository {
 }
 
 
+class com.indefatigables.interngate.user.UpdateUserProfileRequestDTO {
+	{field} -firstName : String
+	{field} -lastName : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +firstName () : String
+	{method} +hashCode () : int
+	{method} +lastName () : String
+	{method} +toString () : String
+}
+
+
 class com.indefatigables.interngate.user.User {
 	{field} +createdAt : java.time.LocalDateTime
 	{field} +email : String
@@ -112,6 +123,7 @@ class com.indefatigables.interngate.user.User {
 	{field} +lastName : String
 	{field} +mustChangePassword : boolean
 	{field} +password : String
+	{field} +phoneNumber : String
 	{method}  {static} -$default$mustChangePassword () : boolean
 	{method}  {static} +builder () : com.indefatigables.interngate.user.User$UserBuilder
 	{method} #canEqual ( paramObject1 : Object ) : boolean
@@ -130,6 +142,7 @@ abstract class com.indefatigables.interngate.user.User$UserBuilder {
 	{field} -mustChangePassword$set : boolean
 	{field} -mustChangePassword$value : boolean
 	{field} -password : String
+	{field} -phoneNumber : String
 	{method}  {abstract} +build () : com.indefatigables.interngate.user.User
 	{method} +createdAt ( paramLocalDateTime1 : java.time.LocalDateTime ) : com.indefatigables.interngate.user.User$UserBuilder
 	{method} +email ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
@@ -138,8 +151,43 @@ abstract class com.indefatigables.interngate.user.User$UserBuilder {
 	{method} +lastName ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
 	{method} +mustChangePassword ( paramboolean1 : boolean ) : com.indefatigables.interngate.user.User$UserBuilder
 	{method} +password ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +phoneNumber ( paramString1 : String ) : com.indefatigables.interngate.user.User$UserBuilder
 	{method} +role ( paramRole1 : com.indefatigables.interngate.user.Role ) : com.indefatigables.interngate.user.User$UserBuilder
 	{method}  {abstract} #self () : com.indefatigables.interngate.user.User$UserBuilder
+	{method} +toString () : String
+}
+
+
+class com.indefatigables.interngate.user.UserController {
+	{method} +getMyProfile ( paramString1 : String ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+	{method} +updateMyProfile ( paramString1 : String , paramUpdateUserProfileRequestDTO2 : com.indefatigables.interngate.user.UpdateUserProfileRequestDTO ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+}
+
+
+class com.indefatigables.interngate.user.UserProfileResponseDTO {
+	{field} -academicYear : Integer
+	{field} -createdAt : java.time.LocalDateTime
+	{field} -email : String
+	{field} -firstName : String
+	{field} -fullName : String
+	{field} -id : Long
+	{field} -isEligible : Boolean
+	{field} -lastName : String
+	{field} -phoneNumber : String
+	{field} -studentNumber : String
+	{method} +academicYear () : Integer
+	{method} +createdAt () : java.time.LocalDateTime
+	{method} +email () : String
+	{method} +equals ( paramObject1 : Object ) : boolean
+	{method} +firstName () : String
+	{method} +fullName () : String
+	{method} +hashCode () : int
+	{method} +id () : Long
+	{method} +isEligible () : Boolean
+	{method} +lastName () : String
+	{method} +phoneNumber () : String
+	{method} +role () : com.indefatigables.interngate.user.Role
+	{method} +studentNumber () : String
 	{method} +toString () : String
 }
 
@@ -147,6 +195,14 @@ abstract class com.indefatigables.interngate.user.User$UserBuilder {
 interface com.indefatigables.interngate.user.UserRepository {
 	{method}  {abstract} +findByEmail ( paramString1 : String ) : java.util.Optional
 	{method}  {abstract} +findByRole ( paramRole1 : com.indefatigables.interngate.user.Role ) : java.util.List
+}
+
+
+class com.indefatigables.interngate.user.UserService {
+	{method} -findUserByEmail ( paramString1 : String ) : com.indefatigables.interngate.user.User
+	{method} +getCurrentUserProfile ( paramString1 : String ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+	{method} -toProfileResponse ( paramUser1 : com.indefatigables.interngate.user.User ) : com.indefatigables.interngate.user.UserProfileResponseDTO
+	{method} +updateCurrentUserProfile ( paramString1 : String , paramUpdateUserProfileRequestDTO2 : com.indefatigables.interngate.user.UpdateUserProfileRequestDTO ) : com.indefatigables.interngate.user.UserProfileResponseDTO
 }
 
 
@@ -164,6 +220,9 @@ com.indefatigables.interngate.user.Student$StudentBuilder -->  com.indefatigable
 com.indefatigables.interngate.user.Student$StudentBuilder --|>  com.indefatigables.interngate.user.User$UserBuilder
 com.indefatigables.interngate.user.User -->  com.indefatigables.interngate.user.Role : role
 com.indefatigables.interngate.user.User$UserBuilder -->  com.indefatigables.interngate.user.Role : role
+com.indefatigables.interngate.user.UserController *--  com.indefatigables.interngate.user.UserService : userService
+com.indefatigables.interngate.user.UserProfileResponseDTO *--  com.indefatigables.interngate.user.Role : role
+com.indefatigables.interngate.user.UserService *--  com.indefatigables.interngate.user.UserRepository : userRepository
 
 
 @enduml

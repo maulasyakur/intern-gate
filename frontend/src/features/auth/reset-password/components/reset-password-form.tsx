@@ -6,6 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { KeyRound, Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from '@/lib/utils'
+import { $api } from '@/lib/api'
 import { Button } from '@/components/ui/button'
 import {
   Form,
@@ -34,9 +35,12 @@ const formSchema = z
   })
 
 export function ResetPasswordForm({
+  token,
   className,
   ...props
-}: React.HTMLAttributes<HTMLFormElement>) {
+}: React.HTMLAttributes<HTMLFormElement> & {
+  token: string
+}) {
   const [isLoading, setIsLoading] = useState(false)
   const navigate = useNavigate()
 
@@ -48,12 +52,20 @@ export function ResetPasswordForm({
     },
   })
 
-  async function onSubmit(_data: z.infer<typeof formSchema>) {
+  async function onSubmit(data: z.infer<typeof formSchema>) {
     setIsLoading(true)
 
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    const { error } = await $api.POST('/api/v1/auth/reset-password', {
+      body: { token, newPassword: data.password },
+    })
 
     setIsLoading(false)
+
+    if (error) {
+      toast.error('Invalid or expired reset link. Please request a new one.')
+      return
+    }
+
     navigate({ to: '/sign-in', replace: true })
     toast.success('Password reset successfully! Please sign in.')
   }

@@ -9,9 +9,7 @@ import {
   PlusSquare,
   File,
   Target,
-  Settings,
   UserCog,
-  Palette,
   HelpCircle,
   ClipboardList,
 } from 'lucide-react'
@@ -93,20 +91,9 @@ export const coordinatorSidebarData: SidebarData = {
       title: 'Support',
       items: [
         {
-          title: 'Settings',
-          icon: Settings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: UserCog,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-          ],
+          title: 'Profile Settings',
+          url: '/settings',
+          icon: UserCog,
         },
         {
           title: 'Help Center',

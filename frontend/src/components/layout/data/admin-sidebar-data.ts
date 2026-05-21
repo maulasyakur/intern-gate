@@ -4,10 +4,7 @@ import {
   UserRound,
   File,
   Wrench,
-  Settings,
   UserCog,
-  Palette,
-  Bell,
   HelpCircle,
   ClipboardList,
 } from 'lucide-react'
@@ -69,25 +66,9 @@ export const adminSidebarData: SidebarData = {
       title: 'Support',
       items: [
         {
-          title: 'Settings',
-          icon: Settings,
-          items: [
-            {
-              title: 'Profile',
-              url: '/settings',
-              icon: UserCog,
-            },
-            {
-              title: 'Appearance',
-              url: '/settings/appearance',
-              icon: Palette,
-            },
-            {
-              title: 'Notifications',
-              url: '/settings/notifications',
-              icon: Bell,
-            },
-          ],
+          title: 'Profile Settings',
+          url: '/settings',
+          icon: UserCog,
         },
         {
           title: 'Help Center',
