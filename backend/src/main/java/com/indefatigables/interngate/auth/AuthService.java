@@ -1,5 +1,7 @@
 package com.indefatigables.interngate.auth;
 
+import com.indefatigables.interngate.bilsis.BilsisRosterEntry;
+import com.indefatigables.interngate.bilsis.BilsisRosterEntryRepository;
 import com.indefatigables.interngate.mail.EmailService;
 import com.indefatigables.interngate.user.Role;
 import com.indefatigables.interngate.user.Student;
@@ -25,6 +27,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final EmailService emailService;
+    private final BilsisRosterEntryRepository rosterRepository;
 
     public AuthService(
             UserRepository userRepository,
@@ -32,7 +35,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             PasswordResetTokenRepository passwordResetTokenRepository,
-            EmailService emailService
+            EmailService emailService,
+            BilsisRosterEntryRepository rosterRepository
     ) {
         this.userRepository = userRepository;
         this.refreshTokenRepository = refreshTokenRepository;
@@ -40,6 +44,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.passwordResetTokenRepository = passwordResetTokenRepository;
         this.emailService = emailService;
+        this.rosterRepository = rosterRepository;
     }
 
     @Transactional
@@ -144,9 +149,6 @@ public class AuthService {
     @Transactional
     public void forgotPassword(ForgotPasswordRequest request) {
         userRepository.findByEmail(request.email()).ifPresent(user -> {
-
-            // skip students (UC13 requirement)
-            if (user.getRole() == Role.STUDENT) return;
 
             // delete existing token for user
             passwordResetTokenRepository.deleteByUser(user);
